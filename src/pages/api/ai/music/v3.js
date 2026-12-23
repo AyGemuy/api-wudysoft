@@ -89,13 +89,10 @@ export default {
   name: "music-v3",
   aliases: [],
   description: "Music V3 (sumber: aimusiclab.co)",
-  category: "ai",
-  example: "/api/ai/music/v3",
   required: [],
   optional: ["action", "prompt", "taskId"],
   options: { action: ["create", "status", "theme", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v3",
   async execute({ action, req, res, ...params }) {
     const music = new MusicAPI();
 

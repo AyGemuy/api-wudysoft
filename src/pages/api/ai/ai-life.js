@@ -253,11 +253,8 @@ export default {
   name: "ai-life",
   aliases: [],
   description: "Ai Life (sumber: asia-southeast1-ai-life-app-5263a.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/ai-life?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-life",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

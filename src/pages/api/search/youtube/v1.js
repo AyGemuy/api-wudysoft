@@ -30,11 +30,8 @@ export default {
   name: "youtube-v1",
   aliases: [],
   description: "Youtube V1 (sumber: api.flvto.top)",
-  category: "search",
-  example: "/api/search/youtube/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/youtube/v1",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

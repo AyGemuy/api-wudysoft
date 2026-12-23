@@ -2130,11 +2130,8 @@ export default {
   name: "piax",
   aliases: [],
   description: "Piax (sumber: piax-api.piax.org)",
-  category: "ai",
-  example: "/api/ai/piax?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/piax",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

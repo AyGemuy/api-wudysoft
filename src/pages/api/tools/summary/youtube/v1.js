@@ -63,11 +63,8 @@ export default {
   name: "summary-youtube-v1",
   aliases: [],
   description: "Summary Youtube V1 (sumber: api.recapiogpt.com)",
-  category: "tools",
-  example: "/api/tools/summary/youtube/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/summary/youtube/v1",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

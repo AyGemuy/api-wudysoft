@@ -141,13 +141,10 @@ export default {
   name: "nge-drakor",
   aliases: ["/api/film/ngedrakor"],
   description: "Ngedrakor (sumber: ngedrakor.in)",
-  category: "film",
-  example: "/api/film/nge-drakor?action=auth",
   required: ["action"],
   optional: ["keyword", "query", "content_id"],
   options: { action: ["auth", "settings", "home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/film/nge-drakor",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -163,13 +163,10 @@ export default {
   name: "make-film",
   aliases: ["/api/ai/makefilm"],
   description: "Makefilm (sumber: makefilm.ai)",
-  category: "ai",
-  example: "/api/ai/make-film?action=txt2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["txt2vid", "img2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/make-film",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -234,13 +234,10 @@ export default {
   name: "gore-v2",
   aliases: [],
   description: "Gore V2 (sumber: xgore.net)",
-  category: "search",
-  example: "/api/search/gore/v2?action=home",
   required: ["action"],
   optional: ["page", "query", "keyword", "q", "url", "slug"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/gore/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

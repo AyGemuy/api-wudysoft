@@ -2,11 +2,8 @@ export default {
   name: "teka-teki",
   aliases: [],
   description: "Teka Teki (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/teka-teki",
   required: [],
   methods: ["GET"],
-  path: "/api/game/teka-teki",
   async execute({ req, res }) {
     try {
       const src = await (

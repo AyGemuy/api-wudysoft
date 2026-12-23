@@ -338,11 +338,9 @@ export default {
   name: "jadwal-sholat-v4",
   aliases: [],
   description: "Jadwal Sholat V4 (sumber: bimasislam.kemenag.go.id)",
-  category: "info",
-  example: "/api/info/jadwal-sholat/v4?prov=test&kab=test",
+  example: "?prov=test&kab=test",
   required: ["prov", "kab"],
   methods: ["GET", "POST"],
-  path: "/api/info/jadwal-sholat/v4",
   async execute({ req, res, ...params }) {
     if (!params.prov || !params.kab) {
       return res.status(400).json({

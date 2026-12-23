@@ -373,13 +373,10 @@ export default {
   name: "my-instants",
   aliases: ["/api/sound/myinstants"],
   description: "Myinstants (sumber: myinstants.com)",
-  category: "sound",
-  example: "/api/sound/my-instants?action=home",
   required: ["action"],
   optional: ["category", "slug", "query", "url", "id"],
   options: { action: ["home", "trending", "recent", "categories", "category", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/my-instants",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "trending", "recent", "categories", "category", "search", "detail"];
     if (!action) {

@@ -302,11 +302,8 @@ export default {
   name: "dippy",
   aliases: [],
   description: "Dippy (sumber: jwtvtseywhwvubpbmlfu.supabase.co)",
-  category: "ai",
-  example: "/api/ai/dippy",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/dippy",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

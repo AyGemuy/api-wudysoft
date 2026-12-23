@@ -169,14 +169,11 @@ class SlidesSaver {
   }
 }
 export default {
-  name: "slideshare-v3",
+  name: "slide-share-v3",
   aliases: ["/api/download/slideshare/v3"],
-  description: "Slideshare V3 (sumber: slidessaver.site)",
-  category: "download",
-  example: "/api/download/slide-share/v3?url=https%3A%2F%2Fexample.com",
+  description: "Slide Share V3 (sumber: slidessaver.site)",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/slide-share/v3",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

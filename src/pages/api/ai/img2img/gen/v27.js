@@ -203,11 +203,9 @@ export default {
   name: "img2img-gen-v27",
   aliases: [],
   description: "Img2img Gen V27 (sumber: rita.ai)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v27?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v27",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

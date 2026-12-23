@@ -369,13 +369,10 @@ export default {
   name: "flowgpt",
   aliases: [],
   description: "Flowgpt (sumber: mobile-backend.flowgpt.com)",
-  category: "ai",
-  example: "/api/ai/flowgpt?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/flowgpt",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

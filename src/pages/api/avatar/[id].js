@@ -9,7 +9,6 @@ export default {
   category: "system",
   example: "/api/avatar/[id]",
   required: [],
-  path: "/api/avatar/[id]",
   limit: {
     skip: function () {
       return true;

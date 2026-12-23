@@ -182,12 +182,10 @@ export default {
   name: "video-v48",
   aliases: [],
   description: "Video V48 (sumber: text2pet.zdex.top)",
-  category: "ai",
-  example: "/api/ai/video/v48?action=test",
+  example: "?action=test",
   required: ["action"],
   optional: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v48",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate"];
     if (!action) {

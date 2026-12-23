@@ -79,11 +79,8 @@ export default {
   name: "fajar",
   aliases: [],
   description: "Fajar (sumber: fajar.co.id)",
-  category: "news",
-  example: "/api/news/fajar",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/fajar",
   async execute({ req, res, ...params }) {
     const scraper = new FajarNews();
     try {

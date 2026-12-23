@@ -88,8 +88,6 @@ export default {
   name: "eqing",
   aliases: [],
   description: "Eqing (sumber: chat.eqing.tech)",
-  category: "ai",
-  example: "/api/ai/eqing",
   required: [],
   optional: [
     "model",
@@ -105,7 +103,6 @@ export default {
     "id",
   ],
   methods: ["GET", "POST"],
-  path: "/api/ai/eqing",
   async execute({
     model = "gpt-3.5-turbo",
     temp: temperature = 0.5,

@@ -223,8 +223,6 @@ export default {
   name: "sound-instants",
   aliases: ["/api/sound/soundinstants"],
   description: "Soundinstants (sumber: api.soundinstants.com)",
-  category: "sound",
-  example: "/api/sound/sound-instants?action=trending",
   required: ["action"],
   optional: ["id", "query", "q"],
   options: {
@@ -242,7 +240,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/sound/sound-instants",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "trending",

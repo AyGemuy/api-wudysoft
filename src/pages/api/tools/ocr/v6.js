@@ -24,11 +24,8 @@ export default {
   name: "ocr-v6",
   aliases: [],
   description: "Ocr V6 (sumber: demo.api4ai.cloud)",
-  category: "tools",
-  example: "/api/tools/ocr/v6?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v6",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

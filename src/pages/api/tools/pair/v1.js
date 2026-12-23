@@ -2,11 +2,9 @@ export default {
   name: "pair-v1",
   aliases: [],
   description: "Pair V1 (sumber: flashv2session-5ac4efffd090.herokuapp.com)",
-  category: "tools",
-  example: "/api/tools/pair/v1?number=test",
+  example: "?number=test",
   required: ["number"],
   methods: ["GET", "POST"],
-  path: "/api/tools/pair/v1",
   async execute({ number, req, res }) {
     if (!number)
       return res.status(400).json({

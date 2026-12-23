@@ -298,11 +298,8 @@ export default {
   name: "nano-banana-v56",
   aliases: [],
   description: "Nano Banana V56 (sumber: dh3ai.com)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v56?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v56",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

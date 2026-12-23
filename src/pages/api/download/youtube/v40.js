@@ -193,11 +193,8 @@ export default {
   name: "youtube-v40",
   aliases: [],
   description: "Youtube V40 (sumber: clipto.com)",
-  category: "download",
-  example: "/api/download/youtube/v40",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v40",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

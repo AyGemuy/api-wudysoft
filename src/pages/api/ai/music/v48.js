@@ -403,13 +403,10 @@ export default {
   name: "music-v48",
   aliases: [],
   description: "Music V48 (sumber: bot.talkyrunner.com)",
-  category: "ai",
-  example: "/api/ai/music/v48?action=account",
   required: ["action"],
   optional: ["token", "prompt", "task_id", "type", "audio", "voice", "pureAudio", "coverAudio"],
   options: { action: ["account", "credits", "create", "status", "lyrics", "video", "voice"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v48",
   async execute({ action, req, res, ...params }) {
     const validActions = ["account", "credits", "create", "status", "lyrics", "video", "voice"];
     if (!action) {

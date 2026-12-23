@@ -70,11 +70,8 @@ export default {
   name: "web-save-v1",
   aliases: [],
   description: "Web Save V1 (sumber: copier.saveweb2zip.com)",
-  category: "tools",
-  example: "/api/tools/web/save/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET"],
-  path: "/api/tools/web/save/v1",
   async execute({ req, res }) {
     const { url, rename = false, structure = false, altAlgo = false, mobile = false, output = "link" } = req.query;
     if (!url)

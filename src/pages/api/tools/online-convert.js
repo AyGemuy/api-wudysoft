@@ -452,11 +452,8 @@ export default {
   name: "online-convert",
   aliases: ["/api/tools/onlineconvert"],
   description: "Onlineconvert (sumber: onlineconverter.com)",
-  category: "tools",
-  example: "/api/tools/online-convert",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/online-convert",
   async execute({ req, res, ...params }) {
     const api = new OnlineConverter();
     try {

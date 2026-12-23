@@ -65,11 +65,8 @@ export default {
   name: "youtube-v45",
   aliases: [],
   description: "Youtube V45 (sumber: 10downloader.com)",
-  category: "download",
-  example: "/api/download/youtube/v45",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v45",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

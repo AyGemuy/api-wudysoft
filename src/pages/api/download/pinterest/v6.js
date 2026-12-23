@@ -73,11 +73,8 @@ export default {
   name: "pinterest-v6",
   aliases: [],
   description: "Pinterest V6 (sumber: snap-insta.app)",
-  category: "download",
-  example: "/api/download/pinterest/v6?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/pinterest/v6",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

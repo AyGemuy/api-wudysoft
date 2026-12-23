@@ -106,11 +106,8 @@ export default {
   name: "gemini-v7",
   aliases: [],
   description: "Gemini V7 (sumber: gemini.google.com)",
-  category: "ai",
-  example: "/api/ai/gemini/v7?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/v7",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

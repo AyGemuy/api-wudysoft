@@ -51,11 +51,8 @@ export default {
   name: "baoyue",
   aliases: [],
   description: "Baoyue (sumber: api.baoyueai.com)",
-  category: "search",
-  example: "/api/search/baoyue?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/baoyue",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

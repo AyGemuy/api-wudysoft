@@ -412,11 +412,9 @@ export default {
   name: "jadwal-sholat-v6",
   aliases: [],
   description: "Jadwal Sholat V6 (sumber: sholat.uma.ac.id)",
-  category: "info",
-  example: "/api/info/jadwal-sholat/v6?city=test",
+  example: "?city=test",
   required: ["city"],
   methods: ["GET", "POST"],
-  path: "/api/info/jadwal-sholat/v6",
   async execute({ req, res, ...params }) {
     if (!params.city) {
       return res.status(400).json({

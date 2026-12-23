@@ -120,13 +120,10 @@ export default {
   name: "cek-resi-v4",
   aliases: [],
   description: "Cek Resi V4 (sumber: cekidot.id)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v4",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v4",
   async execute({ action, req, res, ...params }) {
     const api = new CekResi();
     try {

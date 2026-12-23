@@ -253,13 +253,10 @@ export default {
   name: "web-novel",
   aliases: ["/api/anime/webnovel"],
   description: "Webnovel (sumber: m.webnovel.com)",
-  category: "anime",
-  example: "/api/anime/web-novel?action=hot",
   required: ["action"],
   optional: ["query", "bid", "cid"],
   options: { action: ["hot", "rank", "search", "detail", "chapter"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/web-novel",
   async execute({ action, req, res, ...params }) {
     const validActions = ["hot", "rank", "search", "detail", "chapter"];
     if (!action) {

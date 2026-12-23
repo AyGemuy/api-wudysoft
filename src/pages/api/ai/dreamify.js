@@ -351,11 +351,8 @@ export default {
   name: "dreamify",
   aliases: [],
   description: "Dreamify (sumber: janbarkcloud.com)",
-  category: "ai",
-  example: "/api/ai/dreamify",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/dreamify",
   async execute({ req, res, ...params }) {
     const api = new DreamifyClient();
     try {

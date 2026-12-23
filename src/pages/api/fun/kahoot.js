@@ -81,11 +81,9 @@ export default {
   name: "kahoot",
   aliases: [],
   description: "Kahoot (sumber: create.kahoot.it)",
-  category: "fun",
-  example: "/api/fun/kahoot?action=test",
+  example: "?action=test",
   required: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/fun/kahoot",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -143,11 +143,9 @@ export default {
   name: "alquran-v3",
   aliases: [],
   description: "Alquran V3 (sumber: kalam.sindonews.com)",
-  category: "islami",
-  example: "/api/islami/alquran/v3?surah=test&ayat=test",
+  example: "?surah=test&ayat=test",
   required: ["surah", "ayat"],
   methods: ["GET", "POST"],
-  path: "/api/islami/alquran/v3",
   async execute({ surah, ayat, req, res }) {
     if (!surah || !ayat) {
       return res.status(400).json({

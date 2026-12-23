@@ -744,12 +744,9 @@ export default {
   name: "anichin-v1",
   aliases: [],
   description: "Anichin V1 (sumber: anichin.moe)",
-  category: "anime",
-  example: "/api/anime/anichin/v1?action=home",
   required: ["action"],
   options: { action: ["home", "latest", "popular", "search", "detail", "episode", "schedule", "filters", "filter"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/anichin/v1",
   async execute({ req, res }) {
     const params = req.method === "GET" ? req.query : req.body || {};
     const { action, ...rest } = params;

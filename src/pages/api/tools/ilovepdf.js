@@ -853,8 +853,7 @@ export default {
   name: "ilovepdf",
   aliases: ["pdf", "ilove_pdf"],
   description: "iLovePDF All-in-One PDF Tools API (sumber: ilovepdf.com)",
-  category: "tools",
-  example: "/api/tools/ilovepdf?action=compress&url=https://example.com/sample.pdf&raw=true",
+  example: "?action=compress&url=https://example.com/sample.pdf&raw=true",
   required: ["action"],
   options: {
     action: [
@@ -890,7 +889,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/tools/ilovepdf",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "merge",

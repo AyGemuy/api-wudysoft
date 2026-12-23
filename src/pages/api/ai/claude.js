@@ -632,11 +632,8 @@ export default {
   name: "claude",
   aliases: [],
   description: "Claude (sumber: claude.ai)",
-  category: "ai",
-  example: "/api/ai/claude?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/claude",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

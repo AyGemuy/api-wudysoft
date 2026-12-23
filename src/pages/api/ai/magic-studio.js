@@ -123,11 +123,8 @@ export default {
   name: "magic-studio",
   aliases: ["/api/ai/magicstudio"],
   description: "Magicstudio (sumber: ai-api.magicstudio.com)",
-  category: "ai",
-  example: "/api/ai/magic-studio",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/magic-studio",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

@@ -142,11 +142,8 @@ export default {
   name: "wondera",
   aliases: [],
   description: "Wondera (sumber: wondera.ai)",
-  category: "ai",
-  example: "/api/ai/wondera?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/wondera",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

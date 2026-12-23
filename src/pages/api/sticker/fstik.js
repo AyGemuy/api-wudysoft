@@ -58,13 +58,10 @@ export default {
   name: "fstik",
   aliases: [],
   description: "Fstik (sumber: api.fstik.app)",
-  category: "sticker",
-  example: "/api/sticker/fstik",
   required: [],
   optional: ["action"],
   options: { action: ["search", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/sticker/fstik",
   async execute({ action, req, res, ...params }) {
     const fstik = new FstikSearch();
     try {

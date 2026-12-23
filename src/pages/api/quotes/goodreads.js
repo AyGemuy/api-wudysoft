@@ -31,11 +31,8 @@ export default {
   name: "goodreads",
   aliases: [],
   description: "Goodreads (sumber: goodreads.com)",
-  category: "quotes",
-  example: "/api/quotes/goodreads",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/quotes/goodreads",
   async execute({ req, res }) {
     try {
       const { page = 1 } = req.method === "GET" ? req.query : req.body;

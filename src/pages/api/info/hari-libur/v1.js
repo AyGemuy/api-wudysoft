@@ -33,11 +33,8 @@ export default {
   name: "hari-libur-v1",
   aliases: [],
   description: "Hari Libur V1 (sumber: liburnasional.com)",
-  category: "info",
-  example: "/api/info/hari-libur/v1",
   required: [],
   methods: ["GET"],
-  path: "/api/info/hari-libur/v1",
   async execute({ req, res }) {
     try {
       const holidays = await Calendar();

@@ -375,15 +375,12 @@ class DeepFakeAPI {
   }
 }
 export default {
-  name: "deepfakemaker-gen",
+  name: "deepfake-maker-gen",
   aliases: ["/api/ai/deepfakemaker/gen"],
-  description: "Deepfakemaker Gen (sumber: apiv1.deepfakemaker.io)",
-  category: "ai",
-  example: "/api/ai/deepfake-maker/gen",
+  description: "Deepfake Maker Gen (sumber: apiv1.deepfakemaker.io)",
   required: [],
   optional: ["imageUrl", "mode"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepfake-maker/gen",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl && params.mode !== "txt2img") {
       return res.status(400).json({

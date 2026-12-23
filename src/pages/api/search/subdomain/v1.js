@@ -154,11 +154,9 @@ export default {
   name: "subdomain-v1",
   aliases: [],
   description: "Subdomain V1 (sumber: pentest-tools.com)",
-  category: "search",
-  example: "/api/search/subdomain/v1?domain=test",
+  example: "?domain=test",
   required: ["domain"],
   methods: ["GET", "POST"],
-  path: "/api/search/subdomain/v1",
   async execute({ req, res, ...params }) {
     if (!params.domain) {
       return res.status(400).json({

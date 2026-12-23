@@ -239,13 +239,10 @@ export default {
   name: "fal",
   aliases: [],
   description: "Fal (sumber: rest.alpha.fal.ai)",
-  category: "ai",
-  example: "/api/ai/fal?action=models",
   required: ["action"],
   optional: ["prompt", "imageUrl", "model", "request_id"],
   options: { action: ["models", "txt2img", "img2img", "img2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/fal",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

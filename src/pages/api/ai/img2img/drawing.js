@@ -84,11 +84,8 @@ export default {
   name: "img2img-drawing",
   aliases: [],
   description: "Img2img Drawing (sumber: picturetodrawing.com)",
-  category: "ai",
-  example: "/api/ai/img2img/drawing?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/drawing",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

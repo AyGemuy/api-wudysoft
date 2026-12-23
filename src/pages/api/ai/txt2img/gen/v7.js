@@ -115,13 +115,10 @@ export default {
   name: "txt2img-gen-v7",
   aliases: [],
   description: "Txt2img Gen V7 (sumber: netwrck.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v7?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v7",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

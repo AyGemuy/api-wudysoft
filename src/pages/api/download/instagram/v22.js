@@ -121,11 +121,8 @@ export default {
   name: "instagram-v22",
   aliases: [],
   description: "Instagram V22 (sumber: api.downloadgram.org)",
-  category: "download",
-  example: "/api/download/instagram/v22?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v22",
   async execute({ req, res, ...params }) {
     if (!params.url)
       return res.status(400).json({

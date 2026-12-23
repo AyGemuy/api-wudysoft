@@ -44,11 +44,8 @@ export default {
   name: "cloud-scraper",
   aliases: ["/api/tools/cloudscraper"],
   description: "Endpoint Cloudscraper",
-  category: "tools",
-  example: "/api/tools/cloud-scraper?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/cloud-scraper",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

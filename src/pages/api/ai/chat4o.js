@@ -485,13 +485,10 @@ export default {
   name: "chat4o",
   aliases: [],
   description: "Chat4o (sumber: chat4o.ai)",
-  category: "ai",
-  example: "/api/ai/chat4o?action=chat",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["chat", "image", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/chat4o",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

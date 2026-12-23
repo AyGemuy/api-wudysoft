@@ -28,11 +28,8 @@ export default {
   name: "image-hentai",
   aliases: [],
   description: "Image Hentai (sumber: sfmcompile.club)",
-  category: "nsfw",
-  example: "/api/nsfw/image/hentai",
   required: [],
   methods: ["GET"],
-  path: "/api/nsfw/image/hentai",
   async execute({ req, res }) {
     if (req.method === "GET") {
       try {

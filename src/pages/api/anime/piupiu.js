@@ -1293,8 +1293,7 @@ export default {
   name: "piupiu",
   aliases: ["piupiu_intl", "piupiu_v3"],
   description: "PiuPiu Anime & Donghua API v3 (sumber: go.dashbursanime.my.id)",
-  category: "anime",
-  example: "/api/anime/piupiu?action=search&q=naruto&page=1",
+  example: "?action=search&q=naruto&page=1",
   required: ["action"],
   options: {
     action: [
@@ -1333,7 +1332,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/piupiu",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "home",

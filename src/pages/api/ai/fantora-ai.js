@@ -425,15 +425,12 @@ export default {
   name: "fantora-ai",
   aliases: ["/api/ai/fantoraai"],
   description: "Fantoraai (sumber: fantoraai.com)",
-  category: "ai",
-  example: "/api/ai/fantora-ai?action=tryon",
   required: ["action"],
   optional: ["prompt", "imageUrl", "sourceImage", "targetImage"],
   options: {
     action: ["tryon", "txt2img", "img2img", "imgedit", "txt2logo", "txt2poster", "img2poster", "faceswap", "img2vid"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/fantora-ai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

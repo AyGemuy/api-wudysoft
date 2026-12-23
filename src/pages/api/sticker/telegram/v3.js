@@ -115,11 +115,8 @@ export default {
   name: "telegram-v3",
   aliases: [],
   description: "Telegram V3 (sumber: tlgrm.eu)",
-  category: "sticker",
-  example: "/api/sticker/telegram/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/telegram/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

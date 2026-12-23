@@ -69,11 +69,8 @@ export default {
   name: "pinterest-v2",
   aliases: [],
   description: "Pinterest V2 (sumber: savepin.app)",
-  category: "download",
-  example: "/api/download/pinterest/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/pinterest/v2",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

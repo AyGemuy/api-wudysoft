@@ -111,11 +111,8 @@ export default {
   name: "short-link-v5",
   aliases: [],
   description: "Short Link V5 (sumber: lewat.vip)",
-  category: "tools",
-  example: "/api/tools/short-link/v5?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/short-link/v5",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

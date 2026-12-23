@@ -144,11 +144,8 @@ export default {
   name: "perplexity-v2",
   aliases: [],
   description: "Perplexity V2 (sumber: perplexity.ai)",
-  category: "ai",
-  example: "/api/ai/perplexity/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/ai/perplexity/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

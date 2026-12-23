@@ -202,13 +202,10 @@ export default {
   name: "rawapk",
   aliases: [],
   description: "Rawapk (sumber: rawapk.com)",
-  category: "apps",
-  example: "/api/apps/rawapk?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/rawapk",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

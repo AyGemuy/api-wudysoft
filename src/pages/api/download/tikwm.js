@@ -158,11 +158,8 @@ export default {
   name: "tikwm",
   aliases: [],
   description: "Tikwm (sumber: tikwm.com)",
-  category: "download",
-  example: "/api/download/tikwm",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/tikwm",
   async execute({ req, res }) {
     const tiktok = new Tiktok();
     try {

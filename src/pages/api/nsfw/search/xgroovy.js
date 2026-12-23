@@ -140,11 +140,8 @@ export default {
   name: "search-xgroovy",
   aliases: [],
   description: "Search Xgroovy (sumber: xgroovy.com)",
-  category: "nsfw",
-  example: "/api/nsfw/search/xgroovy",
   required: [],
   methods: ["GET"],
-  path: "/api/nsfw/search/xgroovy",
   async execute({ req, res }) {
     const { method, query } = req;
     const { action = "search", query: searchQuery = "furry", url } = query;

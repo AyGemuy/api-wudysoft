@@ -130,11 +130,8 @@ export default {
   name: "youtube-flydl",
   aliases: [],
   description: "Youtube Flydl (sumber: m8.fly.dev)",
-  category: "download",
-  example: "/api/download/youtube/flydl?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/flydl",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

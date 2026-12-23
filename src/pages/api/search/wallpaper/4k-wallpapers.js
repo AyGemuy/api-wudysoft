@@ -1178,14 +1178,11 @@ class Wallpapers4kScraper {
   }
 }
 export default {
-  name: "wallpaper-4kwallpapers",
+  name: "wallpaper-4k-wallpapers",
   aliases: ["/api/search/wallpaper/4kwallpapers"],
-  description: "Wallpaper 4kwallpapers (sumber: 4kwallpapers.com)",
-  category: "search",
-  example: "/api/search/wallpaper/4k-wallpapers",
+  description: "Wallpaper 4k Wallpapers (sumber: 4kwallpapers.com)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/4k-wallpapers",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body || {};

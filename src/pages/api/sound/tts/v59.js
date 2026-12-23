@@ -579,11 +579,8 @@ export default {
   name: "tts-v59",
   aliases: ["/api/misc/tts/v59"],
   description: "Tts V59 (sumber: aivocal.io)",
-  category: "sound",
-  example: "/api/sound/tts/v59",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v59",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

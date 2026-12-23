@@ -32,11 +32,8 @@ export default {
   name: "dopple-ai",
   aliases: ["/api/ai/doppleai"],
   description: "Doppleai (sumber: beta.dopple.ai)",
-  category: "ai",
-  example: "/api/ai/dopple-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/dopple-ai",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

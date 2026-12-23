@@ -3,11 +3,8 @@ export default {
   name: "blue-archive-v4",
   aliases: [],
   description: "Endpoint Blue Archive V4",
-  category: "maker",
-  example: "/api/maker/blue-archive/v4",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/blue-archive/v4",
   async execute({ req, res }) {
     try {
       const { textL, textR } = req.method === "GET" ? req.query : req.body;

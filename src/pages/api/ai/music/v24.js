@@ -463,14 +463,11 @@ export default {
   name: "music-v24",
   aliases: [],
   description: "Music V24 (sumber: pre1.easymusic.pages.dev)",
-  category: "ai",
-  example: "/api/ai/music/v24?action=register",
   required: ["action"],
   optional: ["prompt", "key", "task_id"],
   options: { action: ["register", "generate", "status", "wait_complete", "list_keys", "del_key", "profile"] },
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/ai/music/v24",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -161,11 +161,8 @@ export default {
   name: "upscale-v31",
   aliases: [],
   description: "Upscale V31 (sumber: ezremove.ai)",
-  category: "tools",
-  example: "/api/tools/upscale/v31?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v31",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

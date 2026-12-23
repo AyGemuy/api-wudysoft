@@ -2,11 +2,8 @@ export default {
   name: "susun-kata",
   aliases: ["/api/game/susunkata"],
   description: "Susunkata (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/susun-kata",
   required: [],
   methods: ["GET"],
-  path: "/api/game/susun-kata",
   async execute({ req, res }) {
     try {
       const src = await (

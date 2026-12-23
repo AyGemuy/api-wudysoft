@@ -52,12 +52,9 @@ export default {
   name: "txt2img-nuelink",
   aliases: [],
   description: "Txt2img Nuelink (sumber: nuelink.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/nuelink",
   required: [],
   optional: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/nuelink",
   async execute({ req, res, ...params }) {
     const nueLink = new NueLink();
     try {

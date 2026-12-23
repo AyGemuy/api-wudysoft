@@ -156,11 +156,8 @@ export default {
   name: "mlbb-v1",
   aliases: [],
   description: "Mlbb V1 (sumber: sainstekno.web.id)",
-  category: "search",
-  example: "/api/search/mlbb/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/mlbb/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

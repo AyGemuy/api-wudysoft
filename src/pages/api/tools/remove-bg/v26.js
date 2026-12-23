@@ -99,11 +99,9 @@ export default {
   name: "remove-bg-v26",
   aliases: [],
   description: "Remove Bg V26 (sumber: api.yunusek.org)",
-  category: "tools",
-  example: "/api/tools/remove-bg/v26?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-bg/v26",
   async execute({ req, res, ...input }) {
     const { mode = "removebg", image } = input;
     if (!image) {

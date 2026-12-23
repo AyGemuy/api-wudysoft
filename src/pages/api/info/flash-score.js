@@ -164,13 +164,10 @@ export default {
   name: "flash-score",
   aliases: [],
   description: "Flash Score (sumber: global.flashscore.ninja)",
-  category: "info",
-  example: "/api/info/flash-score?action=feed",
   required: ["action"],
   optional: ["id"],
   options: { action: ["feed", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/info/flash-score",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

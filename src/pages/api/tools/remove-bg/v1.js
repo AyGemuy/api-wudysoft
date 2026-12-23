@@ -253,12 +253,9 @@ export default {
   name: "remove-bg-v1",
   aliases: [],
   description: "Remove Bg V1 (sumber: easyedit.xyz)",
-  category: "tools",
-  example: "/api/tools/remove-bg/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["provider"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-bg/v1",
   async execute({ url, provider = 0, req, res }) {
     if (!url)
       return res.status(400).json({

@@ -113,11 +113,9 @@ export default {
   name: "compiler-v3",
   aliases: [],
   description: "Compiler V3 (sumber: runoob.com)",
-  category: "tools",
-  example: "/api/tools/compiler/v3?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/compiler/v3",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

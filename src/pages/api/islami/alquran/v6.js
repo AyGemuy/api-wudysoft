@@ -36,11 +36,8 @@ export default {
   name: "alquran-v6",
   aliases: [],
   description: "Alquran V6 (sumber: mp3quran.net)",
-  category: "islami",
-  example: "/api/islami/alquran/v6",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/islami/alquran/v6",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

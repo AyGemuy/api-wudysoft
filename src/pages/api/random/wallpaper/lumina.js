@@ -34,11 +34,8 @@ export default {
   name: "wallpaper-lumina",
   aliases: [],
   description: "Wallpaper Lumina (sumber: plte.link)",
-  category: "random",
-  example: "/api/random/wallpaper/lumina",
   required: [],
   methods: ["GET"],
-  path: "/api/random/wallpaper/lumina",
   async execute({ req, res }) {
     const { method, query } = req;
     try {

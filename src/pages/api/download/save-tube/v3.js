@@ -313,14 +313,12 @@ export default {
   name: "save-tube",
   aliases: ["/api/download/savetube/v3","/api/downloader/savetube","/api/downloader/savetube_vip"],
   description: "SaveTube Video & Audio Downloader (sumber: save-tube.com)",
-  category: "download",
-  example: "/api/download/save-tube/v3?action=download&url=https://youtu.be/dQw4w9WgXcQ",
+  example: "?action=download&url=https://youtu.be/dQw4w9WgXcQ",
   required: ["url"],
   options: {
     action: ["download", "info", "cdn"],
   },
   methods: ["GET", "POST"],
-  path: "/api/download/save-tube/v3",
   async execute({ action = "download", req, res, ...params }) {
     const valid = ["download", "info", "cdn"];
     const api = new SaveTube();

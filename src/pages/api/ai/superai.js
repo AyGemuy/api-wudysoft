@@ -230,11 +230,8 @@ export default {
   name: "superai",
   aliases: [],
   description: "Superai (sumber: rfwmbtfmrnshqktfjptx.supabase.co)",
-  category: "ai",
-  example: "/api/ai/superai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/superai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

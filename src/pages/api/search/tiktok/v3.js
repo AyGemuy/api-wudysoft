@@ -44,11 +44,8 @@ export default {
   name: "tiktok-v3",
   aliases: [],
   description: "Tiktok V3 (sumber: api.tiktokzilla.com)",
-  category: "search",
-  example: "/api/search/tiktok/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/tiktok/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

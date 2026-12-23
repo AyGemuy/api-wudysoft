@@ -138,13 +138,10 @@ export default {
   name: "video-v37",
   aliases: [],
   description: "Video V37 (sumber: sora-2.tools)",
-  category: "ai",
-  example: "/api/ai/video/v37?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v37",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -56,11 +56,8 @@ export default {
   name: "translate-jawa",
   aliases: [],
   description: "Translate Jawa (sumber: api.translatejawa.id)",
-  category: "tools",
-  example: "/api/tools/translate/jawa?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/translate/jawa",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

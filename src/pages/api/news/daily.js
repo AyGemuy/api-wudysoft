@@ -75,11 +75,8 @@ export default {
   name: "daily",
   aliases: [],
   description: "Daily (sumber: dailynewsindonesia.com)",
-  category: "news",
-  example: "/api/news/daily",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/daily",
   async execute({ req, res, ...params }) {
     try {
       const scraper = new DailyNewsIndonesia();

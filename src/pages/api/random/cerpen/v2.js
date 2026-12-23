@@ -50,11 +50,8 @@ export default {
   name: "cerpen-v2",
   aliases: [],
   description: "Cerpen V2 (sumber: files.catbox.moe)",
-  category: "random",
-  example: "/api/random/cerpen/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/random/cerpen/v2",
   async execute({ req, res, ...params }) {
     const api = new CerpenAPI();
     try {

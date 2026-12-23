@@ -49,11 +49,8 @@ export default {
   name: "instagram-v17",
   aliases: [],
   description: "Instagram V17 (sumber: instasave.website)",
-  category: "download",
-  example: "/api/download/instagram/v17?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v17",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

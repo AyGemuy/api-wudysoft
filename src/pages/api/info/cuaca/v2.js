@@ -91,11 +91,9 @@ export default {
   name: "cuaca-v2",
   aliases: [],
   description: "Cuaca V2 (sumber: tile.openstreetmap.org)",
-  category: "info",
-  example: "/api/info/cuaca/v2?kota=test",
+  example: "?kota=test",
   required: ["kota"],
   methods: ["GET", "POST"],
-  path: "/api/info/cuaca/v2",
   async execute({ kota, req, res }) {
     if (!kota) {
       return res.status(400).json({

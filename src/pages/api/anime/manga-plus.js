@@ -125,12 +125,9 @@ export default {
   name: "manga-plus",
   aliases: ["/api/anime/mangaplus"],
   description: "Mangaplus (sumber: mangaplus.shueisha.co.jp)",
-  category: "anime",
-  example: "/api/anime/manga-plus?action=manga_detail",
   required: ["action"],
   options: { action: ["manga_detail", "chapters", "chapter_detail", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/manga-plus",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

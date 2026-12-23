@@ -488,11 +488,8 @@ export default {
   name: "gplay-dl-v1",
   aliases: [],
   description: "Gplay Dl V1 (sumber: apkdownloader.pages.dev)",
-  category: "apps",
-  example: "/api/apps/gplay/dl/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/gplay/dl/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

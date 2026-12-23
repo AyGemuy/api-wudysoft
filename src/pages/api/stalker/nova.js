@@ -1648,8 +1648,7 @@ export default {
   name: "novaspace",
   aliases: ["/api/game/nova","/api/stalker/nova_armada","/api/stalker/novaspace","/api/stalker/spacearmada"],
   description: "Nova Space Armada Account & Alliance Stalker API (sumber: pcl.spacearmada.net)",
-  category: "stalker",
-  example: "/api/stalker/nova?action=stalk&uin=26004994",
+  example: "?action=stalk&uin=26004994",
   required: ["action"],
   options: {
     action: [
@@ -1670,7 +1669,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/stalker/nova",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "stalk",

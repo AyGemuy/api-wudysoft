@@ -392,11 +392,8 @@ export default {
   name: "transcribe-v10",
   aliases: [],
   description: "Transcribe V10 (sumber: api.wisprflow.ai)",
-  category: "tools",
-  example: "/api/tools/transcribe/v10",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcribe/v10",
   async execute({ req, res }) {
     try {
       const rawData = req.method === "GET" ? req.query : req.body || {};

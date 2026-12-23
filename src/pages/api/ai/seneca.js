@@ -39,11 +39,8 @@ export default {
   name: "seneca",
   aliases: [],
   description: "Seneca (sumber: seneca.dylancastillo.co)",
-  category: "ai",
-  example: "/api/ai/seneca?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/seneca",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

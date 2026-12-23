@@ -87,12 +87,9 @@ export default {
   name: "apkcafe",
   aliases: [],
   description: "Apkcafe (sumber: apk.cafe)",
-  category: "apps",
-  example: "/api/apps/apkcafe",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apkcafe",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

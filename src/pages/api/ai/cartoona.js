@@ -180,13 +180,10 @@ export default {
   name: "cartoona",
   aliases: [],
   description: "Cartoona (sumber: rhwrxjwopakjvhffdded.supabase.co)",
-  category: "ai",
-  example: "/api/ai/cartoona?action=styles",
   required: ["action"],
   optional: ["image"],
   options: { action: ["styles", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/cartoona",
   async execute({ action, req, res, ...params }) {
     const validActions = ["styles", "generate"];
     if (!action) {

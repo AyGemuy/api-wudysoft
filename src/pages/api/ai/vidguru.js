@@ -670,11 +670,8 @@ export default {
   name: "vidguru",
   aliases: [],
   description: "Vidguru (sumber: vidguru.ai)",
-  category: "ai",
-  example: "/api/ai/vidguru?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/vidguru",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

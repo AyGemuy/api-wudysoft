@@ -16,12 +16,9 @@ export default {
   name: "trace",
   aliases: [],
   description: "Trace (sumber: ai.animedb.cn)",
-  category: "anime",
-  example: "/api/anime/trace?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   optional: ["force_one", "model", "ai_detect", "is_multi"],
   methods: ["GET", "POST"],
-  path: "/api/anime/trace",
   async execute({ force_one, model, ai_detect, is_multi, imageUrl, req, res }) {
     if (!imageUrl) {
       return res.status(400).json({

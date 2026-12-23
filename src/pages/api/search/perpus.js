@@ -469,12 +469,9 @@ export default {
   name: "perpus",
   aliases: [],
   description: "Perpus (sumber: perpus.org)",
-  category: "search",
-  example: "/api/search/perpus?action=home",
   required: ["action"],
   options: { action: ["home", "search", "detail", "top_read", "page", "list", "popular", "autocomplete"] },
   methods: ["GET", "POST"],
-  path: "/api/search/perpus",
   async execute({ req, res, ...rawParams }) {
     const { action, ...params } = rawParams;
     const validActions = ["home", "search", "detail", "top_read", "page", "list", "popular", "autocomplete"];

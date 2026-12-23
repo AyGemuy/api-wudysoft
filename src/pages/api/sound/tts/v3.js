@@ -140,12 +140,9 @@ export default {
   name: "tts-v3",
   aliases: ["/api/misc/tts/v3"],
   description: "Tts V3 (sumber: streamlabs.com)",
-  category: "sound",
-  example: "/api/sound/tts/v3?text=halo",
   required: ["text"],
   optional: ["voice"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v3",
   async execute({ voice = 1, text, req, res }) {
     if (!text) {
       return res.status(400).json({

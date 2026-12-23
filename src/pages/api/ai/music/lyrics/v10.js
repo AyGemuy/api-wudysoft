@@ -76,11 +76,8 @@ export default {
   name: "music-lyrics-v10",
   aliases: [],
   description: "Music Lyrics V10 (sumber: luppa.ai)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v10?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v10",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt) {

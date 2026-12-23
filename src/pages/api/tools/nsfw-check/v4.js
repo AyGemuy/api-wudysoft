@@ -423,11 +423,9 @@ export default {
   name: "nsfw-check-v4",
   aliases: [],
   description: "Nsfw Check V4 (sumber: imagedescriber.online)",
-  category: "tools",
-  example: "/api/tools/nsfw-check/v4?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/nsfw-check/v4",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

@@ -155,11 +155,8 @@ export default {
   name: "soundcloud-v12",
   aliases: [],
   description: "Soundcloud V12 (sumber: soundcloudtool.com)",
-  category: "download",
-  example: "/api/download/soundcloud/v12",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v12",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

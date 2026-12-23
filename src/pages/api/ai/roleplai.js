@@ -35,12 +35,9 @@ export default {
   name: "roleplai",
   aliases: [],
   description: "Roleplai (sumber: roleplai.app)",
-  category: "ai",
-  example: "/api/ai/roleplai",
   required: [],
   optional: ["prompt", "uid"],
   methods: ["GET", "POST"],
-  path: "/api/ai/roleplai",
   async execute({ prompt, uid, req, res }) {
     if (!(prompt || uid)) {
       return res.status(400).json({

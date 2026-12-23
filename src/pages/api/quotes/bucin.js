@@ -11,11 +11,8 @@ export default {
   name: "bucin",
   aliases: [],
   description: "Bucin (sumber: raw.githubusercontent.com)",
-  category: "quotes",
-  example: "/api/quotes/bucin",
   required: [],
   methods: ["GET"],
-  path: "/api/quotes/bucin",
   async execute({ req, res }) {
     try {
       const quotes = await quotesbucin();

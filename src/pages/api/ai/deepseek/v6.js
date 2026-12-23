@@ -106,11 +106,8 @@ export default {
   name: "deepseek-v6",
   aliases: [],
   description: "Deepseek V6 (sumber: ginigen-deepseek-r1-0528-api.hf.space)",
-  category: "ai",
-  example: "/api/ai/deepseek/v6?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepseek/v6",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

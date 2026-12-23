@@ -80,11 +80,8 @@ export default {
   name: "sup-ai",
   aliases: [],
   description: "Sup Ai (sumber: sup.ai)",
-  category: "ai",
-  example: "/api/ai/sup-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/sup-ai",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

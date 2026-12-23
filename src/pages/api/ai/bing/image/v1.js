@@ -100,12 +100,9 @@ export default {
   name: "bing-image-v1",
   aliases: [],
   description: "Bing Image V1 (sumber: bing.com)",
-  category: "ai",
-  example: "/api/ai/bing/image/v1",
   required: [],
   optional: ["prompt", "cookie"],
   methods: ["GET", "POST"],
-  path: "/api/ai/bing/image/v1",
   async execute({ prompt, cookie, req, res }) {
     const bingAI = new BingImageGenerator();
     try {

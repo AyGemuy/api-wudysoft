@@ -247,11 +247,8 @@ export default {
   name: "profile",
   aliases: [],
   description: "Profile (sumber: fonts.googleapis.com)",
-  category: "canvas",
-  example: "/api/canvas/profile",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/profile",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

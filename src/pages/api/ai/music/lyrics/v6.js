@@ -52,11 +52,8 @@ export default {
   name: "music-lyrics-v6",
   aliases: [],
   description: "Music Lyrics V6 (sumber: ailyricsgenerator.app)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v6?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v6",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt) {

@@ -70,14 +70,11 @@ class ImagePromptAPI {
   }
 }
 export default {
-  name: "img2prompt-v7",
+  name: "img-2-prompt-v7",
   aliases: ["/api/ai/img2prompt/v7"],
-  description: "Img2prompt V7 (sumber: api.imagepromptguru.net)",
-  category: "ai",
-  example: "/api/ai/img-2-prompt/v7?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Img 2 Prompt V7 (sumber: api.imagepromptguru.net)",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-2-prompt/v7",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

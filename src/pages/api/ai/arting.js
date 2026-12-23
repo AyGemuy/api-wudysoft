@@ -113,13 +113,10 @@ export default {
   name: "arting",
   aliases: [],
   description: "Arting (sumber: arting.ai)",
-  category: "ai",
-  example: "/api/ai/arting",
   required: [],
   optional: ["action", "query", "page", "pageSize", "id", "text", "init_audio", "language", "emotion", "speed"],
   options: { action: ["voicemodel", "get", "create", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/arting",
   async execute({ action, query, page, pageSize, id, text, init_audio, language, emotion, speed, req, res }) {
     const arting = new Arting();
     try {

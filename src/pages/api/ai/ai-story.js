@@ -286,11 +286,8 @@ export default {
   name: "ai-story",
   aliases: [],
   description: "Ai Story (sumber: responsedh.mycdnpro.com)",
-  category: "ai",
-  example: "/api/ai/ai-story?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-story",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

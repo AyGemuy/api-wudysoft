@@ -300,14 +300,12 @@ export default {
   name: "ai-writer-qwen",
   aliases: ["/api/ai/aiwriter","/api/ai/dashscope"],
   description: "AI Writer / Qwen Chat API (sumber: dashscope.aliyuncs.com)",
-  category: "ai",
-  example: "/api/ai/ai-writer-qwen?action=chat&prompt=Tulis+satu+paragraf+tentang+esai+argumentatif",
+  example: "?action=chat&prompt=Tulis+satu+paragraf+tentang+esai+argumentatif",
   required: ["action"],
   options: {
     action: ["chat", "stream", "models"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-writer-qwen",
   async execute({ action = "chat", req, res, ...params }) {
     const valid = ["chat", "stream", "models"];
     if (!action) {

@@ -89,13 +89,10 @@ export default {
   name: "erome",
   aliases: [],
   description: "Erome (sumber: erome.com)",
-  category: "nsfw",
-  example: "/api/nsfw/erome?action=search",
   required: ["action"],
   optional: ["query", "url", "order"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/erome",
   async execute({ action, query, url, order, req, res }) {
     if (!action)
       return res.status(400).json({

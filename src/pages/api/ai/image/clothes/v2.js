@@ -95,11 +95,9 @@ export default {
   name: "image-clothes-v2",
   aliases: [],
   description: "Image Clothes V2 (sumber: hap.ai-journey.dev)",
-  category: "ai",
-  example: "/api/ai/image/clothes/v2?source=test&target=test",
+  example: "?source=test&target=test",
   required: ["source", "target"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/clothes/v2",
   async execute({ req, res, ...params }) {
     if (!params.source || !params.target) {
       return res.status(400).json({

@@ -276,12 +276,9 @@ export default {
   name: "hackaigc",
   aliases: [],
   description: "Hackaigc (sumber: chat.hackaigc.com)",
-  category: "ai",
-  example: "/api/ai/hackaigc?prompt=halo",
   required: ["prompt"],
   optional: ["mode"],
   methods: ["GET", "POST"],
-  path: "/api/ai/hackaigc",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

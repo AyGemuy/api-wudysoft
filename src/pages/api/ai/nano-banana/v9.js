@@ -268,13 +268,10 @@ export default {
   name: "nano-banana-v9",
   aliases: [],
   description: "Nano Banana V9 (sumber: phototovideoai.net)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v9?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v9",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

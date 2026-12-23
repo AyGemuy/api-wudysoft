@@ -88,14 +88,11 @@ class VideoLinkFetcher {
   }
 }
 export default {
-  name: "savetube-v2",
+  name: "save-tube-v2",
   aliases: ["/api/download/savetube/v2"],
-  description: "Savetube V2 (sumber: save.tube)",
-  category: "download",
-  example: "/api/download/save-tube/v2",
+  description: "Save Tube V2 (sumber: save.tube)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/save-tube/v2",
   async execute({ req, res }) {
     try {
       const { url, host } = req.method === "GET" ? req.query : req.body;

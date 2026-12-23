@@ -73,11 +73,8 @@ export default {
   name: "pinterest-v9",
   aliases: [],
   description: "Pinterest V9 (sumber: pokopin.com)",
-  category: "download",
-  example: "/api/download/pinterest/v9?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/pinterest/v9",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

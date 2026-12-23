@@ -202,11 +202,8 @@ export default {
   name: "dream-face",
   aliases: ["/api/ai/dreamface"],
   description: "Dreamface (sumber: cloudf.dreamfaceapp.com)",
-  category: "ai",
-  example: "/api/ai/dream-face?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/dream-face",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -314,11 +314,8 @@ export default {
   name: "brave",
   aliases: [],
   description: "Brave (sumber: search.brave.com)",
-  category: "ai",
-  example: "/api/ai/brave?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/brave",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

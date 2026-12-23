@@ -375,11 +375,8 @@ export default {
   name: "chat-everywhere",
   aliases: [],
   description: "Chat Everywhere (sumber: chateverywhere.app)",
-  category: "ai",
-  example: "/api/ai/chat-everywhere?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-everywhere",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

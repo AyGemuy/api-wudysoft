@@ -26,11 +26,8 @@ export default {
   name: "paste-v3",
   aliases: [],
   description: "Paste V3 (sumber: pastebin.com)",
-  category: "tools",
-  example: "/api/tools/paste/v3?content=halo",
   required: ["content"],
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v3",
   async execute({ req, res }) {
     const { title, content } = req.method === "POST" ? req.body : req.query;
     if (!content)

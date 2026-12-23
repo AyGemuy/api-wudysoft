@@ -253,11 +253,9 @@ export default {
   name: "upscale-v37",
   aliases: [],
   description: "Upscale V37 (sumber: api.enhance.zeezoo.mobi)",
-  category: "tools",
-  example: "/api/tools/upscale/v37?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v37",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

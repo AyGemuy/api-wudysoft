@@ -190,11 +190,8 @@ export default {
   name: "jeeves",
   aliases: [],
   description: "Jeeves (sumber: identitytoolkit.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/jeeves?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/jeeves",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

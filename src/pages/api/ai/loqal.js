@@ -240,12 +240,9 @@ export default {
   name: "loqal",
   aliases: [],
   description: "Loqal (sumber: crypto-watchlist-7q72.onrender.com)",
-  category: "ai",
-  example: "/api/ai/loqal?action=chat",
   required: ["action"],
   options: { action: ["chat", "generate", "init"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/loqal",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

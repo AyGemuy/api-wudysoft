@@ -465,13 +465,10 @@ export default {
   name: "soar2",
   aliases: [],
   description: "Soar2 (sumber: soar2.ai)",
-  category: "ai",
-  example: "/api/ai/soar2?action=register",
   required: ["action"],
   optional: ["prompt", "taskId", "key"],
   options: { action: ["register", "video", "status", "userInfo", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/soar2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

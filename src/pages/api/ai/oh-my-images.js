@@ -167,11 +167,8 @@ export default {
   name: "oh-my-images",
   aliases: ["/api/ai/ohmyimages"],
   description: "Ohmyimages (sumber: ohmyimages.com)",
-  category: "ai",
-  example: "/api/ai/oh-my-images?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/oh-my-images",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

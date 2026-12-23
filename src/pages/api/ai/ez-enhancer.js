@@ -469,11 +469,8 @@ export default {
   name: "ez-enhancer",
   aliases: ["/api/ai/ezenhancer"],
   description: "Ezenhancer (sumber: api.ezenhancer.ai)",
-  category: "ai",
-  example: "/api/ai/ez-enhancer",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/ez-enhancer",
   async execute({ req, res, ...params }) {
     const api = new EzEnhancer();
     try {

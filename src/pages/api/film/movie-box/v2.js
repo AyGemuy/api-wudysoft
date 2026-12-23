@@ -499,16 +499,14 @@ class MovieBoxClient {
   }
 }
 export default {
-  name: "moviebox-v2",
+  name: "movie-box-v2",
   aliases: ["/api/film/moviebox/v2"],
-  description: "Moviebox V2 (sumber: api6.aoneroom.com)",
-  category: "film",
-  example: "/api/film/movie-box/v2?action=home&found_action=test",
+  description: "Movie Box V2 (sumber: api6.aoneroom.com)",
+  example: "?action=home&found_action=test",
   required: ["action", "found_action"],
   optional: ["query", "id"],
   options: { action: ["home", "search", "search_v2", "detail", "season", "play_info", "resource", "captions"] },
   methods: ["GET", "POST"],
-  path: "/api/film/movie-box/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "search_v2", "detail", "season", "play_info", "resource", "captions"];
     if (!action) {

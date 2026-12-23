@@ -274,13 +274,10 @@ export default {
   name: "chord-v2",
   aliases: [],
   description: "Chord V2 (sumber: jrchord.com)",
-  category: "search",
-  example: "/api/search/chord/v2?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/chord/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

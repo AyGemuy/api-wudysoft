@@ -148,11 +148,8 @@ export default {
   name: "enc-txtmoji",
   aliases: [],
   description: "Endpoint Enc Txtmoji",
-  category: "tools",
-  example: "/api/tools/enc/txtmoji",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/enc/txtmoji",
   async execute({ req, res, ...params }) {
     try {
       const { type, input, pass } = params;

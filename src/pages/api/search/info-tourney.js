@@ -313,13 +313,10 @@ export default {
   name: "info-tourney",
   aliases: ["/api/search/infotourney"],
   description: "Infotourney (sumber: infotourney.com)",
-  category: "search",
-  example: "/api/search/info-tourney?action=search",
   required: ["action"],
   optional: ["query", "game", "url"],
   options: { action: ["search", "list", "detail", "menu"] },
   methods: ["GET", "POST"],
-  path: "/api/search/info-tourney",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

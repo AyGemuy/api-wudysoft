@@ -283,16 +283,13 @@ class BestHdWallpaper {
   }
 }
 export default {
-  name: "wallpaper-besthdwallpaper",
+  name: "wallpaper-best-hd-wallpaper",
   aliases: ["/api/search/wallpaper/besthdwallpaper"],
-  description: "Wallpaper Besthdwallpaper (sumber: besthdwallpaper.com)",
-  category: "search",
-  example: "/api/search/wallpaper/best-hd-wallpaper?action=home",
+  description: "Wallpaper Best Hd Wallpaper (sumber: besthdwallpaper.com)",
   required: ["action"],
   optional: ["type", "page", "query", "q", "title", "sort_by", "sortby", "color", "license", "url", "slug"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/best-hd-wallpaper",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

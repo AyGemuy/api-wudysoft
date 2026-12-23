@@ -208,13 +208,10 @@ export default {
   name: "gore-v1",
   aliases: [],
   description: "Gore V1 (sumber: seegore.com)",
-  category: "search",
-  example: "/api/search/gore/v1?action=home",
   required: ["action"],
   optional: ["page", "query", "keyword", "q", "url", "slug"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/gore/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

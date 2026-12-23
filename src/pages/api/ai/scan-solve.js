@@ -264,11 +264,8 @@ export default {
   name: "scan-solve",
   aliases: ["/api/ai/scansolve"],
   description: "Scansolve (sumber: scansolve-a8a0754403fb.herokuapp.com)",
-  category: "ai",
-  example: "/api/ai/scan-solve",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/scan-solve",
   async execute({ req, res, ...params }) {
     const api = new ScanSolve();
     try {

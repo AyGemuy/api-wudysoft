@@ -167,11 +167,9 @@ export default {
   name: "translate-v13",
   aliases: [],
   description: "Translate V13 (sumber: anythingtranslate.com)",
-  category: "tools",
-  example: "/api/tools/translate/v13?source=test",
+  example: "?source=test",
   required: ["source"],
   methods: ["GET", "POST"],
-  path: "/api/tools/translate/v13",
   async execute({ req, res, ...params }) {
     if (!params.source) {
       return res.status(400).json({

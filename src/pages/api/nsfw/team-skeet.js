@@ -84,13 +84,10 @@ export default {
   name: "team-skeet",
   aliases: ["/api/nsfw/teamskeet"],
   description: "Teamskeet (sumber: teamskeet.com)",
-  category: "nsfw",
-  example: "/api/nsfw/team-skeet?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/team-skeet",
   async execute({ action, query, url, req, res }) {
     if (!action)
       return res.status(400).json({

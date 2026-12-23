@@ -274,11 +274,8 @@ export default {
   name: "instagram-v15",
   aliases: [],
   description: "Instagram V15 (sumber: snapinsta.to)",
-  category: "download",
-  example: "/api/download/instagram/v15?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v15",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

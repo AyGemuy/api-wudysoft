@@ -3,11 +3,9 @@ export default {
   name: "youtube-v2",
   aliases: [],
   description: "Youtube V2 (sumber: c.blahaj.ca)",
-  category: "download",
-  example: "/api/download/youtube/v2?url=https%3A%2F%2Fexample.com&mode=test",
+  example: "?url=https%3A%2F%2Fexample.com&mode=test",
   required: ["url", "mode"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v2",
   async execute({ req, res }) {
     const { url, mode } = req.method === "POST" ? req.body : req.query;
     if (!url || !mode) {

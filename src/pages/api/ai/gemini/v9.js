@@ -186,11 +186,8 @@ export default {
   name: "gemini-v9",
   aliases: [],
   description: "Gemini V9 (sumber: gemini.fluxta.io)",
-  category: "ai",
-  example: "/api/ai/gemini/v9?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/v9",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

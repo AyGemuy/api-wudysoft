@@ -585,15 +585,13 @@ export default {
   name: "nanobanana",
   aliases: ["/api/ai/nano_banana","/api/ai/nanobanana"],
   description: "EaseMate Nano Banana AI Image Generator & Editor (sumber: easemate.ai)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v74?action=text2img&prompt=cute+yellow+banana+wearing+sunglasses",
+  example: "?action=text2img&prompt=cute+yellow+banana+wearing+sunglasses",
   required: ["action"],
   options: {
     action: ["text2img", "editimg", "models"],
     model: Object.keys(MODELS),
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v74",
   async execute({ action, req, res, ...params }) {
     const valid = ["text2img", "editimg", "models"];
     if (!action) {

@@ -66,11 +66,8 @@ export default {
   name: "tiktok-v1",
   aliases: [],
   description: "Tiktok V1 (sumber: tiktok.com)",
-  category: "search",
-  example: "/api/search/tiktok/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/tiktok/v1",
   async execute({ query, req, res }) {
     if (!query)
       return res.status(400).json({

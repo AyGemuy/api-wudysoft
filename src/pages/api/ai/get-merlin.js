@@ -253,11 +253,8 @@ export default {
   name: "get-merlin",
   aliases: ["/api/ai/getmerlin"],
   description: "Getmerlin (sumber: getmerlin.in)",
-  category: "ai",
-  example: "/api/ai/get-merlin?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/get-merlin",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

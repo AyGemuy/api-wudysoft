@@ -108,11 +108,8 @@ export default {
   name: "chatbot-android",
   aliases: ["/api/ai/chatbotandroid"],
   description: "Chatbotandroid (sumber: us-central1-chatbotandroid-3894d.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/chatbot-android?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatbot-android",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -188,13 +188,10 @@ export default {
   name: "love-face-swap",
   aliases: ["/api/ai/lovefaceswap"],
   description: "Lovefaceswap (sumber: api.lovefaceswap.com)",
-  category: "ai",
-  example: "/api/ai/love-face-swap?action=ghibli",
   required: ["action"],
   optional: ["imageUrl", "sourceUrl", "targetUrl", "maskUrl", "prompt"],
   options: { action: ["ghibli", "swap", "clothes", "txt2img"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/love-face-swap",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

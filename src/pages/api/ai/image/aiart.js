@@ -179,13 +179,10 @@ export default {
   name: "image-aiart",
   aliases: [],
   description: "Image Aiart (sumber: aiart-zroo.onrender.com)",
-  category: "ai",
-  example: "/api/ai/image/aiart?action=enhance",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["enhance", "txt2img", "img2img"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/image/aiart",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

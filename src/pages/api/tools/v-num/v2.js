@@ -216,11 +216,9 @@ export default {
   name: "v-num-v2",
   aliases: [],
   description: "V Num V2 (sumber: smstome.com)",
-  category: "tools",
-  example: "/api/tools/v-num/v2?site=test&action=test",
+  example: "?site=test&action=test",
   required: ["site", "action"],
   methods: ["GET", "POST"],
-  path: "/api/tools/v-num/v2",
   async execute({ site, action, req, res, ...params }) {
     if (!site || !action) {
       return res.status(400).json({

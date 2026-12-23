@@ -305,11 +305,8 @@ export default {
   name: "hair-style",
   aliases: [],
   description: "Hair Style (sumber: hairstyleai.ai)",
-  category: "ai",
-  example: "/api/ai/hair-style?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/hair-style",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

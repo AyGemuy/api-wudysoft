@@ -160,13 +160,10 @@ export default {
   name: "tts-v49",
   aliases: ["/api/misc/tts/v49"],
   description: "Tts V49 (sumber: rekam.ai)",
-  category: "sound",
-  example: "/api/sound/tts/v49?action=create",
   required: ["action"],
   optional: ["text"],
   options: { action: ["create", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v49",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "voice_list"];
     if (!action) {

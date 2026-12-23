@@ -250,11 +250,8 @@ export default {
   name: "anime-indo",
   aliases: ["/api/anime/animeindo"],
   description: "Animeindo (sumber: anime-indo.lol)",
-  category: "anime",
-  example: "/api/anime/anime-indo",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/anime-indo",
   async execute({ req, res }) {
     const animeindo = new AnimeIndo();
     try {

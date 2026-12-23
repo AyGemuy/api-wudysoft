@@ -33,12 +33,9 @@ export default {
   name: "youtube-v28",
   aliases: [],
   description: "Youtube V28 (sumber: p.oceansaver.in)",
-  category: "download",
-  example: "/api/download/youtube/v28?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["format"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v28",
   async execute({ url, format = "360", req, res }) {
     if (!url)
       return res.status(400).json({

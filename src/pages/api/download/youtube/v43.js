@@ -14,11 +14,8 @@ export default {
   name: "youtube-v43",
   aliases: [],
   description: "Youtube V43 (sumber: yt-helper.com)",
-  category: "download",
-  example: "/api/download/youtube/v43",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v43",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

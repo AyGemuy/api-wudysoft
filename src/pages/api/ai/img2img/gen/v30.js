@@ -214,11 +214,9 @@ export default {
   name: "img2img-gen-v30",
   aliases: [],
   description: "Img2img Gen V30 (sumber: photonexai.com)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v30?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v30",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

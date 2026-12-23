@@ -273,11 +273,8 @@ export default {
   name: "msquare",
   aliases: [],
   description: "Msquare (sumber: msquare.pro)",
-  category: "ai",
-  example: "/api/ai/msquare?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/msquare",
   async execute({ req, res }) {
     const { prompt, ...params } = req.method === "POST" ? req.body : req.query;
     if (!prompt) {

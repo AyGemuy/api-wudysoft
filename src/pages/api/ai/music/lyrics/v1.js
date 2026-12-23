@@ -43,11 +43,8 @@ export default {
   name: "music-lyrics-v1",
   aliases: [],
   description: "Music Lyrics V1 (sumber: aimusic.one)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v1",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     const prompt = params.prompt;

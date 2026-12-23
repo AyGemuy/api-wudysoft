@@ -309,13 +309,10 @@ export default {
   name: "combot",
   aliases: [],
   description: "Combot (sumber: combot.org)",
-  category: "sticker",
-  example: "/api/sticker/combot?action=popular",
   required: ["action"],
   optional: ["query", "q", "title"],
   options: { action: ["popular", "trending", "top", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/sticker/combot",
   async execute({ action, req, res, ...params }) {
     const validActions = ["popular", "trending", "top", "search"];
     if (!action) {

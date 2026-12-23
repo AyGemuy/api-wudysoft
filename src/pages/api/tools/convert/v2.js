@@ -202,11 +202,9 @@ export default {
   name: "convert-v2",
   aliases: [],
   description: "Convert V2 (sumber: api.cloudconvert.com)",
-  category: "tools",
-  example: "/api/tools/convert/v2?media=test",
+  example: "?media=test",
   required: ["media"],
   methods: ["GET", "POST"],
-  path: "/api/tools/convert/v2",
   async execute({ req, res, ...params }) {
     if (!params.media) {
       return res.status(400).json({

@@ -285,11 +285,8 @@ export default {
   name: "image-z-image-v4",
   aliases: [],
   description: "Image Z Image V4 (sumber: zimage.run)",
-  category: "ai",
-  example: "/api/ai/image/z-image/v4?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/z-image/v4",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

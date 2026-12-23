@@ -337,11 +337,8 @@ export default {
   name: "web-bypass-mirrored",
   aliases: [],
   description: "Web Bypass Mirrored (sumber: mirrored.to)",
-  category: "tools",
-  example: "/api/tools/web/bypass/mirrored?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/bypass/mirrored",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

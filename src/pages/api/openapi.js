@@ -13,9 +13,7 @@ export default {
   aliases: [],
   description: "Dokumen OpenAPI otomatis",
   category: "system",
-  example: "/api/openapi",
   required: [],
-  path: "/api/openapi",
   limit: {
     skip: function () {
       return true;

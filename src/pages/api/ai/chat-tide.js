@@ -230,11 +230,8 @@ export default {
   name: "chat-tide",
   aliases: ["/api/ai/chattide"],
   description: "Chattide (sumber: api.chattide.ai)",
-  category: "ai",
-  example: "/api/ai/chat-tide?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-tide",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

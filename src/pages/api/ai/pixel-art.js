@@ -129,13 +129,10 @@ export default {
   name: "pixel-art",
   aliases: [],
   description: "Pixel Art (sumber: pixelartgenerator.app)",
-  category: "ai",
-  example: "/api/ai/pixel-art?action=img2img",
   required: ["action"],
   optional: ["imageUrl", "prompt", "task_id"],
   options: { action: ["img2img", "txt2img", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pixel-art",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

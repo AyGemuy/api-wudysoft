@@ -263,11 +263,8 @@ export default {
   name: "sahabat-ai",
   aliases: [],
   description: "Sahabat Ai (sumber: api-sahabat-ai.ioh.co.id)",
-  category: "ai",
-  example: "/api/ai/sahabat-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/sahabat-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

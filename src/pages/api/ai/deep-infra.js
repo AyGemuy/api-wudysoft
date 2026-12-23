@@ -125,11 +125,8 @@ export default {
   name: "deep-infra",
   aliases: ["/api/ai/deepinfra"],
   description: "Deepinfra (sumber: ai-sdk-starter-deepinfra.vercel.app)",
-  category: "ai",
-  example: "/api/ai/deep-infra?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deep-infra",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

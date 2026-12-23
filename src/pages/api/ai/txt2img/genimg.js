@@ -3,12 +3,9 @@ export default {
   name: "txt2img-genimg",
   aliases: [],
   description: "Txt2img Genimg (sumber: gening.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/genimg?prompt=halo",
   required: ["prompt"],
   optional: ["aspect_ratio", "ver"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/genimg",
   async execute({ prompt, aspect_ratio = "3:2", ver = "v1", req, res }) {
     if (!prompt)
       return res.status(400).json({

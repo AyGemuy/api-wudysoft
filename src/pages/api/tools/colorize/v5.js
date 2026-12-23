@@ -116,11 +116,8 @@ export default {
   name: "colorize-v5",
   aliases: [],
   description: "Colorize V5 (sumber: online.visual-paradigm.com)",
-  category: "tools",
-  example: "/api/tools/colorize/v5?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/colorize/v5",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

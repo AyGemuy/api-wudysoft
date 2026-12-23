@@ -251,13 +251,10 @@ export default {
   name: "video-v30",
   aliases: [],
   description: "Video V30 (sumber: luca115-wan2-2-5b-fast-t2v-i2v-t2i.hf.space)",
-  category: "ai",
-  example: "/api/ai/video/v30?action=txt2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["txt2vid", "img2vid", "txt2img", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v30",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

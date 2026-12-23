@@ -113,11 +113,8 @@ export default {
   name: "searc",
   aliases: [],
   description: "Searc (sumber: searc.ai)",
-  category: "ai",
-  example: "/api/ai/searc?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/searc",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

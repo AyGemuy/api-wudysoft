@@ -3024,13 +3024,10 @@ export default {
   name: "fancy-text",
   aliases: [],
   description: "Fancy Text (sumber: thefancytext.com)",
-  category: "tools",
-  example: "/api/tools/fancy-text",
   required: [],
   optional: ["version", "text", "type", "action"],
   options: { action: ["list", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/fancy-text",
   async execute({ version = "2", text = "", type, action = "search", req, res }) {
     try {
       let result;

@@ -297,14 +297,12 @@ export default {
   name: "kick",
   aliases: ["kick_tv"],
   description: "Kick Livestreaming Channel Stalker, Clips, VODs & Search API (sumber: kick.com/api)",
-  category: "stalker",
-  example: "/api/stalker/kick?action=stalk&q=xqc",
+  example: "?action=stalk&q=xqc",
   required: ["action"],
   options: {
     action: ["stalk", "clips", "videos", "search", "download", "status", "version"],
   },
   methods: ["GET", "POST"],
-  path: "/api/stalker/kick",
   async execute({ action, req, res, ...params }) {
     const valid = ["stalk", "clips", "videos", "search", "download", "status", "version"];
     if (!action) {

@@ -1162,8 +1162,7 @@ export default {
   name: "animok",
   aliases: ["/api/anime/animok_v3","/api/anime/dashbursanime"],
   description: "Animok Anime & Donghua API v3 (sumber: go.dashbursanime.my.id)",
-  category: "anime",
-  example: "/api/anime/animok?action=search&q=naruto&page=1",
+  example: "?action=search&q=naruto&page=1",
   required: ["action"],
   options: {
     action: [
@@ -1198,7 +1197,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/animok",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "home",

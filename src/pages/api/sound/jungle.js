@@ -69,11 +69,8 @@ export default {
   name: "jungle",
   aliases: [],
   description: "Jungle (sumber: audiojungle.net)",
-  category: "sound",
-  example: "/api/sound/jungle",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/jungle",
   async execute({ req, res, ...params }) {
     try {
       const api = new AudioJungle();

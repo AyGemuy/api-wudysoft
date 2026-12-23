@@ -745,12 +745,9 @@ export default {
   name: "manhwa-list",
   aliases: ["/api/anime/manhwalist"],
   description: "Manhwalist (sumber: manhwalist02.asia)",
-  category: "anime",
-  example: "/api/anime/manhwa-list?action=home",
   required: ["action"],
   options: { action: ["home", "search", "detail", "chapter", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/manhwa-list",
   async execute({ req, res, ...rawParams }) {
     const { action, ...params } = rawParams;
     const validActions = ["home", "search", "detail", "chapter", "download"];

@@ -422,11 +422,8 @@ export default {
   name: "porn-works",
   aliases: ["/api/ai/pornworks"],
   description: "Pornworks (sumber: pornworks.com)",
-  category: "ai",
-  example: "/api/ai/porn-works",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/porn-works",
   async execute({ req, res, ...params }) {
     const api = new Generator();
     try {

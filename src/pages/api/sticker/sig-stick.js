@@ -36,11 +36,8 @@ export default {
   name: "sig-stick",
   aliases: ["/api/sticker/sigstick"],
   description: "Sigstick (sumber: sigstick.com)",
-  category: "sticker",
-  example: "/api/sticker/sig-stick?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/sig-stick",
   async execute({ req, res, ...params }) {
     const sigstick = new SigstickSearch();
     if (!params.query) {

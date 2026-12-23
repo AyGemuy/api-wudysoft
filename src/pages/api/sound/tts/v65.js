@@ -193,13 +193,10 @@ export default {
   name: "tts-v65",
   aliases: ["/api/misc/tts/v65"],
   description: "Tts V65 (sumber: api.elevenlabs.io)",
-  category: "sound",
-  example: "/api/sound/tts/v65?action=generate",
   required: ["action"],
   optional: ["api_key", "keys", "text", "raw", "query"],
   options: { action: ["generate", "voices", "balance"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v65",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "voices", "balance"];
     if (!action) {

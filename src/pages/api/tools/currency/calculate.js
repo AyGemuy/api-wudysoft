@@ -159,11 +159,8 @@ export default {
   name: "currency-calculate",
   aliases: [],
   description: "Currency Calculate (sumber: bankmandiri.co.id)",
-  category: "tools",
-  example: "/api/tools/currency/calculate",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/currency/calculate",
   async execute({ req, res, ...params }) {
     const api = new MandiriAPI();
     try {

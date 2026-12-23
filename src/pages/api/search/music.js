@@ -60,13 +60,10 @@ export default {
   name: "music",
   aliases: [],
   description: "Music (sumber: code.zhangdong.site)",
-  category: "search",
-  example: "/api/search/music",
   required: [],
   optional: ["action", "keywords", "type", "limit", "timestamp", "id", "bitrate"],
   options: { action: ["search", "detail", "url"] },
   methods: ["GET", "POST"],
-  path: "/api/search/music",
   async execute({ action = "search", keywords, type, limit, timestamp, id, bitrate, req, res }) {
     try {
       let result;

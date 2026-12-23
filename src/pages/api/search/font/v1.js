@@ -118,13 +118,10 @@ export default {
   name: "font-v1",
   aliases: [],
   description: "Font V1 (sumber: fontasy.co)",
-  category: "search",
-  example: "/api/search/font/v1?action=search",
   required: ["action"],
   optional: ["query", "type"],
   options: { action: ["search", "category"] },
   methods: ["GET", "POST"],
-  path: "/api/search/font/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -78,11 +78,8 @@ export default {
   name: "drachin-v1",
   aliases: [],
   description: "Drachin V1 (sumber: android2024.my.id)",
-  category: "film",
-  example: "/api/film/drachin/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/film/drachin/v1",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

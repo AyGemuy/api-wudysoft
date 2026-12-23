@@ -182,11 +182,8 @@ export default {
   name: "v4",
   aliases: [],
   description: "V4 (sumber: generator.email)",
-  category: "mails",
-  example: "/api/mails/v4",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/mails/v4",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

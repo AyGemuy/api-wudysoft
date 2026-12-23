@@ -1112,11 +1112,8 @@ export default {
   name: "tts-v58",
   aliases: ["/api/misc/tts/v58"],
   description: "Tts V58 (sumber: backend.cartesia.ai)",
-  category: "sound",
-  example: "/api/sound/tts/v58",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v58",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

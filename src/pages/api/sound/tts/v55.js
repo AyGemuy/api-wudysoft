@@ -233,13 +233,10 @@ export default {
   name: "tts-v55",
   aliases: ["/api/misc/tts/v55"],
   description: "Tts V55 (sumber: anyvoicelab.com)",
-  category: "sound",
-  example: "/api/sound/tts/v55?action=create",
   required: ["action"],
   optional: ["text", "slug", "voice", "lang"],
   options: { action: ["create", "voice_list", "voices"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v55",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "voice_list", "voices"];
     if (!action) {

@@ -44,12 +44,10 @@ export default {
   name: "qr-v4",
   aliases: [],
   description: "Qr V4 (sumber: barcode.tec-it.com)",
-  category: "maker",
-  example: "/api/maker/qr/v4?data=test",
+  example: "?data=test",
   required: ["data"],
   optional: ["code", "imagetype", "eclevel", "download"],
   methods: ["GET", "POST"],
-  path: "/api/maker/qr/v4",
   async execute({ data, code = "QRCode", imagetype = "Png", eclevel = "L", download = true, req, res }) {
     const barcodeGenerator = new BarcodeGenerator();
 

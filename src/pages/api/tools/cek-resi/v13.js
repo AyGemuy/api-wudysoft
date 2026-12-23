@@ -248,13 +248,10 @@ export default {
   name: "cek-resi-v13",
   aliases: [],
   description: "Cek Resi V13 (sumber: gql-web.shipper.id)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v13",
   required: [],
   optional: ["action", "resi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v13",
   async execute({ action, req, res, ...params }) {
     const api = new ShipperAPI();
     try {

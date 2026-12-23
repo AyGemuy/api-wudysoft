@@ -553,13 +553,10 @@ export default {
   name: "emergent",
   aliases: [],
   description: "Emergent (sumber: app.emergent.sh)",
-  category: "ai",
-  example: "/api/ai/emergent?action=register",
   required: ["action"],
   optional: ["prompt", "key", "task_id"],
   options: { action: ["register", "chat", "list_key", "del_key", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/emergent",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

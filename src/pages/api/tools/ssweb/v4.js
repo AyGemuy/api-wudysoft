@@ -76,11 +76,8 @@ export default {
   name: "ssweb-v4",
   aliases: [],
   description: "Ssweb V4 (sumber: brightseotools.com)",
-  category: "tools",
-  example: "/api/tools/ssweb/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v4",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

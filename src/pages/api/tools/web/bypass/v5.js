@@ -52,11 +52,8 @@ export default {
   name: "web-bypass-v5",
   aliases: [],
   description: "Web Bypass V5 (sumber: trw.lat)",
-  category: "tools",
-  example: "/api/tools/web/bypass/v5?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/bypass/v5",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

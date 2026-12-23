@@ -374,8 +374,6 @@ export default {
   name: "drakor-v7",
   aliases: [],
   description: "Drakor V7 (sumber: api.drakor.la)",
-  category: "film",
-  example: "/api/film/drakor/v7?action=auto_init",
   required: ["action"],
   optional: ["q", "id", "movie_id", "streaming", "episode_number"],
   options: {
@@ -410,7 +408,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/drakor/v7",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

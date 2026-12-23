@@ -359,11 +359,8 @@ export default {
   name: "kelly",
   aliases: [],
   description: "Kelly (sumber: kellyapi.koyeb.app)",
-  category: "ai",
-  example: "/api/ai/kelly",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/kelly",
   async execute({ req, res, ...params }) {
     try {
       const ai = new KellyAPI();

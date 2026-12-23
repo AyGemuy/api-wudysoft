@@ -42,11 +42,8 @@ export default {
   name: "youtube-v19",
   aliases: [],
   description: "Youtube V19 (sumber: xnplfwb46ecpt6xezyxjieolp40vifvi.lambda-url.ap-south-1.on.aws)",
-  category: "download",
-  example: "/api/download/youtube/v19?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v19",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

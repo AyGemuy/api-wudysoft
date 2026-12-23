@@ -74,11 +74,8 @@ export default {
   name: "morphic",
   aliases: [],
   description: "Morphic (sumber: morphic.sh)",
-  category: "ai",
-  example: "/api/ai/morphic?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/morphic",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

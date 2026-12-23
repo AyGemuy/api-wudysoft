@@ -469,11 +469,8 @@ export default {
   name: "pixnova-v1",
   aliases: [],
   description: "Pixnova V1 (sumber: api.pixnova.ai)",
-  category: "ai",
-  example: "/api/ai/pixnova/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pixnova/v1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

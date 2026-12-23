@@ -197,13 +197,10 @@ export default {
   name: "asian-load",
   aliases: ["/api/film/asianload"],
   description: "Asianload (sumber: asianload.cam)",
-  category: "film",
-  example: "/api/film/asian-load",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail", "episode", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/film/asian-load",
   async execute({ action, req, res, ...params }) {
     const scraper = new AsianloadScraper();
     try {

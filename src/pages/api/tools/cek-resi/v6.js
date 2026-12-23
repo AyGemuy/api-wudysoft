@@ -88,13 +88,10 @@ export default {
   name: "cek-resi-v6",
   aliases: [],
   description: "Cek Resi V6 (sumber: resinesia.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v6",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v6",
   async execute({ action, req, res, ...params }) {
     const api = new ResiChecker();
     try {

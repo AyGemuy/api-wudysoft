@@ -656,8 +656,7 @@ export default {
   name: "animein",
   aliases: ["/api/anime/animein_v5"],
   description: "Animein API v5.2.3 (sumber: alpha-api.animein.net)",
-  category: "anime",
-  example: "/api/anime/animein?action=home&limit=10",
+  example: "?action=home&limit=10",
   required: ["action"],
   options: {
     action: [
@@ -686,7 +685,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/animein",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "home",

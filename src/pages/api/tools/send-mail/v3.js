@@ -25,14 +25,12 @@ class ContactMailSender {
   }
 }
 export default {
-  name: "sendmail-v3",
+  name: "send-mail-v3",
   aliases: ["/api/tools/sendmail/v3"],
-  description: "Sendmail V3 (sumber: wp.tmy.io)",
-  category: "tools",
-  example: "/api/tools/send-mail/v3?email=user%40example.com&name=Wudysoft&message=halo",
+  description: "Send Mail V3 (sumber: wp.tmy.io)",
+  example: "?email=user%40example.com&name=Wudysoft&message=halo",
   required: ["email", "name", "message"],
   methods: ["GET", "POST"],
-  path: "/api/tools/send-mail/v3",
   async execute({ req, res, ...params }) {
     const { email, name, message } = params;
     if (!email || !name || !message) {

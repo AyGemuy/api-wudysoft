@@ -70,11 +70,8 @@ export default {
   name: "upscale-v4",
   aliases: [],
   description: "Upscale V4 (sumber: api.maxstudio.ai)",
-  category: "tools",
-  example: "/api/tools/upscale/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v4",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

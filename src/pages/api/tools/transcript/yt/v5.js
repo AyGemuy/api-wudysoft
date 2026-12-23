@@ -63,11 +63,8 @@ export default {
   name: "transcript-yt-v5",
   aliases: [],
   description: "Transcript Yt V5 (sumber: examup-ai-app-g7ebe.ondigitalocean.app)",
-  category: "tools",
-  example: "/api/tools/transcript/yt/v5?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcript/yt/v5",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

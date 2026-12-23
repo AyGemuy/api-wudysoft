@@ -179,11 +179,8 @@ export default {
   name: "whats-gpt",
   aliases: ["/api/ai/whatsgpt"],
   description: "Whatsgpt (sumber: us-central1-pc-api-7572373447067384777-526.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/whats-gpt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/whats-gpt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

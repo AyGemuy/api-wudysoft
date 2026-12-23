@@ -685,8 +685,7 @@ export default {
   name: "bilibili",
   aliases: ["/api/anime/bilitv","/api/anime/bstation"],
   description: "Bilibili International / Bstation API (sumber: api.bilibili.tv)",
-  category: "anime",
-  example: "/api/anime/bilibili?action=search&q=naruto&page_size=10",
+  example: "?action=search&q=naruto&page_size=10",
   required: ["action"],
   options: {
     action: [
@@ -706,7 +705,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/bilibili",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "search",

@@ -332,12 +332,9 @@ export default {
   name: "picasso-ia",
   aliases: ["/api/ai/picassoia"],
   description: "Picassoia (sumber: picassoia.com)",
-  category: "ai",
-  example: "/api/ai/picasso-ia",
   required: [],
   optional: ["prompt", "imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/picasso-ia",
   async execute({ req, res, ...params }) {
     if (!params.prompt && !params.imageUrl) {
       return res.status(400).json({

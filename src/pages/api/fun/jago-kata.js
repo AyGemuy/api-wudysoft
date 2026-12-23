@@ -125,11 +125,8 @@ export default {
   name: "jago-kata",
   aliases: ["/api/fun/jagokata"],
   description: "Jagokata (sumber: jagokata.com)",
-  category: "fun",
-  example: "/api/fun/jago-kata?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/fun/jago-kata",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

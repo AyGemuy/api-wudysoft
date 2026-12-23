@@ -65,14 +65,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v7",
+  name: "html-2-img-v7",
   aliases: ["/api/tools/html2img/v7"],
-  description: "Html2img V7 (sumber: products.sheetize.app)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v7",
+  description: "Html 2 Img V7 (sumber: products.sheetize.app)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v7",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

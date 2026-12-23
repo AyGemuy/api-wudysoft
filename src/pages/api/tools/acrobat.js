@@ -537,11 +537,8 @@ export default {
   name: "acrobat",
   aliases: [],
   description: "Acrobat (sumber: adobe.com)",
-  category: "tools",
-  example: "/api/tools/acrobat?inputUrl=https%3A%2F%2Fexample.com",
   required: ["inputUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/acrobat",
   async execute({ req, res, ...params }) {
     if (!params.inputUrl) {
       return res.status(400).json({

@@ -399,11 +399,8 @@ export default {
   name: "family-pro",
   aliases: ["/api/ai/familypro"],
   description: "Familypro (sumber: familypro.io)",
-  category: "ai",
-  example: "/api/ai/family-pro",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/family-pro",
   async execute({ req, res, ...params }) {
     try {
       const api = new FamilyProAI();

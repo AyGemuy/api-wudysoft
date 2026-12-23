@@ -58,11 +58,8 @@ export default {
   name: "txt2img-gen-v23",
   aliases: [],
   description: "Txt2img Gen V23 (sumber: ta.padlet.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v23?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v23",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

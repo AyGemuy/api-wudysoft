@@ -5,13 +5,10 @@ export default {
   name: "echo",
   aliases: [],
   description: "Endpoint Echo",
-  category: "playground",
-  example: "/api/playground/echo",
   required: [],
   methods: ["GET", "POST"],
   auth: true,
   limit: { limit: 30, windowMs: 60000 },
-  path: "/api/playground/echo",
   async execute({ req, res }) {
     const session = await getServerSession(req, res, authOptions);
     if (!session?.user) return res.status(401).json({ error: "Belum login" });

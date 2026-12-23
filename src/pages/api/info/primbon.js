@@ -1253,11 +1253,9 @@ export default {
   name: "primbon",
   aliases: [],
   description: "Primbon (sumber: primbon.com)",
-  category: "info",
-  example: "/api/info/primbon?path=test",
+  example: "?path=test",
   required: ["path"],
   methods: ["GET"],
-  path: "/api/info/primbon",
   async execute({ req, res }) {
     const { method: httpMethod, query } = req;
     const { path, ...input } = query;

@@ -702,12 +702,9 @@ export default {
   name: "music-v51",
   aliases: [],
   description: "Music V51 (sumber: muapi.musicseed.ai)",
-  category: "ai",
-  example: "/api/ai/music/v51?action=models",
   required: ["action"],
   options: { action: ["models", "lyrics", "create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v51",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = ["lyrics", "create", "status", "models"];

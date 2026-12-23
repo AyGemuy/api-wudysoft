@@ -475,8 +475,6 @@ export default {
   name: "alqanime",
   aliases: [],
   description: "Alqanime (sumber: alqanime.net)",
-  category: "anime",
-  example: "/api/anime/alqanime?action=home",
   required: ["action"],
   optional: [
     "page",
@@ -498,7 +496,6 @@ export default {
   ],
   options: { action: ["home", "latest", "search", "detail", "filter", "completed", "movies", "popular"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/alqanime",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "latest", "search", "detail", "filter", "completed", "movies", "popular", "ongoing"];
     if (!action) {

@@ -87,11 +87,8 @@ export default {
   name: "all-v15",
   aliases: [],
   description: "All V15 (sumber: alldownloader.app)",
-  category: "download",
-  example: "/api/download/all/v15",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v15",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

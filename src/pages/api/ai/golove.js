@@ -283,13 +283,10 @@ export default {
   name: "golove",
   aliases: [],
   description: "Golove (sumber: api.golove.ai)",
-  category: "ai",
-  example: "/api/ai/golove?action=model",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["model", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/golove",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

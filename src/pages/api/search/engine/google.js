@@ -90,11 +90,8 @@ export default {
   name: "engine-google",
   aliases: [],
   description: "Engine Google (sumber: play.google.com)",
-  category: "search",
-  example: "/api/search/engine/google?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/search/engine/google",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

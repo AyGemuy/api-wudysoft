@@ -92,11 +92,8 @@ export default {
   name: "nasa",
   aliases: [],
   description: "Nasa (sumber: api.nasa.gov)",
-  category: "info",
-  example: "/api/info/nasa",
   required: [],
   methods: ["GET"],
-  path: "/api/info/nasa",
   async execute({ req, res }) {
     try {
       const spaceAPI = new SpaceAPI();

@@ -280,11 +280,8 @@ export default {
   name: "cartoon-v1",
   aliases: [],
   description: "Cartoon V1 (sumber: workintool.com)",
-  category: "tools",
-  example: "/api/tools/cartoon/v1?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/cartoon/v1",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

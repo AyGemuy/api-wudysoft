@@ -90,11 +90,8 @@ export default {
   name: "img2img-gta-filter",
   aliases: [],
   description: "Img2img Gta Filter (sumber: gta-ai-filter.xyz)",
-  category: "ai",
-  example: "/api/ai/img2img/gta-filter?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gta-filter",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

@@ -40,14 +40,11 @@ class Downloader {
   }
 }
 export default {
-  name: "snackvideo-v3",
+  name: "snack-video-v3",
   aliases: ["/api/download/snackvideo/v3"],
-  description: "Snackvideo V3 (sumber: api.teknogram.id)",
-  category: "download",
-  example: "/api/download/snack-video/v3?url=https%3A%2F%2Fexample.com",
+  description: "Snack Video V3 (sumber: api.teknogram.id)",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/snack-video/v3",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

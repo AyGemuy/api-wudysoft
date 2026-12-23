@@ -297,11 +297,9 @@ export default {
   name: "nsfw-check-v2",
   aliases: [],
   description: "Nsfw Check V2 (sumber: cdn.jsdelivr.net)",
-  category: "tools",
-  example: "/api/tools/nsfw-check/v2?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/nsfw-check/v2",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

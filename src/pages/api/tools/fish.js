@@ -284,11 +284,9 @@ export default {
   name: "fish",
   aliases: [],
   description: "Fish (sumber: api.fsh.plus)",
-  category: "tools",
-  example: "/api/tools/fish?endpoint=test",
+  example: "?endpoint=test",
   required: ["endpoint"],
   methods: ["GET", "POST"],
-  path: "/api/tools/fish",
   async execute({ endpoint, req, res, ...queryParams }) {
     const fshApi = new FshApi();
 

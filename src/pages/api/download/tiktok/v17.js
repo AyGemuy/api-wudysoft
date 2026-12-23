@@ -246,11 +246,8 @@ export default {
   name: "tiktok-v17",
   aliases: [],
   description: "Tiktok V17 (sumber: tikinsaver.com)",
-  category: "download",
-  example: "/api/download/tiktok/v17?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v17",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

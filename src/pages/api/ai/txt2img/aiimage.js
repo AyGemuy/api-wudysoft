@@ -48,11 +48,8 @@ export default {
   name: "txt2img-aiimage",
   aliases: [],
   description: "Txt2img Aiimage (sumber: aiimagegenerator.io)",
-  category: "ai",
-  example: "/api/ai/txt2img/aiimage?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/aiimage",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

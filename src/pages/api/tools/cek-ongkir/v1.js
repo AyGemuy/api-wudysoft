@@ -64,13 +64,10 @@ export default {
   name: "cek-ongkir-v1",
   aliases: [],
   description: "Cek Ongkir V1 (sumber: api.biteship.com)",
-  category: "tools",
-  example: "/api/tools/cek-ongkir/v1",
   required: [],
   optional: ["action", "input"],
   options: { action: ["area", "check"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-ongkir/v1",
   async execute({ action, req, res, ...params }) {
     const biteship = new BiteshipAPI();
     try {

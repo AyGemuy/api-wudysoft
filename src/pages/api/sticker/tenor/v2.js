@@ -3,12 +3,9 @@ export default {
   name: "tenor-v2",
   aliases: [],
   description: "Tenor V2 (sumber: tenor.googleapis.com)",
-  category: "sticker",
-  example: "/api/sticker/tenor/v2?query=halo",
   required: ["query"],
   optional: ["sticker", "all"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/tenor/v2",
   async execute({ query, sticker, all, req, res }) {
     if (!query) {
       return res.status(400).json({

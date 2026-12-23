@@ -42,11 +42,8 @@ export default {
   name: "just-ai",
   aliases: [],
   description: "Just Ai (sumber: gpt-playground.just-ai.com)",
-  category: "ai",
-  example: "/api/ai/just-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/just-ai",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

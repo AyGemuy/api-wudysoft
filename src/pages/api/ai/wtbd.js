@@ -99,12 +99,9 @@ export default {
   name: "wtbd",
   aliases: [],
   description: "Wtbd (sumber: whatsthebigdata.com)",
-  category: "ai",
-  example: "/api/ai/wtbd?prompt=halo",
   required: ["prompt"],
   optional: ["model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/wtbd",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

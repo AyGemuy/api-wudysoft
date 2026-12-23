@@ -156,11 +156,8 @@ export default {
   name: "oiihub",
   aliases: [],
   description: "Oiihub (sumber: res.oiihub.com)",
-  category: "ai",
-  example: "/api/ai/oiihub?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/oiihub",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

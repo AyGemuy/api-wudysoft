@@ -133,11 +133,8 @@ export default {
   name: "de-watermark",
   aliases: ["/api/tools/dewatermark"],
   description: "Dewatermark (sumber: api.dewatermark.ai)",
-  category: "tools",
-  example: "/api/tools/de-watermark?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/de-watermark",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

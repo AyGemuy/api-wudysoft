@@ -71,12 +71,9 @@ export default {
   name: "rokuhentai",
   aliases: [],
   description: "Rokuhentai (sumber: rokuhentai.com)",
-  category: "anime",
-  example: "/api/anime/rokuhentai?q=halo",
   required: ["q"],
   optional: ["index", "pdf"],
   methods: ["GET", "POST"],
-  path: "/api/anime/rokuhentai",
   async execute({ q, index, pdf, req, res }) {
     if (!q)
       return res.status(400).json({

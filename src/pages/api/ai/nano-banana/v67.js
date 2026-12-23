@@ -166,11 +166,8 @@ export default {
   name: "nano-banana-v67",
   aliases: [],
   description: "Nano Banana V67 (sumber: api-banana.chainhub.tech)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v67?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v67",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

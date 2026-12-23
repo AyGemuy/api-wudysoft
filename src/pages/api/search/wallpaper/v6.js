@@ -4,11 +4,8 @@ export default {
   name: "wallpaper-v6",
   aliases: [],
   description: "Wallpaper V6 (sumber: shutterstock.com)",
-  category: "search",
-  example: "/api/search/wallpaper/v6?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/v6",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

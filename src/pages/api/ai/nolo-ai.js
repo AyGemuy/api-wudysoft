@@ -571,11 +571,8 @@ export default {
   name: "nolo-ai",
   aliases: [],
   description: "Nolo Ai (sumber: nolo-app.com)",
-  category: "ai",
-  example: "/api/ai/nolo-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nolo-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

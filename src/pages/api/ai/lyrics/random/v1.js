@@ -25,11 +25,8 @@ export default {
   name: "lyrics-random-v1",
   aliases: [],
   description: "Lyrics Random V1 (sumber: devapi.lalals.com)",
-  category: "ai",
-  example: "/api/ai/lyrics/random/v1",
   required: [],
   methods: ["GET"],
-  path: "/api/ai/lyrics/random/v1",
   async execute({ req, res }) {
     try {
       const lalals = new Lalals();

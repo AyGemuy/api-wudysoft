@@ -79,11 +79,8 @@ export default {
   name: "brat-v3",
   aliases: [],
   description: "Endpoint Brat V3",
-  category: "maker",
-  example: "/api/maker/brat/v3?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/brat/v3",
   async execute({ text = "Brat", req, res }) {
     const { method } = req;
 

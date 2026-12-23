@@ -79,11 +79,8 @@ export default {
   name: "merdeka",
   aliases: [],
   description: "Merdeka (sumber: merdeka.com)",
-  category: "news",
-  example: "/api/news/merdeka",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/merdeka",
   async execute({ req, res, ...params }) {
     const scraper = new MerdekaNews();
     try {

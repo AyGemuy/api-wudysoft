@@ -165,13 +165,10 @@ export default {
   name: "video-v31",
   aliases: [],
   description: "Video V31 (sumber: api.odamobil.com)",
-  category: "ai",
-  example: "/api/ai/video/v31?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v31",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

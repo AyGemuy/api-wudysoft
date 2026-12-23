@@ -61,11 +61,8 @@ export default {
   name: "vo3ai",
   aliases: [],
   description: "Vo3ai (sumber: vo3ai.com)",
-  category: "ai",
-  example: "/api/ai/vo3ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/vo3ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

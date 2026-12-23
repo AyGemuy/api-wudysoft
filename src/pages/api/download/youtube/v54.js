@@ -70,11 +70,8 @@ export default {
   name: "youtube-v54",
   aliases: [],
   description: "Youtube V54 (sumber: api.ytmp4.fit)",
-  category: "download",
-  example: "/api/download/youtube/v54",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v54",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

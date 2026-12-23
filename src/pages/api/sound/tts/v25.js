@@ -246,13 +246,10 @@ export default {
   name: "tts-v25",
   aliases: ["/api/misc/tts/v25"],
   description: "Tts V25 (sumber: kyutai.org)",
-  category: "sound",
-  example: "/api/sound/tts/v25?action=generate",
   required: ["action"],
   optional: ["text"],
   options: { action: ["generate", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v25",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

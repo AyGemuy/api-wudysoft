@@ -109,11 +109,8 @@ export default {
   name: "img2img-ghibli-v2",
   aliases: [],
   description: "Endpoint Img2img Ghibli V2",
-  category: "ai",
-  example: "/api/ai/img2img/ghibli/v2?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/ghibli/v2",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

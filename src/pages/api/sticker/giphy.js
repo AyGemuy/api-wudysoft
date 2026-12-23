@@ -115,13 +115,10 @@ export default {
   name: "giphy",
   aliases: [],
   description: "Giphy (sumber: api.giphy.com)",
-  category: "sticker",
-  example: "/api/sticker/giphy?action=trending_searches",
   required: ["action"],
   optional: ["q", "id"],
   options: { action: ["trending_searches", "trending_stickers", "search_channels", "search_stickers", "detail_gif"] },
   methods: ["GET", "POST"],
-  path: "/api/sticker/giphy",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

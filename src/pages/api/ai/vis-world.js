@@ -270,13 +270,10 @@ export default {
   name: "vis-world",
   aliases: ["/api/ai/visworld"],
   description: "Visworld (sumber: app.visworld.ai)",
-  category: "ai",
-  example: "/api/ai/vis-world?action=txt2img",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["txt2img", "txt2vid"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/vis-world",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

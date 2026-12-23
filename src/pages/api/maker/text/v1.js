@@ -47,11 +47,8 @@ export default {
   name: "text-v1",
   aliases: [],
   description: "Endpoint Text V1",
-  category: "maker",
-  example: "/api/maker/text/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/text/v1",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

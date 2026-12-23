@@ -111,11 +111,8 @@ export default {
   name: "tiktok-v7",
   aliases: [],
   description: "Tiktok V7 (sumber: ttsave.app)",
-  category: "download",
-  example: "/api/download/tiktok/v7?link=https%3A%2F%2Fexample.com",
   required: ["link"],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v7",
   async execute({ req, res }) {
     const { method } = req;
     const { url: link, type = "video" } = method === "GET" ? req.query : req.body;

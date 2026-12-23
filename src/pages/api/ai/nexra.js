@@ -182,8 +182,6 @@ export default {
   name: "nexra",
   aliases: [],
   description: "Nexra (sumber: nexra.aryahcr.cc)",
-  category: "ai",
-  example: "/api/ai/nexra?action=stablediffusion15",
   required: ["action"],
   options: {
     action: [
@@ -204,7 +202,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/nexra",
   async execute({ action, req, res }) {
     if (!action) {
       return res.status(400).json({

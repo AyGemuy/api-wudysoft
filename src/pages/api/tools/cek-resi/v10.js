@@ -76,13 +76,10 @@ export default {
   name: "cek-resi-v10",
   aliases: [],
   description: "Cek Resi V10 (sumber: cekcargo.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v10",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v10",
   async execute({ action, req, res, ...params }) {
     const api = new LacakPaket();
     try {

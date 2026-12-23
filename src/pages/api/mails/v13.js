@@ -125,13 +125,10 @@ export default {
   name: "v13",
   aliases: [],
   description: "V13 (sumber: tempmail.la)",
-  category: "mails",
-  example: "/api/mails/v13?action=create",
   required: ["action"],
   optional: ["email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v13",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

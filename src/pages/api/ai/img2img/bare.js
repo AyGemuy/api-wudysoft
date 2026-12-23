@@ -303,12 +303,9 @@ export default {
   name: "img2img-bare",
   aliases: [],
   description: "Img2img Bare (sumber: bare.club)",
-  category: "ai",
-  example: "/api/ai/img2img/bare",
   required: [],
   optional: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/bare",
   async execute({ req, res, ...params }) {
     try {
       if (!params.imageUrl) {

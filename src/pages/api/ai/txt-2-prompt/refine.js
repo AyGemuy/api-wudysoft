@@ -25,15 +25,12 @@ async function RefinePrompt(prompt) {
   }
 }
 export default {
-  name: "txt2prompt-refine",
+  name: "txt-2-prompt-refine",
   aliases: ["/api/ai/txt2prompt/refine"],
   description:
-    "Txt2prompt Refine (sumber: imagine-anything-backend-container.ll7be3d1enog6.eu-west-2.cs.amazonlightsail.com)",
-  category: "ai",
-  example: "/api/ai/txt-2-prompt/refine?prompt=halo",
+    "Txt 2 Prompt Refine (sumber: imagine-anything-backend-container.ll7be3d1enog6.eu-west-2.cs.amazonlightsail.com)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt-2-prompt/refine",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

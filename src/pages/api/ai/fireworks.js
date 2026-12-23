@@ -183,11 +183,8 @@ export default {
   name: "fireworks",
   aliases: [],
   description: "Fireworks (sumber: api.fireworks.ai)",
-  category: "ai",
-  example: "/api/ai/fireworks?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/fireworks",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

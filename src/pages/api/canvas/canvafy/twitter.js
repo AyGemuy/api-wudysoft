@@ -62,11 +62,8 @@ export default {
   name: "canvafy-twitter",
   aliases: [],
   description: "Endpoint Canvafy Twitter",
-  category: "canvas",
-  example: "/api/canvas/canvafy/twitter",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/twitter",
   async execute({ req, res }) {
     const tweetGenerator = new TweetImageGenerator();
     try {

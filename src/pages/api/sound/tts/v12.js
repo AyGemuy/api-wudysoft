@@ -103,14 +103,11 @@ export default {
   name: "tts-v12",
   aliases: ["/api/misc/tts/v12"],
   description: "Tts V12 (sumber: texttospeech.online)",
-  category: "sound",
-  example: "/api/sound/tts/v12",
   required: [],
   optional: ["action", "text"],
   options: { action: ["model", "create"] },
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/sound/tts/v12",
   async execute({ action, req, res, ...params }) {
     const tts = new TextToSpeech();
     try {

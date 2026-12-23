@@ -87,13 +87,10 @@ export default {
   name: "music-sunoapi",
   aliases: [],
   description: "Music Sunoapi (sumber: api.sunoapi.org)",
-  category: "ai",
-  example: "/api/ai/music/sunoapi?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/sunoapi",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

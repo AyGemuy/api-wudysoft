@@ -392,13 +392,10 @@ export default {
   name: "video-v50",
   aliases: [],
   description: "Video V50 (sumber: aifusionv2.aritek.app)",
-  category: "ai",
-  example: "/api/ai/video/v50?action=generate",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v50",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate"];
     if (!action) {

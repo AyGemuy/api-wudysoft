@@ -799,8 +799,6 @@ export default {
   name: "music-v52",
   aliases: [],
   description: "Music V52 (sumber: api.muvai.ai)",
-  category: "ai",
-  example: "/api/ai/music/v52?action=models",
   required: ["action"],
   options: {
     action: [
@@ -817,7 +815,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v52",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = [

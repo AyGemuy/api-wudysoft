@@ -73,11 +73,8 @@ export default {
   name: "all-v14",
   aliases: [],
   description: "All V14 (sumber: vidextract.com)",
-  category: "download",
-  example: "/api/download/all/v14",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v14",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

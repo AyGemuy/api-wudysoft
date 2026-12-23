@@ -151,13 +151,10 @@ export default {
   name: "tts-v15",
   aliases: ["/api/misc/tts/v15"],
   description: "Endpoint Tts V15",
-  category: "sound",
-  example: "/api/sound/tts/v15?action=list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["list", "create"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v15",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

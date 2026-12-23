@@ -6,12 +6,10 @@ export default {
   name: "search-youporn",
   aliases: [],
   description: "Search Youporn (sumber: youporn.com)",
-  category: "nsfw",
-  example: "/api/nsfw/search/youporn?action=test",
+  example: "?action=test",
   required: ["action"],
   optional: ["q", "id"],
   methods: ["GET", "POST"],
-  path: "/api/nsfw/search/youporn",
   async execute({ q, id, action, req, res }) {
     if (!action) {
       return res.status(400).json({

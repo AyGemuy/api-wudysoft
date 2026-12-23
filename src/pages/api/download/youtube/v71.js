@@ -109,11 +109,8 @@ export default {
   name: "youtube-v71",
   aliases: [],
   description: "Youtube V71 (sumber: get-from.net)",
-  category: "download",
-  example: "/api/download/youtube/v71?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v71",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

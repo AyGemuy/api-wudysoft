@@ -152,13 +152,10 @@ export default {
   name: "youtube-v61",
   aliases: [],
   description: "Youtube V61 (sumber: ytmp3.lat)",
-  category: "download",
-  example: "/api/download/youtube/v61",
   required: [],
   optional: ["action"],
   options: { action: ["download", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v61",
   async execute({ req, res, ...input }) {
     const action = input.action || "download";
     const params = {

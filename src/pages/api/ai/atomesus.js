@@ -166,11 +166,8 @@ export default {
   name: "atomesus",
   aliases: [],
   description: "Atomesus (sumber: api.atomesus.com)",
-  category: "ai",
-  example: "/api/ai/atomesus?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/atomesus",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -226,11 +226,8 @@ export default {
   name: "aianime",
   aliases: [],
   description: "Aianime (sumber: aianime.io)",
-  category: "ai",
-  example: "/api/ai/aianime?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aianime",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

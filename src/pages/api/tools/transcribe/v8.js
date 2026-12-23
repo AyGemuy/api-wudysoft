@@ -233,11 +233,9 @@ export default {
   name: "transcribe-v8",
   aliases: [],
   description: "Transcribe V8 (sumber: api.1transcribe.com)",
-  category: "tools",
-  example: "/api/tools/transcribe/v8?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcribe/v8",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

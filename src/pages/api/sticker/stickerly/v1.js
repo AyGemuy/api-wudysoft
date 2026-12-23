@@ -353,11 +353,8 @@ export default {
   name: "stickerly-v1",
   aliases: [],
   description: "Stickerly V1 (sumber: api.sticker.ly)",
-  category: "sticker",
-  example: "/api/sticker/stickerly/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sticker/stickerly/v1",
   async execute({ req, res }) {
     try {
       const rawParams = req.method === "GET" ? req.query : req.body;

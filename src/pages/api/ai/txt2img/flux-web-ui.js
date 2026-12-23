@@ -25,14 +25,11 @@ class FluxWebUI {
   }
 }
 export default {
-  name: "txt2img-fluxwebui",
+  name: "txt2img-flux-web-ui",
   aliases: ["/api/ai/txt2img/fluxwebui"],
-  description: "Txt2img Fluxwebui (sumber: fluxwebui.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/flux-web-ui?prompt=halo",
+  description: "Txt2img Flux Web Ui (sumber: fluxwebui.com)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/flux-web-ui",
   async execute({ prompt, req, res, ...params }) {
     if (!prompt)
       return res.status(400).json({

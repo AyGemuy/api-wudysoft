@@ -4,11 +4,9 @@ export default {
   name: "emojimix-v2",
   aliases: ["/api/misc/emojimix/v2"],
   description: "Emojimix V2 (sumber: emoji-kitchen-api.vercel.app)",
-  category: "maker",
-  example: "/api/maker/emojimix/v2?emoji=test",
+  example: "?emoji=test",
   required: ["emoji"],
   methods: ["GET", "POST"],
-  path: "/api/maker/emojimix/v2",
   async execute({ emoji, req, res }) {
     if (!emoji) {
       return res.status(400).json({

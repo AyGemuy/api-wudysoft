@@ -78,11 +78,8 @@ export default {
   name: "lyrics-v3",
   aliases: [],
   description: "Lyrics V3 (sumber: us-central1-music-generate-app.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/lyrics/v3",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/lyrics/v3",
   async execute({ req, res, ...params }) {
     const api = new MusicGenerateClient();
     try {

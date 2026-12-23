@@ -136,11 +136,8 @@ export default {
   name: "ai-multi",
   aliases: [],
   description: "Ai Multi (sumber: ai-multi-search-backend-321697147922.europe-west6.run.app)",
-  category: "ai",
-  example: "/api/ai/ai-multi?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-multi",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

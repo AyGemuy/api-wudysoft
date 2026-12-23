@@ -190,11 +190,9 @@ export default {
   name: "js-obfuscator",
   aliases: [],
   description: "Endpoint Js Obfuscator",
-  category: "tools",
-  example: "/api/tools/js-obfuscator?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/js-obfuscator",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

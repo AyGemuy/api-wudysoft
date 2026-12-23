@@ -54,11 +54,8 @@ export default {
   name: "edyt",
   aliases: [],
   description: "Edyt (sumber: api.edyt.ai)",
-  category: "ai",
-  example: "/api/ai/edyt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/edyt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

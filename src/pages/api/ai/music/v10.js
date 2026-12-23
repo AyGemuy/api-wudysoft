@@ -154,13 +154,10 @@ export default {
   name: "music-v10",
   aliases: [],
   description: "Music V10 (sumber: musicmuse.ai)",
-  category: "ai",
-  example: "/api/ai/music/v10",
   required: [],
   optional: ["action"],
   options: { action: ["create", "status", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v10",
   async execute({ action, req, res, ...params }) {
     const api = new MusicMuseAPI();
     try {

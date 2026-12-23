@@ -531,8 +531,6 @@ export default {
   name: "tik-porn",
   aliases: [],
   description: "Tik Porn (sumber: apiv2.tik.porn)",
-  category: "nsfw",
-  example: "/api/nsfw/tik-porn?action=guest",
   required: ["action"],
   optional: [
     "s",
@@ -572,7 +570,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/tik-porn",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "guest",

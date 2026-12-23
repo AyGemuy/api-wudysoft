@@ -368,13 +368,10 @@ export default {
   name: "sockvue",
   aliases: [],
   description: "Sockvue (sumber: xwlraklganiikvvqujuk.supabase.co)",
-  category: "ai",
-  example: "/api/ai/sockvue?action=register",
   required: ["action"],
   optional: ["prompt", "key"],
   options: { action: ["register", "generate", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/sockvue",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

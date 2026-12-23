@@ -93,11 +93,8 @@ export default {
   name: "d4y",
   aliases: [],
   description: "D4y (sumber: d4y.online)",
-  category: "download",
-  example: "/api/download/d4y?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/d4y",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

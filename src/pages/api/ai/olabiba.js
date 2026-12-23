@@ -127,11 +127,8 @@ export default {
   name: "olabiba",
   aliases: [],
   description: "Olabiba (sumber: olabiba.com)",
-  category: "ai",
-  example: "/api/ai/olabiba?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/olabiba",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

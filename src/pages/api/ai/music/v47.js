@@ -307,13 +307,10 @@ export default {
   name: "music-v47",
   aliases: [],
   description: "Music V47 (sumber: musicai-v2.trippleapps.com)",
-  category: "ai",
-  example: "/api/ai/music/v47?action=chat",
   required: ["action"],
   optional: ["prompt", "token", "task_id"],
   options: { action: ["chat", "create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v47",
   async execute({ action, req, res, ...params }) {
     const validActions = ["chat", "create", "status"];
     if (!action) {

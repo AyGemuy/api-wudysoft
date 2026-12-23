@@ -36,11 +36,8 @@ export default {
   name: "bilibili",
   aliases: [],
   description: "Bilibili (sumber: bilibili.tv)",
-  category: "search",
-  example: "/api/search/bilibili?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/bilibili",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

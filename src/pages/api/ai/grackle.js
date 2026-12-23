@@ -84,11 +84,8 @@ export default {
   name: "grackle",
   aliases: [],
   description: "Grackle (sumber: api.x.ai)",
-  category: "ai",
-  example: "/api/ai/grackle?messages=halo",
   required: ["messages"],
   methods: ["GET", "POST"],
-  path: "/api/ai/grackle",
   async execute({ req, res, ...params }) {
     if (!params.messages) {
       return res.status(400).json({

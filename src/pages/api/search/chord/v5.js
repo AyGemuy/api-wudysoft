@@ -47,13 +47,10 @@ export default {
   name: "chord-v5",
   aliases: [],
   description: "Chord V5 (sumber: uchord-api.idayrus.com)",
-  category: "search",
-  example: "/api/search/chord/v5?action=home",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/chord/v5",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -125,13 +125,10 @@ export default {
   name: "apk-combo",
   aliases: ["/api/apps/apkcombo"],
   description: "Apkcombo (sumber: apkcombo.app)",
-  category: "apps",
-  example: "/api/apps/apk-combo",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/apk-combo",
   async execute({ action, query, url, req, res }) {
     const apk = new ApkCombo();
     try {

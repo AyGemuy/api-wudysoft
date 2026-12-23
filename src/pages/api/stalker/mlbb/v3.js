@@ -93,11 +93,9 @@ export default {
   name: "mlbb-v3",
   aliases: [],
   description: "Mlbb V3 (sumber: mdnitems.com)",
-  category: "stalker",
-  example: "/api/stalker/mlbb/v3?uid=test&zone=test",
+  example: "?uid=test&zone=test",
   required: ["uid", "zone"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/mlbb/v3",
   async execute({ req, res, ...params }) {
     if (!params.uid || !params.zone) {
       return res.status(400).json({

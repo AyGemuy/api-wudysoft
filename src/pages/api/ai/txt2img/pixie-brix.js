@@ -41,14 +41,11 @@ class ImageGenerator {
   }
 }
 export default {
-  name: "txt2img-pixiebrix",
+  name: "txt2img-pixie-brix",
   aliases: ["/api/ai/txt2img/pixiebrix"],
-  description: "Txt2img Pixiebrix (sumber: pixiebrix-demo-api.herokuapp.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/pixie-brix?prompt=halo",
+  description: "Txt2img Pixie Brix (sumber: pixiebrix-demo-api.herokuapp.com)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/pixie-brix",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

@@ -49,11 +49,8 @@ export default {
   name: "mediafire-v4",
   aliases: [],
   description: "Mediafire V4 (sumber: cloud.vercel.app)",
-  category: "download",
-  example: "/api/download/mediafire/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/mediafire/v4",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

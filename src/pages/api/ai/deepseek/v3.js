@@ -114,11 +114,8 @@ export default {
   name: "deepseek-v3",
   aliases: [],
   description: "Deepseek V3 (sumber: deepseek-portugues.chat)",
-  category: "ai",
-  example: "/api/ai/deepseek/v3?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepseek/v3",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

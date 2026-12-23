@@ -161,14 +161,11 @@ class DownloderSlides {
   }
 }
 export default {
-  name: "slideshare-v4",
+  name: "slide-share-v4",
   aliases: ["/api/download/slideshare/v4"],
-  description: "Slideshare V4 (sumber: downloderslides.com)",
-  category: "download",
-  example: "/api/download/slide-share/v4?url=https%3A%2F%2Fexample.com",
+  description: "Slide Share V4 (sumber: downloderslides.com)",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/slide-share/v4",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -164,13 +164,10 @@ export default {
   name: "manhwa-clan",
   aliases: ["/api/anime/manhwaclan"],
   description: "Manhwaclan (sumber: manhwaclan.com)",
-  category: "anime",
-  example: "/api/anime/manhwa-clan",
   required: [],
   optional: ["action", "genre", "query", "url"],
   options: { action: ["search", "trending", "latest", "rating", "mostViews", "alphabet", "new", "genre", "details"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/manhwa-clan",
   async execute({ action, genre, query, url, req, res }) {
     try {
       let result;

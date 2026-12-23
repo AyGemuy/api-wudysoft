@@ -74,11 +74,8 @@ export default {
   name: "youtube-v32",
   aliases: [],
   description: "Youtube V32 (sumber: api.mp3youtube.cc)",
-  category: "download",
-  example: "/api/download/youtube/v32",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v32",
   async execute({ req, res }) {
     try {
       const { url, ...params } = req.method === "GET" ? req.query : req.body;

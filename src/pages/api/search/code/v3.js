@@ -2,12 +2,9 @@ export default {
   name: "code-v3",
   aliases: [],
   description: "Code V3 (sumber: searchcode.com)",
-  category: "search",
-  example: "/api/search/code/v3?q=halo",
   required: ["q"],
   optional: ["p", "per_page", "lan", "src", "loc", "loc2", "callback", "format"],
   methods: ["GET", "POST"],
-  path: "/api/search/code/v3",
   async execute({ q, p = 0, per_page = 100, lan, src, loc, loc2, callback, format = "json", req, res }) {
     if (!q)
       return res.status(400).json({

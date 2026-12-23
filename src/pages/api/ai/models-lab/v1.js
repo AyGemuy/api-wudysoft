@@ -474,11 +474,9 @@ class ModelsLab {
   }
 }
 export default {
-  name: "modelslab-v1",
+  name: "models-lab-v1",
   aliases: ["/api/ai/modelslab/v1"],
-  description: "Modelslab V1 (sumber: apikey-api.vercel.app)",
-  category: "ai",
-  example: "/api/ai/models-lab/v1?action=img2vid",
+  description: "Models Lab V1 (sumber: apikey-api.vercel.app)",
   required: ["action"],
   optional: [
     "prompt",
@@ -508,7 +506,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/models-lab/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

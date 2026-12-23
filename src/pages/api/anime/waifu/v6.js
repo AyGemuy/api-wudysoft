@@ -129,11 +129,8 @@ export default {
   name: "waifu-v6",
   aliases: [],
   description: "Waifu V6 (sumber: api.github.com)",
-  category: "anime",
-  example: "/api/anime/waifu/v6",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/waifu/v6",
   async execute({ req, res, ...params }) {
     const api = new MagneumWaifu();
     try {

@@ -342,12 +342,9 @@ export default {
   name: "mathful",
   aliases: [],
   description: "Mathful (sumber: mathful.com)",
-  category: "ai",
-  example: "/api/ai/mathful?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/ai/mathful",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

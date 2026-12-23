@@ -389,11 +389,8 @@ export default {
   name: "gojek",
   aliases: [],
   description: "Gojek (sumber: router.project-osrm.org)",
-  category: "game",
-  example: "/api/game/gojek",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/gojek",
   async execute({ req, res, ...params }) {
     const api = new OjekEngine();
     try {

@@ -211,11 +211,9 @@ export default {
   name: "nude-maker",
   aliases: ["/api/ai/nudemaker"],
   description: "Nudemaker (sumber: nudemaker.app)",
-  category: "ai",
-  example: "/api/ai/nude-maker?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nude-maker",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

@@ -58,11 +58,8 @@ export default {
   name: "instagram-v3",
   aliases: [],
   description: "Instagram V3 (sumber: insta.savetube.me)",
-  category: "download",
-  example: "/api/download/instagram/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v3",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

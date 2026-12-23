@@ -199,11 +199,9 @@ export default {
   name: "jadwal-sholat-v2",
   aliases: [],
   description: "Jadwal Sholat V2 (sumber: jadwalsholat.org)",
-  category: "info",
-  example: "/api/info/jadwal-sholat/v2?city=test",
+  example: "?city=test",
   required: ["city"],
   methods: ["GET", "POST"],
-  path: "/api/info/jadwal-sholat/v2",
   async execute({ req, res, ...params }) {
     if (!params.city) {
       return res.status(400).json({

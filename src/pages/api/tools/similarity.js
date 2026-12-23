@@ -44,11 +44,8 @@ export default {
   name: "similarity",
   aliases: [],
   description: "Similarity (sumber: api.api-ninjas.com)",
-  category: "tools",
-  example: "/api/tools/similarity?text1=halo&text2=halo",
   required: ["text1", "text2"],
   methods: ["GET", "POST"],
-  path: "/api/tools/similarity",
   async execute({ text1, text2, req, res }) {
     if (!text1 || !text2) {
       return res.status(400).json({

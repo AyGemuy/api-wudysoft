@@ -166,13 +166,10 @@ export default {
   name: "youtube-v56",
   aliases: [],
   description: "Youtube V56 (sumber: easytube.pro)",
-  category: "download",
-  example: "/api/download/youtube/v56",
   required: [],
   optional: ["action"],
   options: { action: ["search", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v56",
   async execute({ req, res, ...input }) {
     const action = input.action || "download";
     const params = {

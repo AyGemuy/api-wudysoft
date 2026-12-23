@@ -70,13 +70,10 @@ export default {
   name: "music-v1",
   aliases: [],
   description: "Music V1 (sumber: lyricsintosong.ai)",
-  category: "ai",
-  example: "/api/ai/music/v1",
   required: [],
   optional: ["action", "prompt", "taskId", "musicId"],
   options: { action: ["create", "status", "detail", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v1",
   async execute({ action, req, res, ...params }) {
     const lyricsToSong = new LyricsToSong();
     try {

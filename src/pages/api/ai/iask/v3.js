@@ -3,11 +3,8 @@ export default {
   name: "iask-v3",
   aliases: [],
   description: "Endpoint Iask V3",
-  category: "ai",
-  example: "/api/ai/iask/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/ai/iask/v3",
   async execute({ req, res }) {
     const query = req.method === "GET" ? req.query.query : req.body.query;
     if (!query)

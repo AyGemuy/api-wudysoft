@@ -587,12 +587,10 @@ export default {
   name: "clothes-change",
   aliases: ["/api/ai/aiphotoeditor","/api/ai/clotheschange"],
   description: "AI Photo Editor (sumber: clotheschange.ai)",
-  category: "ai",
-  example: "/api/ai/clothes-change?action=edit&url=https://example.com/foto.jpg&prompt=make+it+blue",
+  example: "?action=edit&url=https://example.com/foto.jpg&prompt=make+it+blue",
   required: ["prompt"],
   options: { action: ["edit", "models", "quota"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/clothes-change",
   async execute({ action = "edit", req, res, ...params }) {
     const valid = ["edit", "models", "quota"];
     const api = new ClothesChange();

@@ -290,11 +290,8 @@ export default {
   name: "img-creator-ai",
   aliases: ["/api/ai/imgcreatorai"],
   description: "Imgcreatorai (sumber: imgcreatorai.io)",
-  category: "ai",
-  example: "/api/ai/img-creator-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-creator-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

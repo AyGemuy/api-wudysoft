@@ -738,11 +738,9 @@ class Otakudesu {
   }
 }
 export default {
-  name: "otakudesu-v1",
+  name: "otaku-desu-v1",
   aliases: ["/api/anime/otakudesu/v1"],
-  description: "Otakudesu V1 (sumber: otakudesu.best)",
-  category: "anime",
-  example: "/api/anime/otaku-desu/v1?action=home",
+  description: "Otaku Desu V1 (sumber: otakudesu.best)",
   required: ["action"],
   optional: ["slug", "q", "url"],
   options: {
@@ -761,7 +759,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/otaku-desu/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

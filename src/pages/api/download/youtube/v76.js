@@ -289,12 +289,9 @@ export default {
   name: "youtube-v76",
   aliases: [],
   description: "Youtube V76 (sumber: ytdl.lol)",
-  category: "download",
-  example: "/api/download/youtube/v76?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/download/youtube/v76",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

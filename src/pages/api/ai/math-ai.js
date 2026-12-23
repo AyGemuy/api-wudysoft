@@ -152,11 +152,8 @@ export default {
   name: "math-ai",
   aliases: [],
   description: "Math Ai (sumber: math-gpt.ai)",
-  category: "ai",
-  example: "/api/ai/math-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/math-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

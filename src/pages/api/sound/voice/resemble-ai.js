@@ -168,14 +168,11 @@ class ResembleAICloner {
   }
 }
 export default {
-  name: "voice-resembleai",
+  name: "voice-resemble-ai",
   aliases: ["/api/misc/voice/resemble-ai","/api/misc/voice/resembleai"],
-  description: "Voice Resembleai (sumber: resembleai-chatterbox.hf.space)",
-  category: "sound",
-  example: "/api/sound/voice/resemble-ai?text=halo",
+  description: "Voice Resemble Ai (sumber: resembleai-chatterbox.hf.space)",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/sound/voice/resemble-ai",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

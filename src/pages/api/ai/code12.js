@@ -447,13 +447,10 @@ export default {
   name: "code12",
   aliases: [],
   description: "Code12 (sumber: api.code12.cloud)",
-  category: "ai",
-  example: "/api/ai/code12?action=credits",
   required: ["action"],
   optional: ["mode", "image"],
   options: { action: ["credits", "models", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/code12",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

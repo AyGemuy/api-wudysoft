@@ -219,13 +219,10 @@ export default {
   name: "web2app-v6",
   aliases: [],
   description: "Web2app V6 (sumber: webtooapk.com)",
-  category: "tools",
-  example: "/api/tools/web2app/v6?action=create",
   required: ["action"],
   optional: ["url", "id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/web2app/v6",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status"];
     if (!action) {

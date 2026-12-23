@@ -111,11 +111,8 @@ export default {
   name: "ampang-pedia",
   aliases: [],
   description: "Ampang Pedia (sumber: ampangpedia.com)",
-  category: "tools",
-  example: "/api/tools/ampang-pedia",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/ampang-pedia",
   async execute({ req, res }) {
     const instance = new AmpangPedia("4IBPmfPZ", "9WMugYrv57cppyyEAZmb0LVXcWagTjr6YGbFqBZd1WeHDq1tTxKLwc2R2t0l36GA");
     try {

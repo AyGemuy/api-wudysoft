@@ -2,12 +2,10 @@ export default {
   name: "game",
   aliases: [],
   description: "Game (sumber: id-game-checker.p.rapidapi.com)",
-  category: "stalker",
-  example: "/api/stalker/game?provider=test&id=1",
+  example: "?provider=test&id=1",
   required: ["provider", "id"],
   optional: ["zoneId"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/game",
   async execute({ provider, userId: id, zoneId, req, res }) {
     if (!provider || !id) {
       return res.status(400).json({

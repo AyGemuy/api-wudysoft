@@ -238,13 +238,10 @@ export default {
   name: "lucida",
   aliases: [],
   description: "Lucida (sumber: lucida.to)",
-  category: "download",
-  example: "/api/download/lucida?action=search",
   required: ["action"],
   optional: ["query", "ids"],
   options: { action: ["search", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/download/lucida",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

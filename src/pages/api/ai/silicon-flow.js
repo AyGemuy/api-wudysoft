@@ -202,13 +202,10 @@ export default {
   name: "silicon-flow",
   aliases: ["/api/ai/siliconflow"],
   description: "Siliconflow (sumber: api.siliconflow.cn)",
-  category: "ai",
-  example: "/api/ai/silicon-flow?action=models",
   required: ["action"],
   optional: ["prompt", "input"],
   options: { action: ["models", "chat", "image", "video", "audio"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/silicon-flow",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

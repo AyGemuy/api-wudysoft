@@ -603,8 +603,6 @@ export default {
   name: "kangen-jav",
   aliases: ["/api/nsfw/kangenjav"],
   description: "Kangenjav (sumber: kangenjav.com)",
-  category: "nsfw",
-  example: "/api/nsfw/kangen-jav?action=home",
   required: ["action"],
   optional: ["keyword", "url"],
   options: {
@@ -621,7 +619,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/kangen-jav",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

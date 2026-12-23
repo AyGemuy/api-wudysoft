@@ -967,8 +967,7 @@ export default {
   name: "dongha",
   aliases: ["/api/anime/dongha_id"],
   description: "Dongha v1.7.6 Gateway API (sumber: gateway.dongha.id)",
-  category: "anime",
-  example: "/api/anime/dongha?action=home&limit=10",
+  example: "?action=home&limit=10",
   required: ["action"],
   options: {
     action: [
@@ -993,7 +992,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/dongha",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "home",

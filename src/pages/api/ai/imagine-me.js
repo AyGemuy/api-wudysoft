@@ -289,11 +289,9 @@ export default {
   name: "imagine-me",
   aliases: [],
   description: "Imagine Me (sumber: imagine-ai-dot-chatbotai-477115.el.r.appspot.com)",
-  category: "ai",
-  example: "/api/ai/imagine-me?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/imagine-me",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

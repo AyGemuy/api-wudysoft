@@ -497,11 +497,8 @@ export default {
   name: "youtube-v34",
   aliases: [],
   description: "Youtube V34 (sumber: hybridfallrye.ca)",
-  category: "download",
-  example: "/api/download/youtube/v34",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v34",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

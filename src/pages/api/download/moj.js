@@ -765,8 +765,7 @@ export default {
   name: "moj",
   aliases: ["/api/downloader/moj","/api/downloader/moj_video","/api/downloader/sharechat_moj","/api/film/moj"],
   description: "Moj Short Video Search, Feed & Stream API (sumber: moj-apis.sharechat.com)",
-  category: "download",
-  example: "/api/download/moj?action=search&q=dance&lang=Hindi&limit=10",
+  example: "?action=search&q=dance&lang=Hindi&limit=10",
   required: ["action"],
   options: {
     action: [
@@ -784,7 +783,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/download/moj",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "search",

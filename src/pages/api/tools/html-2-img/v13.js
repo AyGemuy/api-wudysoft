@@ -79,14 +79,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v13",
+  name: "html-2-img-v13",
   aliases: ["/api/tools/html2img/v13"],
-  description: "Html2img V13 (sumber: urlbox.com)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v13",
+  description: "Html 2 Img V13 (sumber: urlbox.com)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v13",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

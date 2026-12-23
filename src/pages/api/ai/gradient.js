@@ -117,11 +117,8 @@ export default {
   name: "gradient",
   aliases: [],
   description: "Gradient (sumber: chat.gradient.network)",
-  category: "ai",
-  example: "/api/ai/gradient?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gradient",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -249,8 +249,6 @@ export default {
   name: "image-cf",
   aliases: [],
   description: "Image Cf (sumber: api.cloudflare.com)",
-  category: "ai",
-  example: "/api/ai/image/cf?action=run",
   required: ["action"],
   optional: ["model", "body", "prompt", "id", "name"],
   options: {
@@ -269,7 +267,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/image/cf",
   async execute({ action, req, res, ...params }) {
     const ai = new CloudflareAI();
     const validActions = [

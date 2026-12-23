@@ -303,13 +303,10 @@ export default {
   name: "video-v14",
   aliases: [],
   description: "Video V14 (sumber: sisif.ai)",
-  category: "ai",
-  example: "/api/ai/video/v14?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v14",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

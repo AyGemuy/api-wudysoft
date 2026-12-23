@@ -221,11 +221,8 @@ export default {
   name: "pixarai",
   aliases: [],
   description: "Pixarai (sumber: pixarai.com)",
-  category: "ai",
-  example: "/api/ai/pixarai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pixarai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

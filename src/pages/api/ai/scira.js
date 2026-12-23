@@ -105,11 +105,8 @@ export default {
   name: "scira",
   aliases: [],
   description: "Scira (sumber: scira.app)",
-  category: "ai",
-  example: "/api/ai/scira?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/scira",
   async execute({ req, res, ...params }) {
     if (!params.prompt)
       return res.status(400).json({

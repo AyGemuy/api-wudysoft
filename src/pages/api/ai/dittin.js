@@ -619,8 +619,6 @@ export default {
   name: "dittin",
   aliases: [],
   description: "Dittin (sumber: dittin.ai)",
-  category: "ai",
-  example: "/api/ai/dittin?action=register",
   required: ["action"],
   optional: ["email", "password", "prompt", "taskId", "chatbotId", "chatListId", "imageUrl", "key"],
   options: {
@@ -640,7 +638,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/dittin",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

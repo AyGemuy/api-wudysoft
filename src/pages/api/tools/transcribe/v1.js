@@ -114,11 +114,9 @@ export default {
   name: "transcribe-v1",
   aliases: [],
   description: "Transcribe V1 (sumber: talknotes.io)",
-  category: "tools",
-  example: "/api/tools/transcribe/v1?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcribe/v1",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

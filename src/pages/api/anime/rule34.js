@@ -371,13 +371,10 @@ export default {
   name: "rule34",
   aliases: [],
   description: "Rule34 (sumber: rule34video.com)",
-  category: "anime",
-  example: "/api/anime/rule34?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "home"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/rule34",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -296,11 +296,8 @@ export default {
   name: "charpal",
   aliases: [],
   description: "Charpal (sumber: charpal.app)",
-  category: "ai",
-  example: "/api/ai/charpal",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/charpal",
   async execute({ req, res, ...params }) {
     const api = new CharPalAI();
     try {

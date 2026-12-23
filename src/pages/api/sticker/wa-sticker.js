@@ -239,13 +239,10 @@ export default {
   name: "wa-sticker",
   aliases: ["/api/sticker/wasticker"],
   description: "Wasticker (sumber: api.sebastianspross.de)",
-  category: "sticker",
-  example: "/api/sticker/wa-sticker?action=search",
   required: ["action"],
   optional: ["query", "img_id", "img_type", "style"],
   options: { action: ["search", "latest", "download", "style_list", "styles"] },
   methods: ["GET", "POST"],
-  path: "/api/sticker/wa-sticker",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

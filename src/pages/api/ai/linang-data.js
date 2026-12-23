@@ -301,11 +301,8 @@ export default {
   name: "linang-data",
   aliases: ["/api/ai/linangdata"],
   description: "Linangdata (sumber: linangdata.com)",
-  category: "ai",
-  example: "/api/ai/linang-data",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/linang-data",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "POST" ? req.body : req.query;
     const linangData = new LinangData();

@@ -1257,8 +1257,6 @@ export default {
   name: "boomplay",
   aliases: [],
   description: "Endpoint Boomplay",
-  category: "search",
-  example: "/api/search/boomplay?action=resource_addr",
   required: ["action"],
   options: {
     action: [
@@ -1279,7 +1277,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/search/boomplay",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = [

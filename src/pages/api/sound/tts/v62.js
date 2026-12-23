@@ -568,11 +568,8 @@ export default {
   name: "tts-v62",
   aliases: ["/api/misc/tts/v62"],
   description: "Tts V62 (sumber: api-voice.botnoi.ai)",
-  category: "sound",
-  example: "/api/sound/tts/v62",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v62",
   async execute({ req, res }) {
     try {
       const rawData = req.method === "GET" ? req.query : req.body || {};

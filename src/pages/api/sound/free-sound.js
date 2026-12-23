@@ -74,11 +74,8 @@ export default {
   name: "free-sound",
   aliases: ["/api/sound/freesound"],
   description: "Freesound (sumber: freesound.org)",
-  category: "sound",
-  example: "/api/sound/free-sound",
   required: [],
   methods: ["GET"],
-  path: "/api/sound/free-sound",
   async execute({ req, res }) {
     const freeSound = new FreeSound();
     const { query, body, method } = req;

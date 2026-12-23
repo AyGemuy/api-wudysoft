@@ -348,13 +348,10 @@ export default {
   name: "image-facewow",
   aliases: [],
   description: "Image Facewow (sumber: api.facewow.ai)",
-  category: "ai",
-  example: "/api/ai/image/facewow?action=create",
   required: ["action"],
   optional: ["imageUrl", "filter", "task_id"],
   options: { action: ["create", "status", "templates"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/image/facewow",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

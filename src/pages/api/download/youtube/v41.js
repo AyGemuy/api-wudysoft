@@ -85,12 +85,9 @@ export default {
   name: "youtube-v41",
   aliases: [],
   description: "Youtube V41 (sumber: dl.yt-downloaderz.com)",
-  category: "download",
-  example: "/api/download/youtube/v41",
   required: [],
   optional: ["query", "url", "id", "ext", "fid"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v41",
   async execute({ req, res, ...params }) {
     const { action } = params;
     const yt = new YTDownloader();

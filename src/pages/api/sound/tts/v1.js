@@ -78,13 +78,10 @@ export default {
   name: "tts-v1",
   aliases: ["/api/misc/tts/v1"],
   description: "Tts V1 (sumber: api.fakeyou.com)",
-  category: "sound",
-  example: "/api/sound/tts/v1?action=search",
   required: ["action"],
   optional: ["query", "text"],
   options: { action: ["search", "create"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

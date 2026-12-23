@@ -75,11 +75,8 @@ export default {
   name: "cerpen-mu",
   aliases: ["/api/search/cerpenmu"],
   description: "Cerpenmu (sumber: cerpenmu.com)",
-  category: "search",
-  example: "/api/search/cerpen-mu",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/cerpen-mu",
   async execute({ req, res }) {
     const { method } = req;
     if (method === "GET") {

@@ -750,8 +750,6 @@ export default {
   name: "ok-xxx",
   aliases: [],
   description: "Ok Xxx (sumber: ok.xxx)",
-  category: "nsfw",
-  example: "/api/nsfw/ok-xxx?action=home",
   required: ["action"],
   optional: ["keyword", "url"],
   options: {
@@ -770,7 +768,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/ok-xxx",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

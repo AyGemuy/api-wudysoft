@@ -37,11 +37,8 @@ export default {
   name: "country",
   aliases: [],
   description: "Country (sumber: restfulcountries.com)",
-  category: "random",
-  example: "/api/random/country",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/random/country",
   async execute({ req, res }) {
     const { method } = req;
     const queryOrBody = method === "GET" ? req.query : req.body;

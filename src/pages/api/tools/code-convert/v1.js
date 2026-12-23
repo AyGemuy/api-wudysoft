@@ -61,11 +61,9 @@ export default {
   name: "code-convert-v1",
   aliases: [],
   description: "Code Convert V1 (sumber: api.promptperfect.jina.ai)",
-  category: "tools",
-  example: "/api/tools/code-convert/v1?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/code-convert/v1",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

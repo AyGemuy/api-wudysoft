@@ -73,11 +73,8 @@ export default {
   name: "facial-age",
   aliases: [],
   description: "Facial Age (sumber: facialage.com)",
-  category: "tools",
-  example: "/api/tools/facial-age",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/facial-age",
   async execute({ req, res }) {
     if (req.method === "POST" || req.method === "GET") {
       try {

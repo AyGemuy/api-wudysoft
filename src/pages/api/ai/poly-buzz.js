@@ -98,11 +98,8 @@ export default {
   name: "poly-buzz",
   aliases: ["/api/ai/polybuzz"],
   description: "Polybuzz (sumber: api.polybuzz.ai)",
-  category: "ai",
-  example: "/api/ai/poly-buzz",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/poly-buzz",
   async execute({ req, res }) {
     const { action, prompt, ...params } = req.body;
     const polybuzz = new Polybuzz();

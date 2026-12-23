@@ -169,11 +169,8 @@ export default {
   name: "colorize-v6",
   aliases: [],
   description: "Colorize V6 (sumber: api.magickimg.com)",
-  category: "tools",
-  example: "/api/tools/colorize/v6?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/colorize/v6",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

@@ -161,11 +161,8 @@ export default {
   name: "zap-ai",
   aliases: [],
   description: "Endpoint Zap Ai",
-  category: "ai",
-  example: "/api/ai/zap-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/zap-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

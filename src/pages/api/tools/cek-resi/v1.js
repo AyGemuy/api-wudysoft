@@ -157,13 +157,10 @@ export default {
   name: "cek-resi-v1",
   aliases: [],
   description: "Cek Resi V1 (sumber: cekresi.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v1",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v1",
   async execute({ action, req, res, ...params }) {
     const api = new ResiService();
     try {

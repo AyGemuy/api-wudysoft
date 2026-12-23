@@ -661,13 +661,10 @@ export default {
   name: "yolly",
   aliases: [],
   description: "Yolly (sumber: yolly.ai)",
-  category: "ai",
-  example: "/api/ai/yolly?action=register",
   required: ["action"],
   optional: ["prompt", "taskId", "key"],
   options: { action: ["register", "lyrics", "image", "video", "music", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/yolly",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

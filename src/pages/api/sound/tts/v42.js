@@ -992,13 +992,10 @@ export default {
   name: "tts-v42",
   aliases: ["/api/misc/tts/v42"],
   description: "Tts V42 (sumber: api.aivoicelab.net)",
-  category: "sound",
-  example: "/api/sound/tts/v42?action=generate",
   required: ["action"],
   optional: ["text"],
   options: { action: ["generate", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v42",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

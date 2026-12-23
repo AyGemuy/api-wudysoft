@@ -293,11 +293,8 @@ export default {
   name: "ip-info",
   aliases: [],
   description: "Ip Info (sumber: ipwhois.app)",
-  category: "tools",
-  example: "/api/tools/ip-info",
   required: [],
   methods: ["GET"],
-  path: "/api/tools/ip-info",
   async execute({ req, res }) {
     let clientIp = String(
       req.headers["cf-connecting-ip"] ||

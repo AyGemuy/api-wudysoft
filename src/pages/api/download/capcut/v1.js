@@ -353,11 +353,8 @@ export default {
   name: "capcut-v1",
   aliases: [],
   description: "Capcut V1 (sumber: ssscap.net)",
-  category: "download",
-  example: "/api/download/capcut/v1",
   required: [],
   methods: ["GET"],
-  path: "/api/download/capcut/v1",
   async execute({ req, res }) {
     const { url, type = "downloadv1", query = "oklin" } = req.query;
     try {

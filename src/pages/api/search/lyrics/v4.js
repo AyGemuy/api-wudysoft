@@ -65,13 +65,10 @@ export default {
   name: "lyrics-v4",
   aliases: [],
   description: "Lyrics V4 (sumber: apic-desktop.musixmatch.com)",
-  category: "search",
-  example: "/api/search/lyrics/v4",
   required: [],
   optional: ["action", "query", "id"],
   options: { action: ["search", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v4",
   async execute({ action, query, id, req, res }) {
     const musix = new Musix();
     try {

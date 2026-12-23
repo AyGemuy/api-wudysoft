@@ -76,11 +76,8 @@ export default {
   name: "all-v33",
   aliases: [],
   description: "All V33 (sumber: mever.zeabur.app)",
-  category: "download",
-  example: "/api/download/all/v33",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v33",
   async execute({ req, res, ...params }) {
     const api = new MeverClient();
     try {

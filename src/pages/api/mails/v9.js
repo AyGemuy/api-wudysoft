@@ -114,13 +114,10 @@ export default {
   name: "v9",
   aliases: [],
   description: "V9 (sumber: webhook.site)",
-  category: "mails",
-  example: "/api/mails/v9",
   required: [],
   optional: ["action", "email"],
   options: { action: ["list", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v9",
   async execute({ action, req, res, ...params }) {
     const webhookFetcher = new WebhookFetcher();
     try {

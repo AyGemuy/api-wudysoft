@@ -140,11 +140,8 @@ export default {
   name: "ssweb-v20",
   aliases: [],
   description: "Ssweb V20 (sumber: screenshotink.com)",
-  category: "tools",
-  example: "/api/tools/ssweb/v20?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v20",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

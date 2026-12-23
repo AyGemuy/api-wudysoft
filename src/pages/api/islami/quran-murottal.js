@@ -963,12 +963,9 @@ export default {
   name: "quran-murottal",
   aliases: ["/api/islami/quranmurottal"],
   description: "Quranmurottal (sumber: api.quranformobile.com)",
-  category: "islami",
-  example: "/api/islami/quran-murottal?action=qori",
   required: ["action"],
   options: { action: ["qori", "list", "info", "ayat", "surah", "extract"] },
   methods: ["GET", "POST"],
-  path: "/api/islami/quran-murottal",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = ["qori", "list", "info", "ayat", "surah", "extract"];

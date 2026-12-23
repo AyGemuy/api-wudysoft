@@ -148,11 +148,9 @@ export default {
   name: "cuaca-v4",
   aliases: [],
   description: "Cuaca V4 (sumber: api.timezonedb.com)",
-  category: "info",
-  example: "/api/info/cuaca/v4?lat=test&lon=test",
+  example: "?lat=test&lon=test",
   required: ["lat", "lon"],
   methods: ["GET", "POST"],
-  path: "/api/info/cuaca/v4",
   async execute({ req, res, ...params }) {
     if (!params.lat) {
       return res.status(400).json({

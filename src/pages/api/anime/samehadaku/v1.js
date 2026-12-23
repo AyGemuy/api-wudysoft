@@ -150,13 +150,10 @@ export default {
   name: "samehadaku-v1",
   aliases: [],
   description: "Samehadaku V1 (sumber: samehadaku.now)",
-  category: "anime",
-  example: "/api/anime/samehadaku/v1?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/samehadaku/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

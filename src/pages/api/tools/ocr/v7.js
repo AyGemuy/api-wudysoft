@@ -147,11 +147,8 @@ export default {
   name: "ocr-v7",
   aliases: [],
   description: "Ocr V7 (sumber: nmwe4beyw1.execute-api.us-east-1.amazonaws.com)",
-  category: "tools",
-  example: "/api/tools/ocr/v7",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v7",
   async execute({ req, res }) {
     const ocr = new OCR();
     const startTime = Date.now();

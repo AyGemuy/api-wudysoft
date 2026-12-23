@@ -3,12 +3,9 @@ export default {
   name: "3dmgame",
   aliases: [],
   description: "3dmgame (sumber: so.3dmgame.com)",
-  category: "search",
-  example: "/api/search/3dmgame",
   required: [],
   optional: ["action", "query", "id"],
   methods: ["GET", "POST"],
-  path: "/api/search/3dmgame",
   async execute({ action, query, id, req, res }) {
     if (action === "search" && query) {
       try {

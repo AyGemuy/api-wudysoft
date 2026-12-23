@@ -77,11 +77,8 @@ export default {
   name: "txt2img-ghibli-v2",
   aliases: [],
   description: "Txt2img Ghibli V2 (sumber: ghiblichatgpt.net)",
-  category: "ai",
-  example: "/api/ai/txt2img/ghibli/v2?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/ghibli/v2",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

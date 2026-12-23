@@ -52,11 +52,8 @@ export default {
   name: "instagram-v9",
   aliases: [],
   description: "Instagram V9 (sumber: gramsaver.com)",
-  category: "download",
-  example: "/api/download/instagram/v9?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v9",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

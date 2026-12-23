@@ -84,11 +84,8 @@ export default {
   name: "concise",
   aliases: [],
   description: "Concise (sumber: toki-41b08d0904ce.herokuapp.com)",
-  category: "ai",
-  example: "/api/ai/concise?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/concise",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

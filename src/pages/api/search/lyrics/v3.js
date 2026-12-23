@@ -57,13 +57,10 @@ export default {
   name: "lyrics-v3",
   aliases: [],
   description: "Lyrics V3 (sumber: lirikterjemahan.id)",
-  category: "search",
-  example: "/api/search/lyrics/v3",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v3",
   async execute({ action, query, url, req, res }) {
     const lirik = new Lirik();
     try {

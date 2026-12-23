@@ -46,11 +46,8 @@ export default {
   name: "wallpaper-pixabay",
   aliases: [],
   description: "Wallpaper Pixabay (sumber: pixabay.com)",
-  category: "search",
-  example: "/api/search/wallpaper/pixabay?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/pixabay",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

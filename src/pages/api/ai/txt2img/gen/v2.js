@@ -3,11 +3,8 @@ export default {
   name: "txt2img-gen-v2",
   aliases: [],
   description: "Txt2img Gen V2 (sumber: imgen.duck.mom)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v2?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v2",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

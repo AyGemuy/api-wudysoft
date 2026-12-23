@@ -2,11 +2,8 @@ export default {
   name: "wallpaper",
   aliases: [],
   description: "Wallpaper (sumber: api.btstu.cn)",
-  category: "random",
-  example: "/api/random/wallpaper",
   required: [],
   methods: ["GET"],
-  path: "/api/random/wallpaper",
   async execute({ req, res }) {
     const imgSource = [
       "https://api.btstu.cn/sjbz/api.php?lx=1920x1080",

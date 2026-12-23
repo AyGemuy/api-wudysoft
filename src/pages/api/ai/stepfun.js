@@ -431,11 +431,8 @@ export default {
   name: "stepfun",
   aliases: [],
   description: "Stepfun (sumber: chat.stepfun.com)",
-  category: "ai",
-  example: "/api/ai/stepfun?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/stepfun",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

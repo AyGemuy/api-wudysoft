@@ -268,13 +268,10 @@ export default {
   name: "tts-v54",
   aliases: ["/api/misc/tts/v54"],
   description: "Tts V54 (sumber: anytospeech.com)",
-  category: "sound",
-  example: "/api/sound/tts/v54?action=create",
   required: ["action"],
   optional: ["text", "anime", "voice", "lang"],
   options: { action: ["create", "voice_list", "voices"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v54",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "voice_list", "voices"];
     if (!action) {

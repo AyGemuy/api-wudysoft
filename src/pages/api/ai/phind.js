@@ -50,12 +50,9 @@ export default {
   name: "phind",
   aliases: [],
   description: "Phind (sumber: https.extension.phind.com)",
-  category: "ai",
-  example: "/api/ai/phind?prompt=halo",
   required: ["prompt"],
   optional: ["systemPrompt", "model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/phind",
   async execute({ req, res }) {
     const { method } = req;
     const prompt = method === "GET" ? req.query.prompt : req.body.prompt;

@@ -59,11 +59,8 @@ export default {
   name: "pinterest-v5",
   aliases: [],
   description: "Pinterest V5 (sumber: expertstool.com)",
-  category: "download",
-  example: "/api/download/pinterest/v5?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/pinterest/v5",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

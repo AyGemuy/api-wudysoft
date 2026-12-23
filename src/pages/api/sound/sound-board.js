@@ -229,15 +229,12 @@ export default {
   name: "sound-board",
   aliases: ["/api/sound/soundboard"],
   description: "Soundboard (sumber: play-v1.soundboard.cloud)",
-  category: "sound",
-  example: "/api/sound/sound-board?action=sounds",
   required: ["action"],
   optional: ["id"],
   options: {
     action: ["sounds", "trending", "new_sounds", "category", "detail", "direct", "related", "categories", "views"],
   },
   methods: ["GET", "POST"],
-  path: "/api/sound/sound-board",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "sounds",

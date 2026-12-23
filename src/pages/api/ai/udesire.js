@@ -188,13 +188,10 @@ export default {
   name: "udesire",
   aliases: [],
   description: "Udesire (sumber: ai-gf-production.up.railway.app)",
-  category: "ai",
-  example: "/api/ai/udesire?action=model",
   required: ["action"],
   optional: ["type", "prompt"],
   options: { action: ["model", "chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/udesire",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

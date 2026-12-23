@@ -419,13 +419,10 @@ export default {
   name: "dreamyy2k",
   aliases: [],
   description: "Dreamyy2k (sumber: dreamyy2k.org)",
-  category: "ai",
-  example: "/api/ai/dreamyy2k?action=register",
   required: ["action"],
   optional: ["imageUrl", "key", "task_id"],
   options: { action: ["register", "generate", "list_key", "del_key", "status", "user_info"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/dreamyy2k",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

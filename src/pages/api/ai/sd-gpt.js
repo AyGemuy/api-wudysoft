@@ -65,11 +65,8 @@ export default {
   name: "sd-gpt",
   aliases: [],
   description: "Sd Gpt (sumber: stablediffusion.fr)",
-  category: "ai",
-  example: "/api/ai/sd-gpt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/sd-gpt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

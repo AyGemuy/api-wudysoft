@@ -88,11 +88,8 @@ export default {
   name: "quiz-gen-v5",
   aliases: [],
   description: "Quiz Gen V5 (sumber: bitlife.ai)",
-  category: "ai",
-  example: "/api/ai/quiz-gen/v5?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/quiz-gen/v5",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

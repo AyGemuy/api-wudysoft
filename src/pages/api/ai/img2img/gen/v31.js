@@ -116,11 +116,9 @@ export default {
   name: "img2img-gen-v31",
   aliases: [],
   description: "Img2img Gen V31 (sumber: unlimimp.online)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v31?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v31",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

@@ -542,12 +542,9 @@ export default {
   name: "kodepos",
   aliases: [],
   description: "Kodepos (sumber: m.nomor.net)",
-  category: "info",
-  example: "/api/info/kodepos",
   required: [],
   optional: ["kode", "index", "detail"],
   methods: ["GET", "POST"],
-  path: "/api/info/kodepos",
   async execute({ req, res, ...params }) {
     const kode = params.kode || null;
     const index = params.index ? parseInt(params.index) : null;

@@ -133,11 +133,8 @@ export default {
   name: "ailogo",
   aliases: [],
   description: "Ailogo (sumber: us-central1-aiartandroid.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/ailogo?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ailogo",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -32,12 +32,9 @@ export default {
   name: "aiproxy",
   aliases: [],
   description: "Aiproxy (sumber: api.aiproxy.io)",
-  category: "ai",
-  example: "/api/ai/aiproxy",
   required: [],
   optional: ["prompt", "profile", "model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aiproxy",
   async execute({ prompt, profile, model, req, res }) {
     if (!(prompt || profile || model))
       return res.status(400).json({

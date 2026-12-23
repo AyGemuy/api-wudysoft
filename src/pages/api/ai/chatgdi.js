@@ -189,11 +189,8 @@ export default {
   name: "chatgdi",
   aliases: [],
   description: "Chatgdi (sumber: api.chatgdi.com)",
-  category: "ai",
-  example: "/api/ai/chatgdi?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatgdi",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

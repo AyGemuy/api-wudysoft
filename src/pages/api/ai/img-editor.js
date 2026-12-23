@@ -127,11 +127,8 @@ export default {
   name: "img-editor",
   aliases: ["/api/ai/imgeditor"],
   description: "Imgeditor (sumber: imgeditor.co)",
-  category: "ai",
-  example: "/api/ai/img-editor?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-editor",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

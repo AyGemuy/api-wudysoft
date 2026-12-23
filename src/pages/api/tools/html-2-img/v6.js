@@ -112,14 +112,11 @@ class HtmlToImg {
 }
 
 export default {
-  name: "html2img-v6",
+  name: "html-2-img-v6",
   aliases: ["/api/tools/html2img/v6"],
-  description: "Html2img V6 (sumber: s2.aconvert.com)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v6",
+  description: "Html 2 Img V6 (sumber: s2.aconvert.com)",
   required: [],
   methods: ["GET"],
-  path: "/api/tools/html-2-img/v6",
   async execute({ req, res }) {
     try {
       const params = parseParams(req);

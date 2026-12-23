@@ -54,14 +54,11 @@ class ImagePromptGenerator {
   }
 }
 export default {
-  name: "img2prompt-v4",
+  name: "img-2-prompt-v4",
   aliases: ["/api/ai/img2prompt/v4"],
-  description: "Img2prompt V4 (sumber: imageprompt.org)",
-  category: "ai",
-  example: "/api/ai/img-2-prompt/v4?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Img 2 Prompt V4 (sumber: imageprompt.org)",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-2-prompt/v4",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

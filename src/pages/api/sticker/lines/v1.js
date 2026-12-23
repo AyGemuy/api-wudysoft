@@ -36,12 +36,9 @@ export default {
   name: "lines-v1",
   aliases: [],
   description: "Lines V1 (sumber: store.line.me)",
-  category: "sticker",
-  example: "/api/sticker/lines/v1",
   required: [],
   optional: ["query", "offset", "limit"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/lines/v1",
   async execute({ query = "Bear", offset = 0, limit = 36, req, res }) {
     const stickerSearch = new LineStickerSearch();
     try {

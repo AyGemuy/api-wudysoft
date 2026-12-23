@@ -142,11 +142,8 @@ export default {
   name: "ssweb-v16",
   aliases: [],
   description: "Ssweb V16 (sumber: 8gwifi.org)",
-  category: "tools",
-  example: "/api/tools/ssweb/v16?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v16",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

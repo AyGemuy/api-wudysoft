@@ -230,13 +230,10 @@ export default {
   name: "v17",
   aliases: [],
   description: "V17 (sumber: generator.email)",
-  category: "mails",
-  example: "/api/mails/v17",
   required: [],
   optional: ["action", "email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v17",
   async execute({ action, req, res, ...params }) {
     const api = new TemporaryMail();
     try {

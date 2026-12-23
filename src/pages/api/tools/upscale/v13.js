@@ -115,11 +115,8 @@ export default {
   name: "upscale-v13",
   aliases: [],
   description: "Upscale V13 (sumber: ai.picsart.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v13?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v13",
   async execute({ req, res, ...params }) {
     if (!params.url)
       return res.status(400).json({

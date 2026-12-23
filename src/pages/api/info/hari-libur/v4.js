@@ -30,12 +30,9 @@ export default {
   name: "hari-libur-v4",
   aliases: [],
   description: "Hari Libur V4 (sumber: publicholidays.co.id)",
-  category: "info",
-  example: "/api/info/hari-libur/v4",
   required: [],
   optional: ["year"],
   methods: ["GET", "POST"],
-  path: "/api/info/hari-libur/v4",
   async execute({ year, req, res }) {
     if (year && isNaN(year)) {
       return res.status(400).json({

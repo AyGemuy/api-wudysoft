@@ -1702,15 +1702,12 @@ export default {
   name: "pixa-ai",
   aliases: [],
   description: "Pixa Ai (sumber: api.pixa-ai.work)",
-  category: "ai",
-  example: "/api/ai/pixa-ai?action=profile",
   required: ["action"],
   optional: ["conversation_id"],
   options: {
     action: ["profile", "credits", "models", "modes", "conv", "visuals", "templates", "ugc", "resume", "generate"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/pixa-ai",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "profile",

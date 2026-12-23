@@ -419,8 +419,6 @@ export default {
   name: "novel-hub",
   aliases: ["/api/anime/novelhub"],
   description: "Novelhub (sumber: sapi.aoneroom.com)",
-  category: "anime",
-  example: "/api/anime/novel-hub?action=download",
   required: ["action"],
   optional: ["novel_id", "chapter_id", "page_name", "keyword"],
   options: {
@@ -440,7 +438,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/novel-hub",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "download",

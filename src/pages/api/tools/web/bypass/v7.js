@@ -117,11 +117,8 @@ export default {
   name: "web-bypass-v7",
   aliases: [],
   description: "Web Bypass V7 (sumber: bypass-links.com)",
-  category: "tools",
-  example: "/api/tools/web/bypass/v7?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/bypass/v7",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

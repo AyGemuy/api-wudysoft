@@ -169,11 +169,8 @@ export default {
   name: "image-undress-v4",
   aliases: [],
   description: "Image Undress V4 (sumber: ismartta.com)",
-  category: "ai",
-  example: "/api/ai/image/undress/v4?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/undress/v4",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

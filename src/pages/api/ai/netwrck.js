@@ -41,12 +41,9 @@ export default {
   name: "netwrck",
   aliases: [],
   description: "Netwrck (sumber: netwrck.com)",
-  category: "ai",
-  example: "/api/ai/netwrck",
   required: [],
   optional: ["prompt", "model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/netwrck",
   async execute({ prompt, model, req, res }) {
     if (!(prompt, model))
       return res.status(400).json({

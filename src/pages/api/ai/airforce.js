@@ -110,13 +110,10 @@ export default {
   name: "airforce",
   aliases: [],
   description: "Airforce (sumber: api.airforce)",
-  category: "ai",
-  example: "/api/ai/airforce",
   required: [],
   optional: ["action", "prompt", "model", "text", "voice", "size", "seed", "system", "messages", "apiKey"],
   options: { action: ["chat", "imagine", "imaginev2", "audio"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/airforce",
   async execute({ action = "Hello!", prompt, model, text, voice, size, seed, system, messages, apiKey, req, res }) {
     const airforceAPI = new AirforceAPI(apiKey);
     try {

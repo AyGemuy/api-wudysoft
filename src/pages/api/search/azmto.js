@@ -83,11 +83,8 @@ export default {
   name: "azmto",
   aliases: [],
   description: "Azmto (sumber: azm.to)",
-  category: "search",
-  example: "/api/search/azmto",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/azmto",
   async execute({ req, res }) {
     const { method } = req;
     if (method === "GET") {

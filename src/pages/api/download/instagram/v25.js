@@ -189,11 +189,8 @@ export default {
   name: "instagram-v25",
   aliases: [],
   description: "Instagram V25 (sumber: reelsvideo.io)",
-  category: "download",
-  example: "/api/download/instagram/v25?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v25",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

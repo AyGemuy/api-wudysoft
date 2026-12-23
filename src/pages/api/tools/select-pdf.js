@@ -147,12 +147,9 @@ export default {
   name: "select-pdf",
   aliases: ["/api/tools/selectpdf"],
   description: "Selectpdf (sumber: selectpdf.com)",
-  category: "tools",
-  example: "/api/tools/select-pdf",
   required: [],
   optional: ["html"],
   methods: ["GET", "POST"],
-  path: "/api/tools/select-pdf",
   async execute({ req, res, ...params }) {
     if (!params?.html) {
       return res.status(400).json({

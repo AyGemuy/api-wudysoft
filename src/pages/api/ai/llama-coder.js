@@ -102,11 +102,8 @@ export default {
   name: "llama-coder",
   aliases: ["/api/ai/llamacoder"],
   description: "Llamacoder (sumber: llamacoder.together.ai)",
-  category: "ai",
-  example: "/api/ai/llama-coder?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/llama-coder",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

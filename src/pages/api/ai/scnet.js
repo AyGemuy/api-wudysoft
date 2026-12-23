@@ -73,11 +73,8 @@ export default {
   name: "scnet",
   aliases: [],
   description: "Scnet (sumber: chat.scnet.cn)",
-  category: "ai",
-  example: "/api/ai/scnet?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/ai/scnet",
   async execute({ req, res, ...params }) {
     const { query, model: modelIndex = 1 } = params;
     if (!query)

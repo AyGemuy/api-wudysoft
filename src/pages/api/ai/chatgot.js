@@ -108,11 +108,8 @@ export default {
   name: "chatgot",
   aliases: [],
   description: "Chatgot (sumber: api-preview.chatgot.io)",
-  category: "ai",
-  example: "/api/ai/chatgot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatgot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

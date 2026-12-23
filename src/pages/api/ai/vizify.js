@@ -174,11 +174,8 @@ export default {
   name: "vizify",
   aliases: [],
   description: "Vizify (sumber: vizify.ai)",
-  category: "ai",
-  example: "/api/ai/vizify?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/vizify",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

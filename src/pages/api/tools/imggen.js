@@ -382,11 +382,8 @@ export default {
   name: "imggen",
   aliases: [],
   description: "Imggen (sumber: imggen.ai)",
-  category: "tools",
-  example: "/api/tools/imggen",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/imggen",
   async execute({ req, res, ...params }) {
     const api = new ImggenAi();
     try {

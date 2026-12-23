@@ -82,11 +82,8 @@ export default {
   name: "upscale-v25",
   aliases: [],
   description: "Upscale V25 (sumber: mooniverse.dev)",
-  category: "tools",
-  example: "/api/tools/upscale/v25?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v25",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

@@ -138,11 +138,8 @@ export default {
   name: "img2img-ghibli-v8",
   aliases: [],
   description: "Img2img Ghibli V8 (sumber: ghibli-ai-generator.net)",
-  category: "ai",
-  example: "/api/ai/img2img/ghibli/v8?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/ghibli/v8",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

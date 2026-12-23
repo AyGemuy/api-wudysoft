@@ -226,13 +226,10 @@ export default {
   name: "img2img-gen-v7",
   aliases: [],
   description: "Img2img Gen V7 (sumber: imagable.ai)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v7?action=txt2img",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["txt2img", "img2img", "figure", "ghibli"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v7",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -80,11 +80,8 @@ export default {
   name: "soundcloud-v3",
   aliases: [],
   description: "Soundcloud V3 (sumber: soundcloudtool.com)",
-  category: "download",
-  example: "/api/download/soundcloud/v3",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v3",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

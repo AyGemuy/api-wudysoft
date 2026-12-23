@@ -111,13 +111,10 @@ export default {
   name: "wallpaper-v4",
   aliases: [],
   description: "Wallpaper V4 (sumber: backend.deviantart.com)",
-  category: "search",
-  example: "/api/search/wallpaper/v4",
   required: [],
   optional: ["action", "url", "query"],
   options: { action: ["search", "info", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/v4",
   async execute({ action, url, query, req, res }) {
     const { method } = req;
 

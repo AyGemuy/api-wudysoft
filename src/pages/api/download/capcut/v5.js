@@ -88,11 +88,8 @@ export default {
   name: "capcut-v5",
   aliases: [],
   description: "Capcut V5 (sumber: genviral.io)",
-  category: "download",
-  example: "/api/download/capcut/v5?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/capcut/v5",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

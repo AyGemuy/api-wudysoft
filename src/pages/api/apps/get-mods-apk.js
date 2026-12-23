@@ -89,12 +89,9 @@ export default {
   name: "get-mods-apk",
   aliases: ["/api/apps/getmodsapk"],
   description: "Getmodsapk (sumber: getmodsapk.com)",
-  category: "apps",
-  example: "/api/apps/get-mods-apk",
   required: [],
   optional: ["action", "query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/get-mods-apk",
   async execute({ action, query, req, res }) {
     const { method } = req;
 

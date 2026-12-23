@@ -159,11 +159,8 @@ export default {
   name: "youtube-mp3dl",
   aliases: [],
   description: "Youtube Mp3dl (sumber: ds2.ezsrv.net)",
-  category: "download",
-  example: "/api/download/youtube/mp3dl",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/mp3dl",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

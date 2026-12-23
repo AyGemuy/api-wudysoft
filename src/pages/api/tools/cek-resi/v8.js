@@ -139,13 +139,10 @@ export default {
   name: "cek-resi-v8",
   aliases: [],
   description: "Cek Resi V8 (sumber: cekpengiriman.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v8",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v8",
   async execute({ action, req, res, ...params }) {
     const api = new CekPengirimanScraper();
     try {

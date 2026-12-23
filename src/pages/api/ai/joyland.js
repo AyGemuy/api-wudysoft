@@ -389,13 +389,10 @@ export default {
   name: "joyland",
   aliases: [],
   description: "Joyland (sumber: api.joyland.ai)",
-  category: "ai",
-  example: "/api/ai/joyland?action=chat",
   required: ["action"],
   optional: ["prompt", "query"],
   options: { action: ["chat", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/joyland",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

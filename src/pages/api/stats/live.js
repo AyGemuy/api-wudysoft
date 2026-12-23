@@ -15,9 +15,7 @@ export default {
   aliases: [],
   description: "Polling log realtime",
   category: "system",
-  example: "/api/stats/live",
   required: [],
-  path: "/api/stats/live",
   limit: {
     skip: function () {
       return true;

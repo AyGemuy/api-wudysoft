@@ -480,13 +480,10 @@ export default {
   name: "xhopen",
   aliases: [],
   description: "Xhopen (sumber: xhopen.com)",
-  category: "nsfw",
-  example: "/api/nsfw/xhopen?action=home",
   required: ["action"],
   optional: ["keyword", "url"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/xhopen",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

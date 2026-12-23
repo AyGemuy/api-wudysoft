@@ -81,13 +81,10 @@ export default {
   name: "podcast-ai",
   aliases: [],
   description: "Podcast Ai (sumber: app.podcastai.com)",
-  category: "ai",
-  example: "/api/ai/podcast-ai?action=chat",
   required: ["action"],
   optional: ["prompt", "query"],
   options: { action: ["chat", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/podcast-ai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

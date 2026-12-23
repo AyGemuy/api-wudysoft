@@ -5,12 +5,9 @@ export default {
   name: "me",
   aliases: [],
   description: "Endpoint Me",
-  category: "auth",
-  example: "/api/auth/me",
   required: [],
   methods: ["GET"],
   auth: true,
-  path: "/api/auth/me",
   async execute({ req, res }) {
     if (req.method !== "GET") {
       return res.status(405).json({ error: "Method not allowed" });

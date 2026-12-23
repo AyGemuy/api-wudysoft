@@ -11,11 +11,9 @@ export default {
   aliases: [],
   description: "Endpoint Whoami",
   category: "general",
-  example: "/api/whoami",
   required: [],
   methods: ["GET"],
   auth: true,
-  path: "/api/whoami",
   async execute({ req, res }) {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Access-Control-Allow-Origin", "*");

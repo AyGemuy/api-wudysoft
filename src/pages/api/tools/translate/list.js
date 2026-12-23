@@ -2,11 +2,8 @@ export default {
   name: "translate-list",
   aliases: [],
   description: "Translate List (sumber: translate.google.com)",
-  category: "tools",
-  example: "/api/tools/translate/list",
   required: [],
   methods: ["GET"],
-  path: "/api/tools/translate/list",
   async execute({ req, res }) {
     try {
       const response = await fetch(

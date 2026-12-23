@@ -283,11 +283,9 @@ export default {
   name: "deep-nudes",
   aliases: [],
   description: "Deep Nudes (sumber: api.deep-nudes.com)",
-  category: "ai",
-  example: "/api/ai/deep-nudes?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deep-nudes",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

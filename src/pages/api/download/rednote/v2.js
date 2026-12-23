@@ -74,11 +74,8 @@ export default {
   name: "rednote-v2",
   aliases: [],
   description: "Rednote V2 (sumber: rednotedownloader.com)",
-  category: "download",
-  example: "/api/download/rednote/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/rednote/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

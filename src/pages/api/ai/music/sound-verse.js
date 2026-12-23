@@ -336,16 +336,13 @@ class SoundverseAPI {
   }
 }
 export default {
-  name: "music-soundverse",
+  name: "music-sound-verse",
   aliases: ["/api/ai/music/soundverse"],
-  description: "Music Soundverse (sumber: api.soundverse.ai)",
-  category: "ai",
-  example: "/api/ai/music/sound-verse?action=create",
+  description: "Music Sound Verse (sumber: api.soundverse.ai)",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/sound-verse",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

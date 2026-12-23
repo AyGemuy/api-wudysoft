@@ -46,11 +46,8 @@ export default {
   name: "youtube-v53",
   aliases: [],
   description: "Youtube V53 (sumber: ytdown.ypnk.dpdns.org)",
-  category: "download",
-  example: "/api/download/youtube/v53",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v53",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

@@ -411,13 +411,10 @@ export default {
   name: "duskai",
   aliases: [],
   description: "Duskai (sumber: duskai.io)",
-  category: "ai",
-  example: "/api/ai/duskai?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/duskai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "chat"];
     if (!action) {

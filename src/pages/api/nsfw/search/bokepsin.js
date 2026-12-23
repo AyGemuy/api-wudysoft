@@ -38,11 +38,8 @@ export default {
   name: "search-bokepsin",
   aliases: [],
   description: "Search Bokepsin (sumber: bokepsin.website)",
-  category: "nsfw",
-  example: "/api/nsfw/search/bokepsin",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/nsfw/search/bokepsin",
   async execute({ req, res }) {
     const { method } = req;
     if (method === "GET") {

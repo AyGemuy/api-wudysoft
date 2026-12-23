@@ -15,12 +15,9 @@ export default {
   name: "tiktok-v2",
   aliases: [],
   description: "Endpoint Tiktok V2",
-  category: "search",
-  example: "/api/search/tiktok/v2?query=halo",
   required: ["query"],
   optional: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/search/tiktok/v2",
   async execute({ query, type = "user", req, res }) {
     if (!query) {
       return res.status(400).json({

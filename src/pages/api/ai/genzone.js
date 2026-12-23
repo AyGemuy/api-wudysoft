@@ -574,13 +574,10 @@ export default {
   name: "genzone",
   aliases: [],
   description: "Genzone (sumber: api.genzone.ai)",
-  category: "ai",
-  example: "/api/ai/genzone?action=img2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["img2vid", "txt2vid", "talk2vid", "txt2img", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/genzone",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

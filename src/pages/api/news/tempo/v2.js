@@ -77,11 +77,8 @@ export default {
   name: "tempo-v2",
   aliases: [],
   description: "Tempo V2 (sumber: nasional.tempo.co)",
-  category: "news",
-  example: "/api/news/tempo/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/tempo/v2",
   async execute({ req, res, ...params }) {
     const scraper = new TempoNews();
     try {

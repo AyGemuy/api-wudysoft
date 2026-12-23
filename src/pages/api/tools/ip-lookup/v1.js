@@ -70,11 +70,9 @@ export default {
   name: "ip-lookup-v1",
   aliases: [],
   description: "Ip Lookup V1 (sumber: ip2location.com)",
-  category: "tools",
-  example: "/api/tools/ip-lookup/v1?ip=test",
+  example: "?ip=test",
   required: ["ip"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ip-lookup/v1",
   async execute({ req, res, ...params }) {
     if (!params.ip) {
       return res.status(400).json({

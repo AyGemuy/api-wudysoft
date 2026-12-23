@@ -64,13 +64,10 @@ export default {
   name: "music-v45",
   aliases: [],
   description: "Music V45 (sumber: musicgenerator-plqy.onrender.com)",
-  category: "ai",
-  example: "/api/ai/music/v45?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v45",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status"];
     if (!action) {

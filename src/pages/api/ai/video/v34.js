@@ -151,13 +151,10 @@ export default {
   name: "video-v34",
   aliases: [],
   description: "Video V34 (sumber: us-central1-speed-app-a69c3.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/video/v34?action=generate",
   required: ["action"],
   optional: ["imageUrl", "task_id", "prompt", "query"],
   options: { action: ["generate", "status", "chat", "pexels"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v34",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

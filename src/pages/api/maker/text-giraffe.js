@@ -67,12 +67,9 @@ export default {
   name: "text-giraffe",
   aliases: ["/api/maker/textgiraffe"],
   description: "Textgiraffe (sumber: textgiraffe.com)",
-  category: "maker",
-  example: "/api/maker/text-giraffe",
   required: [],
   optional: ["text", "style", "page"],
   methods: ["GET", "POST"],
-  path: "/api/maker/text-giraffe",
   async execute({ text, style = 1, page = 1, req, res }) {
     try {
       const logoGen = new LogoGenerator();

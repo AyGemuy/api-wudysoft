@@ -136,11 +136,8 @@ export default {
   name: "chutes",
   aliases: [],
   description: "Chutes (sumber: chat.chutes.ai)",
-  category: "ai",
-  example: "/api/ai/chutes?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chutes",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

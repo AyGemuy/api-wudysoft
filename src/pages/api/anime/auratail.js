@@ -107,12 +107,9 @@ export default {
   name: "auratail",
   aliases: [],
   description: "Auratail (sumber: auratail.vip)",
-  category: "anime",
-  example: "/api/anime/auratail",
   required: [],
   optional: ["action", "url", "query"],
   methods: ["GET"],
-  path: "/api/anime/auratail",
   async execute({ req, res }) {
     const action = req.query.action;
     const auratail = new Auratail();

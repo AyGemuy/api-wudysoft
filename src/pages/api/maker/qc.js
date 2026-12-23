@@ -53,11 +53,8 @@ export default {
   name: "qc",
   aliases: [],
   description: "Qc (sumber: quotly.netorare.codes)",
-  category: "maker",
-  example: "/api/maker/qc",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/qc",
   async execute({ req, res }) {
     try {
       const data = req.method === "GET" ? req.query : req.body;

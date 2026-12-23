@@ -31,11 +31,9 @@ export default {
   name: "toolbot",
   aliases: [],
   description: "Toolbot (sumber: toolbot.ai)",
-  category: "gpt",
-  example: "/api/gpt/toolbot?desire=test",
+  example: "?desire=test",
   required: ["desire"],
   methods: ["GET", "POST"],
-  path: "/api/gpt/toolbot",
   async execute({ prompt: desire, req, res }) {
     if (!desire) {
       return res.status(400).json({

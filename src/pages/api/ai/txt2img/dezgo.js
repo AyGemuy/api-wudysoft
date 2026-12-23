@@ -50,11 +50,8 @@ export default {
   name: "txt2img-dezgo",
   aliases: [],
   description: "Txt2img Dezgo (sumber: dezgo.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/dezgo?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/dezgo",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

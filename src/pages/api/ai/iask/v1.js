@@ -4,11 +4,8 @@ export default {
   name: "iask-v1",
   aliases: ["/api/ai/iask/v2"],
   description: "Iask V1 (sumber: iask.ai)",
-  category: "ai",
-  example: "/api/ai/iask/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/ai/iask/v1",
   async execute({ query, req, res }) {
     const { method } = req;
 

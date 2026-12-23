@@ -317,11 +317,8 @@ export default {
   name: "photo-tune",
   aliases: ["/api/ai/phototune"],
   description: "Phototune (sumber: phototune.ai)",
-  category: "ai",
-  example: "/api/ai/photo-tune",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/photo-tune",
   async execute({ req, res, ...params }) {
     const api = new Phototune();
     try {

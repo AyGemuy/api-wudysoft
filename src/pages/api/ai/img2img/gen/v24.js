@@ -248,11 +248,9 @@ export default {
   name: "img2img-gen-v24",
   aliases: [],
   description: "Img2img Gen V24 (sumber: ai-photo-studio-2025.vercel.app)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v24?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v24",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

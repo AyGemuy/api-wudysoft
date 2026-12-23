@@ -148,11 +148,8 @@ export default {
   name: "scribd-v2",
   aliases: [],
   description: "Scribd V2 (sumber: freepdfdownloader.com)",
-  category: "download",
-  example: "/api/download/scribd/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/scribd/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

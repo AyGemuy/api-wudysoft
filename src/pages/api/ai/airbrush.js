@@ -532,11 +532,9 @@ export default {
   name: "airbrush",
   aliases: [],
   description: "Airbrush (sumber: identitytoolkit.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/airbrush?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/airbrush",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

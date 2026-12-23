@@ -188,11 +188,8 @@ export default {
   name: "clip-cafe",
   aliases: [],
   description: "Clip Cafe (sumber: clip.cafe)",
-  category: "search",
-  example: "/api/search/clip-cafe",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/clip-cafe",
   async execute({ req, res }) {
     const { action, ...body } = req.method === "POST" ? req.body : req.query;
     const api = new ClipCafeScraper();

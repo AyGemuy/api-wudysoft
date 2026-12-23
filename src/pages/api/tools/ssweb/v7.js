@@ -63,11 +63,8 @@ export default {
   name: "ssweb-v7",
   aliases: [],
   description: "Ssweb V7 (sumber: api.pikwy.com)",
-  category: "tools",
-  example: "/api/tools/ssweb/v7?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v7",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

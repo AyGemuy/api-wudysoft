@@ -192,11 +192,8 @@ export default {
   name: "liputan-6",
   aliases: ["/api/news/liputan6"],
   description: "Liputan6 (sumber: liputan6.com)",
-  category: "news",
-  example: "/api/news/liputan-6",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/liputan-6",
   async execute({ req, res, ...params }) {
     try {
       const scraper = new Liputan6Scraper();

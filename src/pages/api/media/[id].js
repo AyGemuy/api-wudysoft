@@ -10,7 +10,6 @@ export default {
   category: "system",
   example: "/api/media/[id]",
   required: [],
-  path: "/api/media/[id]",
   limit: {
     skip: function () {
       return true;

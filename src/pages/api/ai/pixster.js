@@ -255,11 +255,8 @@ export default {
   name: "pixster",
   aliases: [],
   description: "Pixster (sumber: multimodelhandler-746036526161.us-central1.run.app)",
-  category: "ai",
-  example: "/api/ai/pixster",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/pixster",
   async execute({ req, res, ...params }) {
     const api = new PixsterAI();
     try {

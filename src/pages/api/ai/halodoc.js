@@ -280,11 +280,8 @@ export default {
   name: "halodoc",
   aliases: [],
   description: "Halodoc (sumber: customers.api.halodoc.com)",
-  category: "ai",
-  example: "/api/ai/halodoc?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/halodoc",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

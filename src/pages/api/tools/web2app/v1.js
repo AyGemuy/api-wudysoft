@@ -459,13 +459,10 @@ export default {
   name: "web2app-v1",
   aliases: [],
   description: "Web2app V1 (sumber: firestore.googleapis.com)",
-  category: "tools",
-  example: "/api/tools/web2app/v1?action=create",
   required: ["action"],
   optional: ["url", "state", "app_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/web2app/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status"];
     if (!action) {

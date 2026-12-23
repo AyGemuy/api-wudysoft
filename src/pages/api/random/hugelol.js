@@ -89,13 +89,10 @@ export default {
   name: "hugelol",
   aliases: [],
   description: "Hugelol (sumber: hugelol.com)",
-  category: "random",
-  example: "/api/random/hugelol",
   required: [],
   optional: ["action", "category", "url"],
   options: { action: ["home", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/random/hugelol",
   async execute({ action, category, url, req, res }) {
     const scraper = new HugelolScraper();
     try {

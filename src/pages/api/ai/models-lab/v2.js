@@ -238,14 +238,11 @@ class ImageGenerator {
   }
 }
 export default {
-  name: "modelslab-v2",
+  name: "models-lab-v2",
   aliases: ["/api/ai/modelslab/v2"],
-  description: "Modelslab V2 (sumber: api.replicate.com)",
-  category: "ai",
-  example: "/api/ai/models-lab/v2?prompt=halo",
+  description: "Models Lab V2 (sumber: api.replicate.com)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/models-lab/v2",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

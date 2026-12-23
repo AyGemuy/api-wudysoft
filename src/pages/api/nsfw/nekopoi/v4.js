@@ -353,13 +353,10 @@ export default {
   name: "nekopoi-v4",
   aliases: [],
   description: "Nekopoi V4 (sumber: nontonhentai.org)",
-  category: "nsfw",
-  example: "/api/nsfw/nekopoi/v4?action=home",
   required: ["action"],
   optional: ["keyword", "page", "limit", "url", "range"],
   options: { action: ["home", "search", "detail", "episode", "popular", "genres", "series_list"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/nekopoi/v4",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "episode", "popular", "genres", "series_list"];
     if (!action) {

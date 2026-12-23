@@ -3,11 +3,8 @@ export default {
   name: "image-analyzer",
   aliases: [],
   description: "Image Analyzer (sumber: aiimageanalyzer.online)",
-  category: "ai",
-  example: "/api/ai/image/analyzer",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/analyzer",
   async execute({ req, res }) {
     try {
       const {

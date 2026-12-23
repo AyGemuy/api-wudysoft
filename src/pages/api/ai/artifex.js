@@ -301,11 +301,8 @@ export default {
   name: "artifex",
   aliases: [],
   description: "Endpoint Artifex",
-  category: "ai",
-  example: "/api/ai/artifex",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/artifex",
   async execute({ req, res, ...params }) {
     const api = new ArtifexApi();
     try {

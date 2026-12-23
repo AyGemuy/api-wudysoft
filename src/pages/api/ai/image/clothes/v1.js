@@ -226,13 +226,10 @@ export default {
   name: "image-clothes-v1",
   aliases: [],
   description: "Image Clothes V1 (sumber: change-clothes-api-v2.v2a.ai)",
-  category: "ai",
-  example: "/api/ai/image/clothes/v1?action=segment",
   required: ["action"],
   optional: ["image", "source", "target"],
   options: { action: ["segment", "swap", "outfit"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/image/clothes/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

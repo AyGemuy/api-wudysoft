@@ -58,11 +58,8 @@ export default {
   name: "quiz-v3",
   aliases: [],
   description: "Quiz V3 (sumber: heuristi.ca)",
-  category: "game",
-  example: "/api/game/quiz/v3",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/quiz/v3",
   async execute({ req, res, ...params }) {
     try {
       const api = new FlashcardGenerator();

@@ -2,11 +2,8 @@ export default {
   name: "txt2img-gen-v1",
   aliases: [],
   description: "Txt2img Gen V1 (sumber: web-extracter.peterli.website)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v1",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

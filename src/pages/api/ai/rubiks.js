@@ -57,11 +57,8 @@ export default {
   name: "rubiks",
   aliases: [],
   description: "Rubiks (sumber: rubiks.ai)",
-  category: "ai",
-  example: "/api/ai/rubiks?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/rubiks",
   async execute({ req, res }) {
     const { prompt, model } = req.method === "POST" ? req.body : req.query;
     if (!prompt) {

@@ -50,12 +50,9 @@ export default {
   name: "code-explain",
   aliases: [],
   description: "Code Explain (sumber: whatdoesthiscodedo.com)",
-  category: "ai",
-  example: "/api/ai/code-explain",
   required: [],
   optional: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/ai/code-explain",
   async execute({ req, res }) {
     try {
       const wdtc = new Wdtc();

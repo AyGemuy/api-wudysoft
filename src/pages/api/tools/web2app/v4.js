@@ -278,11 +278,8 @@ export default {
   name: "web2app-v4",
   aliases: [],
   description: "Web2app V4 (sumber: website-to-apk-backend.onrender.com)",
-  category: "tools",
-  example: "/api/tools/web2app/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web2app/v4",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -1976,13 +1976,10 @@ export default {
   name: "tts-v41",
   aliases: ["/api/misc/tts/v41"],
   description: "Tts V41 (sumber: yourvoic.com)",
-  category: "sound",
-  example: "/api/sound/tts/v41?action=generate",
   required: ["action"],
   optional: ["text"],
   options: { action: ["generate", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v41",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

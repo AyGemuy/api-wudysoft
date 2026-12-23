@@ -6,11 +6,8 @@ export default {
   name: "tic-tac-toe",
   aliases: ["/api/game/tictactoe"],
   description: "Endpoint Tictactoe",
-  category: "game",
-  example: "/api/game/tic-tac-toe",
   required: [],
   methods: ["GET"],
-  path: "/api/game/tic-tac-toe",
   async execute({ req, res }) {
     const { action, gameId, box } = req.query;
     try {

@@ -75,11 +75,8 @@ export default {
   name: "ml",
   aliases: [],
   description: "Ml (sumber: mobile-legends.fandom.com)",
-  category: "sound",
-  example: "/api/sound/ml",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/ml",
   async execute({ req, res, ...params }) {
     try {
       const api = new MLSound();

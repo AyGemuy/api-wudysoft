@@ -44,11 +44,8 @@ export default {
   name: "publer",
   aliases: [],
   description: "Publer (sumber: app.publer.io)",
-  category: "download",
-  example: "/api/download/publer?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/publer",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

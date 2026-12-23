@@ -95,11 +95,8 @@ export default {
   name: "youtube-v66",
   aliases: [],
   description: "Youtube V66 (sumber: s.neoxr.eu)",
-  category: "download",
-  example: "/api/download/youtube/v66?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v66",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

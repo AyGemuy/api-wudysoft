@@ -253,11 +253,8 @@ export default {
   name: "txt2img-gen-v34",
   aliases: [],
   description: "Txt2img Gen V34 (sumber: kive-graphql-auu6epeciq-uc.a.run.app)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v34?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v34",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

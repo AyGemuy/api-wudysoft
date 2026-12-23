@@ -3,11 +3,8 @@ export default {
   name: "web-cookie-v1",
   aliases: [],
   description: "Web Cookie V1 (sumber: google.com)",
-  category: "tools",
-  example: "/api/tools/web/cookie/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/cookie/v1",
   async execute({ url = "https://google.com", req, res }) {
     if (!url) {
       return res.status(400).json({

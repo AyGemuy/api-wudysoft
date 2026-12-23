@@ -124,11 +124,8 @@ export default {
   name: "luluvid",
   aliases: [],
   description: "Luluvid (sumber: luluvid.com)",
-  category: "download",
-  example: "/api/download/luluvid",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/luluvid",
   async execute({ req, res }) {
     try {
       const { url, output = "json" } = req.method === "GET" ? req.query : req.body;

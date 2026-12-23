@@ -286,11 +286,8 @@ export default {
   name: "story-chat",
   aliases: ["/api/ai/storychat"],
   description: "Storychat (sumber: api.storychat.app)",
-  category: "ai",
-  example: "/api/ai/story-chat",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/story-chat",
   async execute({ req, res }) {
     try {
       const queryParams = req.method === "GET" ? req.query : req.body;

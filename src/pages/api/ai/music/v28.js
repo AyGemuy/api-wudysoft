@@ -115,13 +115,10 @@ export default {
   name: "music-v28",
   aliases: [],
   description: "Music V28 (sumber: ace-step-ace-step.hf.space)",
-  category: "ai",
-  example: "/api/ai/music/v28?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v28",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

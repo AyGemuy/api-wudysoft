@@ -87,12 +87,10 @@ export default {
   name: "web-lookup",
   aliases: [],
   description: "Web Lookup (sumber: check-host.net)",
-  category: "tools",
-  example: "/api/tools/web/lookup?domain=test",
+  example: "?domain=test",
   required: ["domain"],
   optional: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/lookup",
   async execute({ action, domain, req, res }) {
     if (!domain) {
       return res.status(400).json({

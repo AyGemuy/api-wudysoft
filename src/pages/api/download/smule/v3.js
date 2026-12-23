@@ -226,11 +226,8 @@ export default {
   name: "smule-v3",
   aliases: [],
   description: "Smule V3 (sumber: smule.com)",
-  category: "download",
-  example: "/api/download/smule/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/smule/v3",
   async execute({ req, res, ...params }) {
     if (!params.url)
       return res.status(400).json({

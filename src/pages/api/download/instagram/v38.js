@@ -140,11 +140,8 @@ export default {
   name: "instagram-v38",
   aliases: [],
   description: "Instagram V38 (sumber: instagram.com)",
-  category: "download",
-  example: "/api/download/instagram/v38?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v38",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

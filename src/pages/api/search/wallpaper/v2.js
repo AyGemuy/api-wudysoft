@@ -32,11 +32,8 @@ export default {
   name: "wallpaper-v2",
   aliases: [],
   description: "Wallpaper V2 (sumber: api.artvy.ai)",
-  category: "search",
-  example: "/api/search/wallpaper/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/v2",
   async execute({ query, req, res }) {
     const artvy = new ArtvyAPI();
     if (!query)

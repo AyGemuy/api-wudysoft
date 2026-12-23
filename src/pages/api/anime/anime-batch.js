@@ -166,12 +166,9 @@ export default {
   name: "anime-batch",
   aliases: ["/api/anime/animebatch"],
   description: "Animebatch (sumber: animebatch.id)",
-  category: "anime",
-  example: "/api/anime/anime-batch",
   required: [],
   optional: ["search", "url"],
   methods: ["GET", "POST"],
-  path: "/api/anime/anime-batch",
   async execute({ search, url, req, res }) {
     const { method } = req;
     const animeBatch = new AnimeBatch();

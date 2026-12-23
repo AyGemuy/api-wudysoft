@@ -34,11 +34,8 @@ export default {
   name: "instagram-v4",
   aliases: [],
   description: "Instagram V4 (sumber: save-free.com)",
-  category: "stalker",
-  example: "/api/stalker/instagram/v4?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/instagram/v4",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

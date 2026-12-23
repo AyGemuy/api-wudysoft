@@ -14,11 +14,8 @@ export default {
   name: "upscale-v15",
   aliases: [],
   description: "Upscale V15 (sumber: usa.imgkits.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v15?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v15",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

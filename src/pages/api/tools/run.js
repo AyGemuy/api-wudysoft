@@ -78,10 +78,7 @@ export default {
   name: "tools-run",
   aliases: [],
   description: "Jalankan kode sandbox",
-  category: "tools",
-  example: "/api/tools/run",
   required: [],
-  path: "/api/tools/run",
   async execute({ req, res }) {
     if (req.method !== "POST") {
       res.setHeader("Allow", "POST");

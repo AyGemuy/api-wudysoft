@@ -389,11 +389,9 @@ export default {
   name: "lovepal",
   aliases: [],
   description: "Lovepal (sumber: api.lovepal.net)",
-  category: "ai",
-  example: "/api/ai/lovepal?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/lovepal",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

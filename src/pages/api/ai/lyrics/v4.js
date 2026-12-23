@@ -206,13 +206,10 @@ export default {
   name: "lyrics-v4",
   aliases: [],
   description: "Lyrics V4 (sumber: func-america.anyscanner.net)",
-  category: "ai",
-  example: "/api/ai/lyrics/v4?action=random",
   required: ["action"],
   optional: ["lyric", "idea"],
   options: { action: ["random", "improve", "to_lyric", "idea"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/lyrics/v4",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

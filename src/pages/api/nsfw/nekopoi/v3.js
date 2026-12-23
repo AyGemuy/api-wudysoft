@@ -414,15 +414,12 @@ export default {
   name: "nekopoi-v3",
   aliases: [],
   description: "Nekopoi V3 (sumber: api.explorethefrontierforlimitlessimaginationanddiscov.com)",
-  category: "nsfw",
-  example: "/api/nsfw/nekopoi/v3?action=recent",
   required: ["action"],
   optional: ["category", "letter", "type", "genre", "query", "id"],
   options: {
     action: ["recent", "latest", "genre_list", "comingsoon", "all", "indeks", "genre", "search", "detail", "series"],
   },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/nekopoi/v3",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "recent",

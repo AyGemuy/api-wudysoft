@@ -410,8 +410,6 @@ export default {
   name: "tools",
   aliases: [],
   description: "Tools (sumber: tiktokvoicegenerator.com)",
-  category: "random",
-  example: "/api/random/tools",
   required: [],
   optional: ["action", "query"],
   options: {
@@ -433,7 +431,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/random/tools",
   async execute({ action, query, req, res }) {
     try {
       switch (action) {

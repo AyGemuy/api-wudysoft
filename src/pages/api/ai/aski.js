@@ -607,12 +607,9 @@ export default {
   name: "aski",
   aliases: [],
   description: "Aski (sumber: vicuna.cognise.art)",
-  category: "ai",
-  example: "/api/ai/aski?action=chat",
   required: ["action"],
   options: { action: ["chat", "models", "hs", "init"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/aski",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

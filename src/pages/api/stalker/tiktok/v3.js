@@ -13,11 +13,9 @@ export default {
   name: "tiktok-v3",
   aliases: [],
   description: "Endpoint Tiktok V3",
-  category: "stalker",
-  example: "/api/stalker/tiktok/v3?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/tiktok/v3",
   async execute({ username, req, res }) {
     if (!username) {
       return res.status(400).json({

@@ -48,11 +48,8 @@ export default {
   name: "telegram-v2",
   aliases: [],
   description: "Telegram V2 (sumber: weeb-api.vercel.app)",
-  category: "sticker",
-  example: "/api/sticker/telegram/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/telegram/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

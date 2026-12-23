@@ -97,8 +97,6 @@ export default {
   name: "qr-v6",
   aliases: [],
   description: "Qr V6 (sumber: qrstuff.com)",
-  category: "maker",
-  example: "/api/maker/qr/v6?text=halo",
   required: ["text"],
   optional: [
     "shorturl",
@@ -135,7 +133,6 @@ export default {
     "type",
   ],
   methods: ["GET", "POST"],
-  path: "/api/maker/qr/v6",
   async execute({
     data: text = "",
     shorturl = 1,

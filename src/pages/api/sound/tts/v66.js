@@ -267,12 +267,9 @@ export default {
   name: "tts-v66",
   aliases: ["/api/misc/tts/v66"],
   description: "Tts V66 (sumber: voiceaimax.vn)",
-  category: "sound",
-  example: "/api/sound/tts/v66?action=info",
   required: ["action"],
   options: { action: ["info", "list", "search", "tts", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v66",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

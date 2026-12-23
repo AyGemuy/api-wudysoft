@@ -678,13 +678,10 @@ export default {
   name: "nekopoi-v1",
   aliases: [],
   description: "Nekopoi V1 (sumber: nekopoi.care)",
-  category: "nsfw",
-  example: "/api/nsfw/nekopoi/v1?action=home",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["home", "category", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/nekopoi/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

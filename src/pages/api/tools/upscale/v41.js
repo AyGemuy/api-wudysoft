@@ -420,11 +420,8 @@ export default {
   name: "upscale-v41",
   aliases: [],
   description: "Upscale V41 (sumber: wink.ai)",
-  category: "tools",
-  example: "/api/tools/upscale/v41?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v41",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

@@ -354,11 +354,8 @@ export default {
   name: "natural-readers",
   aliases: ["/api/ai/naturalreaders"],
   description: "Naturalreaders (sumber: naturalreaders.com)",
-  category: "ai",
-  example: "/api/ai/natural-readers",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/natural-readers",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

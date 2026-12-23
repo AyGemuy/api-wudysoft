@@ -92,11 +92,8 @@ export default {
   name: "reta-tube",
   aliases: ["/api/download/retatube"],
   description: "Retatube (sumber: retatube.com)",
-  category: "download",
-  example: "/api/download/reta-tube",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/reta-tube",
   async execute({ req, res }) {
     try {
       const { url: vidLink, host } = req.method === "GET" ? req.query : req.body;

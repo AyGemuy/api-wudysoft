@@ -199,13 +199,10 @@ export default {
   name: "tts-v39",
   aliases: ["/api/misc/tts/v39"],
   description: "Tts V39 (sumber: image-upscaling.net)",
-  category: "sound",
-  example: "/api/sound/tts/v39?action=generate",
   required: ["action"],
   optional: ["text"],
   options: { action: ["generate", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v39",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

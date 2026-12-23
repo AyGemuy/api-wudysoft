@@ -212,11 +212,8 @@ export default {
   name: "vision-wizard",
   aliases: ["/api/ai/visionwizard"],
   description: "Visionwizard (sumber: identitytoolkit.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/vision-wizard?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/vision-wizard",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

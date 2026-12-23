@@ -71,13 +71,10 @@ export default {
   name: "tts-v7",
   aliases: ["/api/misc/tts/v7"],
   description: "Tts V7 (sumber: lazypy.ro)",
-  category: "sound",
-  example: "/api/sound/tts/v7?action=list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["list", "create"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v7",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

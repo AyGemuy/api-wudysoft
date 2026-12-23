@@ -87,12 +87,9 @@ export default {
   name: "aniwatch-v1",
   aliases: [],
   description: "Aniwatch V1 (sumber: aniwatch-api-v1-0.onrender.com)",
-  category: "anime",
-  example: "/api/anime/aniwatch/v1",
   required: [],
   optional: ["action", "query", "page", "genre", "date", "id", "epId", "srcId"],
   methods: ["GET", "POST"],
-  path: "/api/anime/aniwatch/v1",
   async execute({ action, query, page = 1, genre, date, id, epId, srcId, req, res }) {
     const aniWatch = new AniWatch();
     try {

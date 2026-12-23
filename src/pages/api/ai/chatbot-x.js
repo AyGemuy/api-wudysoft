@@ -111,11 +111,8 @@ export default {
   name: "chatbot-x",
   aliases: ["/api/ai/chatbotx"],
   description: "Chatbotx (sumber: us-central1-aichatbot-223a8.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/chatbot-x?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatbot-x",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -82,11 +82,8 @@ export default {
   name: "threads-v10",
   aliases: [],
   description: "Threads V10 (sumber: postsyncer.com)",
-  category: "download",
-  example: "/api/download/threads/v10?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/threads/v10",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

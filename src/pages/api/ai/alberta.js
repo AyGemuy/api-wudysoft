@@ -70,11 +70,8 @@ export default {
   name: "alberta",
   aliases: [],
   description: "Alberta (sumber: searchai.alberta.ca)",
-  category: "ai",
-  example: "/api/ai/alberta",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/alberta",
   async execute({ req, res, ...inputData }) {
     const searchAI = new SearchAI();
 

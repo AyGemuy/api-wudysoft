@@ -88,13 +88,10 @@ export default {
   name: "tts-v10",
   aliases: ["/api/misc/tts/v10"],
   description: "Tts V10 (sumber: speechma.com)",
-  category: "sound",
-  example: "/api/sound/tts/v10?action=list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["list", "create"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v10",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

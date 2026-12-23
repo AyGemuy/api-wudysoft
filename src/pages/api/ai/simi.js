@@ -851,11 +851,9 @@ export default {
   name: "simi",
   aliases: [],
   description: "Simi (sumber: kube-appserver.simsimi.com)",
-  category: "ai",
-  example: "/api/ai/simi?targetAction=test",
+  example: "?targetAction=test",
   required: ["targetAction"],
   methods: ["GET", "POST"],
-  path: "/api/ai/simi",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

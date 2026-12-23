@@ -294,11 +294,8 @@ export default {
   name: "zerobot",
   aliases: [],
   description: "Zerobot (sumber: zerobot.ai)",
-  category: "ai",
-  example: "/api/ai/zerobot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/zerobot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -48,13 +48,10 @@ export default {
   name: "lyrics-v13",
   aliases: [],
   description: "Lyrics V13 (sumber: api.genius.com)",
-  category: "search",
-  example: "/api/search/lyrics/v13?action=search",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v13",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

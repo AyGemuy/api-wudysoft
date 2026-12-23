@@ -402,13 +402,10 @@ export default {
   name: "juragan-film",
   aliases: [],
   description: "Juragan Film (sumber: tv46.juragan.film)",
-  category: "film",
-  example: "/api/film/juragan-film?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/film/juragan-film",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

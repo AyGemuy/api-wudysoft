@@ -250,13 +250,10 @@ export default {
   name: "muapi",
   aliases: [],
   description: "Muapi (sumber: api.muapi.ai)",
-  category: "ai",
-  example: "/api/ai/muapi?action=tools",
   required: ["action"],
   optional: ["tools", "task_id"],
   options: { action: ["tools", "detail", "generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/muapi",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

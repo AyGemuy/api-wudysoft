@@ -47,13 +47,10 @@ export default {
   name: "play-store",
   aliases: ["/api/apps/playstore"],
   description: "Playstore (sumber: play.google.com)",
-  category: "apps",
-  example: "/api/apps/play-store",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/play-store",
   async execute({ action, query, url, req, res }) {
     const apk = new Playstore();
     try {

@@ -103,11 +103,8 @@ export default {
   name: "desora",
   aliases: [],
   description: "Desora (sumber: desora.app)",
-  category: "ai",
-  example: "/api/ai/desora?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/ai/desora",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

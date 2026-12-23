@@ -486,8 +486,6 @@ export default {
   name: "video-v54",
   aliases: [],
   description: "Video V54 (sumber: us-central1-soundfy-e087e.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/video/v54?action=ts_lyrics",
   required: ["action"],
   options: {
     action: [
@@ -506,7 +504,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v54",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = [

@@ -611,13 +611,10 @@ export default {
   name: "kreai",
   aliases: [],
   description: "Kreai (sumber: api.openfaceaisg.com)",
-  category: "ai",
-  example: "/api/ai/kreai?action=gen",
   required: ["action"],
   optional: ["prompt", "state"],
   options: { action: ["gen", "generate", "list", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/kreai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "status"];
     if (!action) {

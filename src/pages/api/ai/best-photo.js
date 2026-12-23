@@ -1071,8 +1071,6 @@ export default {
   name: "best-photo",
   aliases: ["/api/ai/bestphoto"],
   description: "Bestphoto (sumber: bestphoto.ai)",
-  category: "ai",
-  example: "/api/ai/best-photo?action=register",
   required: ["action"],
   optional: ["email", "password", "prompt", "imageUrl", "taskId", "key"],
   options: {
@@ -1092,7 +1090,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/best-photo",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

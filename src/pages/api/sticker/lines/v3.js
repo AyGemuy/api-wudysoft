@@ -138,11 +138,8 @@ export default {
   name: "lines-v3",
   aliases: [],
   description: "Lines V3 (sumber: api.apps.web.id)",
-  category: "sticker",
-  example: "/api/sticker/lines/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/lines/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

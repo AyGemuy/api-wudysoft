@@ -51,12 +51,9 @@ export default {
   name: "apkhome",
   aliases: [],
   description: "Apkhome (sumber: apkhome.net)",
-  category: "apps",
-  example: "/api/apps/apkhome",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apkhome",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

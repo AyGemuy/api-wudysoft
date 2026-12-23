@@ -203,12 +203,9 @@ export default {
   name: "glow-text",
   aliases: ["/api/maker/glowtext"],
   description: "Glowtext (sumber: glowtxt.com)",
-  category: "maker",
-  example: "/api/maker/glow-text",
   required: [],
   optional: ["effect", "text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/glow-text",
   async execute({ effect = "sweetheart", text = "Hello", req, res }) {
     const glowText = new GlowText();
     const result = await glowText.create(effect, text);

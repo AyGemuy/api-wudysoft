@@ -264,13 +264,10 @@ export default {
   name: "v-num-v1",
   aliases: [],
   description: "V Num V1 (sumber: lubansms.com)",
-  category: "tools",
-  example: "/api/tools/v-num/v1?action=create",
   required: ["action"],
   optional: ["country", "number"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/v-num/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -293,14 +293,11 @@ class AccuWeather {
   }
 }
 export default {
-  name: "cuaca-accuweather",
+  name: "cuaca-accu-weather",
   aliases: ["/api/info/cuaca/accuweather"],
-  description: "Cuaca Accuweather (sumber: api.accuweather.com)",
-  category: "info",
-  example: "/api/info/cuaca/accu-weather?query=halo",
+  description: "Cuaca Accu Weather (sumber: api.accuweather.com)",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/info/cuaca/accu-weather",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

@@ -102,11 +102,9 @@ export default {
   name: "js-confuser",
   aliases: [],
   description: "Endpoint Js Confuser",
-  category: "tools",
-  example: "/api/tools/js-confuser?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/js-confuser",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

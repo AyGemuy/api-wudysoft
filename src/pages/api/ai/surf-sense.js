@@ -171,11 +171,8 @@ export default {
   name: "surf-sense",
   aliases: ["/api/ai/surfsense"],
   description: "Surfsense (sumber: surfsense.com)",
-  category: "ai",
-  example: "/api/ai/surf-sense?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/surf-sense",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

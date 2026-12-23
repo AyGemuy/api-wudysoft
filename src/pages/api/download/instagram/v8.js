@@ -119,11 +119,8 @@ export default {
   name: "instagram-v8",
   aliases: [],
   description: "Instagram V8 (sumber: indown.io)",
-  category: "download",
-  example: "/api/download/instagram/v8?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v8",
   async execute({ req, res, ...params }) {
     if (!params.url)
       return res.status(400).json({

@@ -742,11 +742,9 @@ export default {
   name: "drama-wave",
   aliases: ["/api/film/dramawave"],
   description: "Dramawave (sumber: api.mydramawave.com)",
-  category: "film",
-  example: "/api/film/drama-wave?action=test",
+  example: "?action=test",
   required: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/film/drama-wave",
   async execute({ req, res, ...payload }) {
     const { action, ...params } = payload;
     const api = new DramaWave();

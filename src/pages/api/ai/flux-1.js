@@ -215,12 +215,9 @@ export default {
   name: "flux-1",
   aliases: [],
   description: "Flux 1 (sumber: flux-1.net)",
-  category: "ai",
-  example: "/api/ai/flux-1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/ai/flux-1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

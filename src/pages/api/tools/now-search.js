@@ -121,11 +121,8 @@ export default {
   name: "now-search",
   aliases: ["/api/tools/nowsearch"],
   description: "Nowsearch (sumber: android.nowsearch.net)",
-  category: "tools",
-  example: "/api/tools/now-search",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/now-search",
   async execute({ req, res, ...params }) {
     const api = new NowSearch();
     try {

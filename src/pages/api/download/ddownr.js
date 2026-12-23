@@ -63,12 +63,9 @@ export default {
   name: "ddownr",
   aliases: [],
   description: "Ddownr (sumber: p.oceansaver.in)",
-  category: "download",
-  example: "/api/download/ddownr?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["format"],
   methods: ["GET", "POST"],
-  path: "/api/download/ddownr",
   async execute({ url, format = "mp3", req, res }) {
     if (!url) {
       return res.status(400).json({

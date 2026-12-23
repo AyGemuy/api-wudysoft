@@ -158,13 +158,10 @@ export default {
   name: "v22",
   aliases: [],
   description: "V22 (sumber: akunlama.com)",
-  category: "mails",
-  example: "/api/mails/v22",
   required: [],
   optional: ["action", "id", "region", "key"],
   options: { action: ["create", "inbox", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v22",
   async execute({ action, req, res, ...params }) {
     const api = new AkunLamaMail();
     try {

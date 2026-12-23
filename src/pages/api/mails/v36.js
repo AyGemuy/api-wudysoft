@@ -85,13 +85,10 @@ export default {
   name: "v36",
   aliases: [],
   description: "V36 (sumber: api.apps.web.id)",
-  category: "mails",
-  example: "/api/mails/v36?action=create",
   required: ["action"],
   optional: ["email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v36",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

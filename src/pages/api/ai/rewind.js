@@ -301,11 +301,8 @@ export default {
   name: "rewind",
   aliases: [],
   description: "Rewind (sumber: api.rewind.ai)",
-  category: "ai",
-  example: "/api/ai/rewind?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/rewind",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

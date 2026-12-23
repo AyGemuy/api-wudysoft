@@ -290,11 +290,8 @@ export default {
   name: "styleai",
   aliases: [],
   description: "Styleai (sumber: api1.styleai.art)",
-  category: "ai",
-  example: "/api/ai/styleai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/styleai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

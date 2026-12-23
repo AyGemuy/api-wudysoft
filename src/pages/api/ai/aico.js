@@ -649,13 +649,10 @@ export default {
   name: "aico",
   aliases: [],
   description: "Aico (sumber: identitytoolkit.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/aico?action=register",
   required: ["action"],
   optional: ["email", "password", "prompt", "messages", "key"],
   options: { action: ["register", "login", "chat", "writer", "user_info", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/aico",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

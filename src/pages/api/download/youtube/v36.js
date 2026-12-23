@@ -40,11 +40,8 @@ export default {
   name: "youtube-v36",
   aliases: [],
   description: "Youtube V36 (sumber: bff.listnr.tech)",
-  category: "download",
-  example: "/api/download/youtube/v36",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v36",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

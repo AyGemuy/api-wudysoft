@@ -125,13 +125,10 @@ export default {
   name: "v29",
   aliases: [],
   description: "V29 (sumber: api.tempmail.fish)",
-  category: "mails",
-  example: "/api/mails/v29?action=create",
   required: ["action"],
   optional: ["state"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v29",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

@@ -178,11 +178,8 @@ export default {
   name: "nexus-battle",
   aliases: [],
   description: "Nexus Battle (sumber: pokeapi.co)",
-  category: "game",
-  example: "/api/game/nexus-battle",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/nexus-battle",
   async execute({ req, res, ...params }) {
     const api = new NexusBattle();
     try {

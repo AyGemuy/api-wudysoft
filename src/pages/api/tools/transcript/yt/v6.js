@@ -68,11 +68,8 @@ export default {
   name: "transcript-yt-v6",
   aliases: [],
   description: "Transcript Yt V6 (sumber: apiv2.anthiago.com)",
-  category: "tools",
-  example: "/api/tools/transcript/yt/v6?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcript/yt/v6",
   async execute({ req, res, ...params }) {
     if (!params.url)
       return res.status(400).json({

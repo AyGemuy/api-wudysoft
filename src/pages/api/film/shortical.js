@@ -492,8 +492,6 @@ export default {
   name: "shortical",
   aliases: [],
   description: "Shortical (sumber: prod.shortical.com)",
-  category: "film",
-  example: "/api/film/shortical?action=login",
   required: ["action"],
   optional: ["provider_token", "series_id", "episode_number", "progress", "label"],
   options: {
@@ -517,7 +515,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/shortical",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "login",

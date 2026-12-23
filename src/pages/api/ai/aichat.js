@@ -517,12 +517,9 @@ export default {
   name: "aichat",
   aliases: [],
   description: "Aichat (sumber: chat-gpt.org)",
-  category: "ai",
-  example: "/api/ai/aichat?prompt=halo",
   required: ["prompt"],
   optional: ["model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aichat",
   async execute({ prompt, model = "aichat", req, res }) {
     if (!prompt) {
       return res.status(400).json({

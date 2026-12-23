@@ -46,11 +46,8 @@ export default {
   name: "perplexed",
   aliases: [],
   description: "Perplexed (sumber: d21l5c617zttgr.cloudfront.net)",
-  category: "ai",
-  example: "/api/ai/perplexed?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/perplexed",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

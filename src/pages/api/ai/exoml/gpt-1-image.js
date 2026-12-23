@@ -68,14 +68,11 @@ class GPT1Image {
   }
 }
 export default {
-  name: "exoml-gpt1image",
+  name: "exoml-gpt-1-image",
   aliases: ["/api/ai/exoml/gpt1image"],
-  description: "Exoml Gpt1image (sumber: gpt1image.exomlapi.com)",
-  category: "ai",
-  example: "/api/ai/exoml/gpt-1-image?prompt=halo",
+  description: "Exoml Gpt 1 Image (sumber: gpt1image.exomlapi.com)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/exoml/gpt-1-image",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

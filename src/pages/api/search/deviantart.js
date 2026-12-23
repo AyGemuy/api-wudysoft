@@ -158,13 +158,10 @@ export default {
   name: "deviantart",
   aliases: [],
   description: "Deviantart (sumber: deviantart.com)",
-  category: "search",
-  example: "/api/search/deviantart?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/deviantart",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

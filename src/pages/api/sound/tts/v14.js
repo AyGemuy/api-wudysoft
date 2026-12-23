@@ -75,13 +75,10 @@ export default {
   name: "tts-v14",
   aliases: ["/api/misc/tts/v14"],
   description: "Tts V14 (sumber: ttsmp3.com)",
-  category: "sound",
-  example: "/api/sound/tts/v14?action=list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["list", "create"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v14",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

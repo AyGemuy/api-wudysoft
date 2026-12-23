@@ -139,11 +139,8 @@ export default {
   name: "mintlify",
   aliases: [],
   description: "Mintlify (sumber: leaves.mintlify.com)",
-  category: "ai",
-  example: "/api/ai/mintlify?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/mintlify",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

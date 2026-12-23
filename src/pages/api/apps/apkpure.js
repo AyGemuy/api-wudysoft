@@ -588,13 +588,10 @@ export default {
   name: "apkpure",
   aliases: [],
   description: "Apkpure (sumber: apkpure.com)",
-  category: "apps",
-  example: "/api/apps/apkpure?action=slug",
   required: ["action"],
   optional: ["pkg", "query", "developer", "version"],
   options: { action: ["slug", "search", "info", "versions", "dev_app", "detail", "download", "download_web"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/apkpure",
   async execute({ action, req, res, ...params }) {
     const validActions = ["slug", "search", "info", "versions", "dev_app", "detail", "download", "download_web"];
     if (!action) {

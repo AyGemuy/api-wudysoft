@@ -54,11 +54,9 @@ export default {
   name: "darkai",
   aliases: [],
   description: "Darkai (sumber: darkai.foundation)",
-  category: "ai",
-  example: "/api/ai/darkai?prompt=halo&model=test",
+  example: "?prompt=halo&model=test",
   required: ["prompt", "model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/darkai",
   async execute({ prompt, model, req, res }) {
     if (!prompt || !model)
       return res.status(400).json({

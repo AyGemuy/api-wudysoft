@@ -63,12 +63,9 @@ export default {
   name: "txt2img-gen-v9",
   aliases: [],
   description: "Txt2img Gen V9 (sumber: deepfakemaker.io)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v9",
   required: [],
   optional: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v9",
   async execute({ req, res, ...params }) {
     const deepFake = new DeepFake();
     try {

@@ -36,11 +36,9 @@ export default {
   name: "cek-resi-spx",
   aliases: [],
   description: "Cek Resi Spx (sumber: spx.co.id)",
-  category: "tools",
-  example: "/api/tools/cek-resi/spx?resi=test",
+  example: "?resi=test",
   required: ["resi"],
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/spx",
   async execute({ req, res, ...params }) {
     if (!params.resi) {
       return res.status(400).json({

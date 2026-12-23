@@ -80,11 +80,8 @@ export default {
   name: "islam-ai",
   aliases: [],
   description: "Islam Ai (sumber: vercel-server-psi-ten.vercel.app)",
-  category: "ai",
-  example: "/api/ai/islam-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/islam-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

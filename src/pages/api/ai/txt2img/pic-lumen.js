@@ -336,14 +336,11 @@ class PiclumenAPI {
   }
 }
 export default {
-  name: "txt2img-piclumen",
+  name: "txt2img-pic-lumen",
   aliases: ["/api/ai/txt2img/piclumen"],
-  description: "Txt2img Piclumen (sumber: api.piclumen.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/pic-lumen?prompt=halo",
+  description: "Txt2img Pic Lumen (sumber: api.piclumen.com)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/pic-lumen",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

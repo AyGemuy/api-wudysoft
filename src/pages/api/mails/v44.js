@@ -262,12 +262,9 @@ export default {
   name: "v44",
   aliases: ["/api/mails/emailqu"],
   description: "V44 (sumber: emailqu.com)",
-  category: "mails",
-  example: "/api/mails/v44?action=domains",
   required: ["action"],
   options: { action: ["domains", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v44",
   async execute({ action, req, res, ...params }) {
     const valid = ["domains", "create", "message"];
     if (!action) {

@@ -67,11 +67,8 @@ export default {
   name: "dongeng-v2",
   aliases: [],
   description: "Dongeng V2 (sumber: 1000dongeng.com)",
-  category: "search",
-  example: "/api/search/dongeng/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/dongeng/v2",
   async execute({ req, res }) {
     if (req.method === "GET") {
       const { action, url } = req.method === "GET" ? req.query : req.body;

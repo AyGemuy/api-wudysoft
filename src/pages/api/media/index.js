@@ -40,9 +40,7 @@ export default {
   aliases: [],
   description: "Unggah media",
   category: "system",
-  example: "/api/media",
   required: [],
-  path: "/api/media",
   limit: {
     skip: function () {
       return true;

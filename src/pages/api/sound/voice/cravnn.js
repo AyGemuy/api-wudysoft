@@ -1538,8 +1538,6 @@ export default {
   name: "voice-cravnn",
   aliases: ["/api/misc/voice/cravnn"],
   description: "Voice Cravnn (sumber: api.cravnn.com)",
-  category: "sound",
-  example: "/api/sound/voice/cravnn?action=reg_dev",
   required: ["action"],
   options: {
     action: [
@@ -1557,7 +1555,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/sound/voice/cravnn",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

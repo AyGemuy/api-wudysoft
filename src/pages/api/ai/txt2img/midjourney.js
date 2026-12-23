@@ -122,12 +122,9 @@ export default {
   name: "txt2img-midjourney",
   aliases: [],
   description: "Txt2img Midjourney (sumber: mukaist-midjourney.hf.space)",
-  category: "ai",
-  example: "/api/ai/txt2img/midjourney",
   required: [],
   optional: ["_"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/midjourney",
   async execute({ _, req, res, ...params }) {
     const animagine = new Animagine();
     try {

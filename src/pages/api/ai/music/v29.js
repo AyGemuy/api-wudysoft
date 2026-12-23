@@ -370,13 +370,10 @@ export default {
   name: "music-v29",
   aliases: [],
   description: "Music V29 (sumber: deepsong.ai)",
-  category: "ai",
-  example: "/api/ai/music/v29?action=register",
   required: ["action"],
   optional: ["key", "prompt", "task_id"],
   options: { action: ["register", "credit", "generate", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v29",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

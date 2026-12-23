@@ -238,11 +238,8 @@ export default {
   name: "fansign-bahlil",
   aliases: [],
   description: "Fansign Bahlil (sumber: iili.io)",
-  category: "maker",
-  example: "/api/maker/fansign/bahlil?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/fansign/bahlil",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

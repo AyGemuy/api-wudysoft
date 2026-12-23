@@ -124,8 +124,6 @@ export default {
   name: "studyx-ai",
   aliases: ["/api/ai/studyxai"],
   description: "Studyxai (sumber: studyxai.vercel.app)",
-  category: "ai",
-  example: "/api/ai/studyx-ai",
   required: [],
   optional: [
     "action",
@@ -153,7 +151,6 @@ export default {
   ],
   options: { action: ["getShortId", "getQuestion", "searchQuestion"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/studyx-ai",
   async execute({ action, req, res, ...params }) {
     const studyXAI = new StudyXAI();
     try {

@@ -131,13 +131,10 @@ export default {
   name: "cek-resi-v5",
   aliases: [],
   description: "Cek Resi V5 (sumber: lacakresi.id)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v5",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v5",
   async execute({ action, req, res, ...params }) {
     const api = new LacakResiScraper();
     try {

@@ -104,11 +104,8 @@ export default {
   name: "gemmy",
   aliases: [],
   description: "Gemmy (sumber: firebasevertexai.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/gemmy?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gemmy",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

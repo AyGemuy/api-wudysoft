@@ -204,11 +204,8 @@ export default {
   name: "raphael",
   aliases: [],
   description: "Raphael (sumber: raphael.app)",
-  category: "ai",
-  example: "/api/ai/raphael?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/raphael",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

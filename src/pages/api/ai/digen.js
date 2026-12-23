@@ -758,15 +758,12 @@ export default {
   name: "digen",
   aliases: [],
   description: "Digen (sumber: api.digen.ai)",
-  category: "ai",
-  example: "/api/ai/digen?action=register",
   required: ["action"],
   optional: ["prompt", "jobId", "key"],
   options: {
     action: ["register", "image", "video", "status_image", "status_video", "list_videos", "list_key", "del_key"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/digen",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

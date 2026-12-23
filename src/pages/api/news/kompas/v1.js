@@ -77,11 +77,8 @@ export default {
   name: "kompas-v1",
   aliases: [],
   description: "Kompas V1 (sumber: news.kompas.com)",
-  category: "news",
-  example: "/api/news/kompas/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/kompas/v1",
   async execute({ req, res, ...params }) {
     const scraper = new KompasNews();
     try {

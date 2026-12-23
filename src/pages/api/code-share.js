@@ -7,11 +7,9 @@ export default {
   aliases: [],
   description: "Endpoint Code Share",
   category: "general",
-  example: "/api/code-share",
   required: [],
   optional: ["page", "limit", "adminKey"],
   methods: ["GET", "POST"],
-  path: "/api/code-share",
   async execute({ req, res }) {
     try {
       await $db.open();

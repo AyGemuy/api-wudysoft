@@ -515,15 +515,12 @@ export default {
   name: "nano-banana-v46",
   aliases: [],
   description: "Nano Banana V46 (sumber: api.ainanobananapro.io)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v46?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id", "user_id"],
   options: {
     action: ["generate", "status", "completed_tasks", "processing_tasks", "delete_task", "info", "list_models"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v46",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -288,8 +288,6 @@ export default {
   name: "hanime-v2",
   aliases: [],
   description: "Hanime V2 (sumber: hani.nyt92.eu.org)",
-  category: "anime",
-  example: "/api/anime/hanime/v2?action=login",
   required: ["action"],
   optional: ["token", "email", "password", "id", "video_id", "reply_id", "q", "type", "tag", "page", "channel_id"],
   options: {
@@ -314,7 +312,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/hanime/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

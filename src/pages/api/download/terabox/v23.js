@@ -101,11 +101,8 @@ export default {
   name: "terabox-v23",
   aliases: [],
   description: "Terabox V23 (sumber: sechno.com)",
-  category: "download",
-  example: "/api/download/terabox/v23?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/terabox/v23",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -54,11 +54,9 @@ export default {
   name: "playwright-v2",
   aliases: [],
   description: "Playwright V2 (sumber: try.playwright.tech)",
-  category: "tools",
-  example: "/api/tools/playwright-v2?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/playwright-v2",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.code) {

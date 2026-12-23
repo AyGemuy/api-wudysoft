@@ -69,13 +69,10 @@ export default {
   name: "v19",
   aliases: [],
   description: "V19 (sumber: tempmail365.com)",
-  category: "mails",
-  example: "/api/mails/v19",
   required: [],
   optional: ["action", "token"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v19",
   async execute({ action, req, res, ...params }) {
     const client = new TempMailClient();
     try {

@@ -40,11 +40,9 @@ export default {
   name: "bank",
   aliases: [],
   description: "Bank (sumber: cek-rekening-three.vercel.app)",
-  category: "stalker",
-  example: "/api/stalker/bank?rekening=test&bankType=test",
+  example: "?rekening=test&bankType=test",
   required: ["rekening", "bankType"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/bank",
   async execute({ rekening, bankType = "gopay", req, res }) {
     if (!rekening || !bankType) {
       return res.status(400).json({

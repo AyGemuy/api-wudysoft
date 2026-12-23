@@ -29,11 +29,8 @@ export default {
   name: "alquran-v2",
   aliases: [],
   description: "Alquran V2 (sumber: quran-api-id.vercel.app)",
-  category: "islami",
-  example: "/api/islami/alquran/v2",
   required: [],
   methods: ["GET"],
-  path: "/api/islami/alquran/v2",
   async execute({ req, res }) {
     const { method, query } = req;
     const quran = new QuranID();

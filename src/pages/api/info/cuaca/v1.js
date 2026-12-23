@@ -9,11 +9,8 @@ export default {
   name: "cuaca-v1",
   aliases: [],
   description: "Cuaca V1 (sumber: api.accuweather.com)",
-  category: "info",
-  example: "/api/info/cuaca/v1?q=halo",
   required: ["q"],
   methods: ["GET", "POST"],
-  path: "/api/info/cuaca/v1",
   async execute({ q, req, res }) {
     if (!q) {
       return res.status(400).json({

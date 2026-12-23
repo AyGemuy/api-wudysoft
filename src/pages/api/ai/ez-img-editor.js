@@ -355,11 +355,8 @@ export default {
   name: "ez-img-editor",
   aliases: ["/api/ai/ezimgeditor"],
   description: "Ezimgeditor (sumber: api.ezimgeditor.io)",
-  category: "ai",
-  example: "/api/ai/ez-img-editor?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ez-img-editor",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

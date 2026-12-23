@@ -107,11 +107,8 @@ export default {
   name: "nano-banana-v44",
   aliases: [],
   description: "Nano Banana V44 (sumber: daohang.buzz)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v44?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v44",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

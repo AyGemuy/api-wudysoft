@@ -41,11 +41,8 @@ export default {
   name: "windah",
   aliases: [],
   description: "Windah (sumber: raw.githubusercontent.com)",
-  category: "sound",
-  example: "/api/sound/windah",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/windah",
   async execute({ req, res, ...params }) {
     try {
       const api = new CitaCita();

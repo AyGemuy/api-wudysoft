@@ -86,11 +86,8 @@ export default {
   name: "short-link-v9",
   aliases: [],
   description: "Short Link V9 (sumber: s.kemenham.go.id)",
-  category: "tools",
-  example: "/api/tools/short-link/v9?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/short-link/v9",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

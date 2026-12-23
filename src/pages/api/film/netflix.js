@@ -519,13 +519,10 @@ export default {
   name: "netflix",
   aliases: [],
   description: "Netflix (sumber: web.prod.cloud.netflix.com)",
-  category: "film",
-  example: "/api/film/netflix?action=search",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["search", "detail", "season", "episode", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/film/netflix",
   async execute({ action, req, res, ...params }) {
     const valid_actions = ["search", "detail", "season", "episode", "download"];
     if (!action) {

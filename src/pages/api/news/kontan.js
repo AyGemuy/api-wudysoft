@@ -80,11 +80,8 @@ export default {
   name: "kontan",
   aliases: [],
   description: "Kontan (sumber: kontan.co.id)",
-  category: "news",
-  example: "/api/news/kontan",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/kontan",
   async execute({ req, res, ...params }) {
     const scraper = new KontanNews();
     try {

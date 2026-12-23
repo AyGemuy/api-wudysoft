@@ -51,11 +51,8 @@ export default {
   name: "cobalt",
   aliases: [],
   description: "Cobalt (sumber: co.eepy.today)",
-  category: "download",
-  example: "/api/download/cobalt?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/cobalt",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

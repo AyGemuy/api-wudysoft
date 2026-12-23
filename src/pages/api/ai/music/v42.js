@@ -164,13 +164,10 @@ export default {
   name: "music-v42",
   aliases: [],
   description: "Music V42 (sumber: api.chatmusicpro.com)",
-  category: "ai",
-  example: "/api/ai/music/v42?action=lyrics",
   required: ["action"],
   optional: ["prompt", "state", "id"],
   options: { action: ["lyrics", "create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v42",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status"];
     if (!action) {

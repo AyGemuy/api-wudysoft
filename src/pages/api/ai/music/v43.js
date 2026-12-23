@@ -226,11 +226,9 @@ export default {
   name: "music-v43",
   aliases: [],
   description: "Music V43 (sumber: aifaceswap.io)",
-  category: "ai",
-  example: "/api/ai/music/v43?lyrics=test",
+  example: "?lyrics=test",
   required: ["lyrics"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v43",
   async execute({ req, res, ...params }) {
     if (!params.lyrics) {
       return res.status(400).json({

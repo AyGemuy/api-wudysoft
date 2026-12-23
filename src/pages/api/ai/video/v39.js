@@ -212,13 +212,10 @@ export default {
   name: "video-v39",
   aliases: [],
   description: "Video V39 (sumber: turnitn.org)",
-  category: "ai",
-  example: "/api/ai/video/v39?action=txt2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "taskId"],
   options: { action: ["txt2vid", "img2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v39",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

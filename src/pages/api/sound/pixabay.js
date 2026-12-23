@@ -92,11 +92,8 @@ export default {
   name: "pixabay",
   aliases: [],
   description: "Pixabay (sumber: pixabay.com)",
-  category: "sound",
-  example: "/api/sound/pixabay?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/sound/pixabay",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

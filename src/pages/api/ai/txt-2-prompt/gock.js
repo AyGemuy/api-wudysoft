@@ -60,15 +60,12 @@ class Gock {
   }
 }
 export default {
-  name: "txt2prompt-gock",
+  name: "txt-2-prompt-gock",
   aliases: ["/api/ai/txt2prompt/gock"],
-  description: "Txt2prompt Gock (sumber: ai.gock.net)",
-  category: "ai",
-  example: "/api/ai/txt-2-prompt/gock",
+  description: "Txt 2 Prompt Gock (sumber: ai.gock.net)",
   required: [],
   optional: ["type", "prompt", "model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt-2-prompt/gock",
   async execute({ type = "flux", prompt, model, req, res }) {
     const gock = new Gock();
     try {

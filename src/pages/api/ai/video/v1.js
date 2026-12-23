@@ -675,13 +675,10 @@ export default {
   name: "video-v1",
   aliases: [],
   description: "Video V1 (sumber: api.digen.ai)",
-  category: "ai",
-  example: "/api/ai/video/v1?action=txt2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["txt2vid", "txt2img", "enhance", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -741,8 +741,6 @@ export default {
   name: "ai-chara-lab",
   aliases: ["/api/ai/aicharalab"],
   description: "Aicharalab (sumber: aicharalab.com)",
-  category: "ai",
-  example: "/api/ai/ai-chara-lab?action=register",
   required: ["action"],
   optional: ["prompt", "image_url", "task_id", "key"],
   options: {
@@ -761,7 +759,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-chara-lab",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

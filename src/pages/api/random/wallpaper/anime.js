@@ -4,12 +4,9 @@ export default {
   name: "wallpaper-anime",
   aliases: [],
   description: "Endpoint Wallpaper Anime",
-  category: "random",
-  example: "/api/random/wallpaper/anime",
   required: [],
   optional: ["source", "query", "resolution", "game", "postType", "live2d", "page", "type", "aiArt"],
   methods: ["GET", "POST"],
-  path: "/api/random/wallpaper/anime",
   async execute({
     source = "random",
     query,

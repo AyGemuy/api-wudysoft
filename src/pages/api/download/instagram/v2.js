@@ -115,11 +115,8 @@ export default {
   name: "instagram-v2",
   aliases: [],
   description: "Instagram V2 (sumber: igsty.com)",
-  category: "download",
-  example: "/api/download/instagram/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET"],
-  path: "/api/download/instagram/v2",
   async execute({ req, res }) {
     const { url, prefix } = req.query;
     if (!url) {

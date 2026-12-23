@@ -59,11 +59,8 @@ export default {
   name: "qwa-v1",
   aliases: [],
   description: "Qwa V1 (sumber: qwa.eeq.my.id)",
-  category: "maker",
-  example: "/api/maker/qwa/v1?message=halo",
   required: ["message"],
   methods: ["GET", "POST"],
-  path: "/api/maker/qwa/v1",
   async execute({ req, res, ...params }) {
     if (!params.message) {
       return res.status(400).json({

@@ -74,11 +74,8 @@ export default {
   name: "canvafy-welcomer",
   aliases: [],
   description: "Endpoint Canvafy Welcomer",
-  category: "canvas",
-  example: "/api/canvas/canvafy/welcomer",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/welcomer",
   async execute({ req, res }) {
     const welcomeGenerator = new WelcomeImageGenerator();
     try {

@@ -582,11 +582,8 @@ export default {
   name: "orion-ai",
   aliases: [],
   description: "Orion Ai (sumber: us-central1-orion-ai-chatbot.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/orion-ai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/orion-ai",
   async execute({ req, res, ...params }) {
     const api = new OrionAI();
     try {

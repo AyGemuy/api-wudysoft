@@ -185,11 +185,8 @@ export default {
   name: "hika",
   aliases: [],
   description: "Hika (sumber: api.hika.fyi)",
-  category: "ai",
-  example: "/api/ai/hika",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/hika",
   async execute({ req, res, ...params }) {
     try {
       const chatbot = new HikaAPI();

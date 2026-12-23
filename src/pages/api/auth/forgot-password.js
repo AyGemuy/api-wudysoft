@@ -11,11 +11,8 @@ export default {
   name: "forgot-password",
   aliases: [],
   description: "Endpoint Forgot Password",
-  category: "auth",
-  example: "/api/auth/forgot-password",
   required: ["email"],
   methods: ["POST"],
-  path: "/api/auth/forgot-password",
   async execute({ req, res }) {
     res.setHeader("Cache-Control", "no-store, max-age=0");
 

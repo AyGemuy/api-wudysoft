@@ -1018,8 +1018,6 @@ export default {
   name: "shotai",
   aliases: [],
   description: "Shotai (sumber: shotai.app)",
-  category: "ai",
-  example: "/api/ai/shotai?action=register",
   required: ["action"],
   optional: ["email", "password", "prompt", "imageUrl", "key", "task_id", "type"],
   options: {
@@ -1037,7 +1035,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/shotai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -19,12 +19,9 @@ export default {
   name: "cvbee",
   aliases: [],
   description: "Cvbee (sumber: autosite.erweima.ai)",
-  category: "ai",
-  example: "/api/ai/cvbee?prompt=halo",
   required: ["prompt"],
   optional: ["sessionId", "fileContent"],
   methods: ["GET", "POST"],
-  path: "/api/ai/cvbee",
   async execute({ prompt, sessionId = "f056f1be76d0f242fb751661cacee195", fileContent = null, req, res }) {
     if (!prompt) {
       return res.status(400).send("Missing required parameters.");

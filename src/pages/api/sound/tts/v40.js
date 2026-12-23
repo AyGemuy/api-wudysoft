@@ -396,12 +396,9 @@ export default {
   name: "tts-v40",
   aliases: ["/api/misc/tts/v40"],
   description: "Tts V40 (sumber: api.botika.online)",
-  category: "sound",
-  example: "/api/sound/tts/v40?action=generate",
   required: ["action"],
   options: { action: ["generate", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v40",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

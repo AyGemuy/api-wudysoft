@@ -110,11 +110,8 @@ export default {
   name: "periksa-data",
   aliases: ["/api/tools/periksadata"],
   description: "Periksadata (sumber: periksadata.com)",
-  category: "tools",
-  example: "/api/tools/periksa-data?email=user%40example.com",
   required: ["email"],
   methods: ["GET", "POST"],
-  path: "/api/tools/periksa-data",
   async execute({ req, res, ...params }) {
     if (!params.email) {
       return res.status(400).json({

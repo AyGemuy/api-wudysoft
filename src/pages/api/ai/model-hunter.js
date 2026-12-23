@@ -697,13 +697,10 @@ export default {
   name: "model-hunter",
   aliases: ["/api/ai/modelhunter"],
   description: "Modelhunter (sumber: modelhunter.ai)",
-  category: "ai",
-  example: "/api/ai/model-hunter?action=create",
   required: ["action"],
   optional: ["prompt", "key", "id"],
   options: { action: ["create", "image", "video", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/model-hunter",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "image", "video", "status"];
     if (!action) {

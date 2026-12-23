@@ -152,11 +152,8 @@ export default {
   name: "britannica",
   aliases: [],
   description: "Britannica (sumber: britannica.com)",
-  category: "ai",
-  example: "/api/ai/britannica?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/britannica",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -50,11 +50,8 @@ export default {
   name: "txt2img-gen-v56",
   aliases: [],
   description: "Txt2img Gen V56 (sumber: generateimage1google-ee6uxbjcha-uc.a.run.app)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v56?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v56",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

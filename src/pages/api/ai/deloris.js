@@ -190,13 +190,10 @@ export default {
   name: "deloris",
   aliases: [],
   description: "Deloris (sumber: api.deloris-ai.com)",
-  category: "ai",
-  example: "/api/ai/deloris?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/deloris",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

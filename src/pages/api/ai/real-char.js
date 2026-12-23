@@ -48,11 +48,8 @@ export default {
   name: "real-char",
   aliases: ["/api/ai/realchar"],
   description: "Endpoint Realchar",
-  category: "ai",
-  example: "/api/ai/real-char?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/real-char",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

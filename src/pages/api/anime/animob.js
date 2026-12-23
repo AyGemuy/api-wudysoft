@@ -139,12 +139,10 @@ export default {
   name: "animob",
   aliases: [],
   description: "Animob (sumber: animob-vidstr.fun)",
-  category: "anime",
-  example: "/api/anime/animob?action=test",
+  example: "?action=test",
   required: ["action"],
   optional: ["query", "id", "episodeId"],
   methods: ["GET", "POST"],
-  path: "/api/anime/animob",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

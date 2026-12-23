@@ -4,11 +4,8 @@ export default {
   name: "hit-create",
   aliases: [],
   description: "Endpoint Hit Create",
-  category: "tools",
-  example: "/api/tools/hit/create",
   required: [],
   methods: ["GET"],
-  path: "/api/tools/hit/create",
   async execute({ req, res }) {
     await $db.open();
     if (req.method === "GET") {

@@ -154,14 +154,11 @@ class BlackInkGenerator {
   }
 }
 export default {
-  name: "txt2img-blackink",
+  name: "txt2img-black-ink",
   aliases: ["/api/ai/txt2img/blackink"],
-  description: "Txt2img Blackink (sumber: img.blackink.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/black-ink?prompt=halo",
+  description: "Txt2img Black Ink (sumber: img.blackink.ai)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/black-ink",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

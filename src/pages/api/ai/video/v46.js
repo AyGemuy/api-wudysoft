@@ -141,13 +141,10 @@ export default {
   name: "video-v46",
   aliases: [],
   description: "Video V46 (sumber: veo3-app1.up.railway.app)",
-  category: "ai",
-  example: "/api/ai/video/v46?action=generate",
   required: ["action"],
   optional: ["prompt", "state"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v46",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "status"];
     if (!action) {

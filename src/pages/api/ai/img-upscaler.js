@@ -652,11 +652,8 @@ export default {
   name: "img-upscaler",
   aliases: ["/api/ai/imgupscaler"],
   description: "Imgupscaler (sumber: api.imgupscaler.ai)",
-  category: "ai",
-  example: "/api/ai/img-upscaler",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-upscaler",
   async execute({ req, res, ...params }) {
     const api = new ImgGen();
     try {

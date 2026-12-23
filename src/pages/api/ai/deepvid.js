@@ -302,13 +302,10 @@ export default {
   name: "deepvid",
   aliases: [],
   description: "Deepvid (sumber: deepvid.ai)",
-  category: "ai",
-  example: "/api/ai/deepvid?action=generate",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["generate", "models", "media_list"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/deepvid",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -129,11 +129,8 @@ export default {
   name: "txt2img-gen-v32",
   aliases: [],
   description: "Txt2img Gen V32 (sumber: sana.hanlab.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v32?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v32",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

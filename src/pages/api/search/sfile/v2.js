@@ -59,11 +59,8 @@ export default {
   name: "sfile-v2",
   aliases: [],
   description: "Sfile V2 (sumber: sfile.mobi)",
-  category: "search",
-  example: "/api/search/sfile/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/sfile/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

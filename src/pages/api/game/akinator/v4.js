@@ -116,13 +116,10 @@ export default {
   name: "akinator-v4",
   aliases: [],
   description: "Endpoint Akinator V4",
-  category: "game",
-  example: "/api/game/akinator/v4",
   required: [],
   optional: ["action", "sessionId", "region", "childMode", "answer"],
   options: { action: ["start", "step", "back", "detail", "delete"] },
   methods: ["GET", "POST"],
-  path: "/api/game/akinator/v4",
   async execute({ action, id: sessionId, lang: region = "id", mode: childMode = "true", answer = "0", req, res }) {
     await $db.open();
 

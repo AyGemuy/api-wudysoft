@@ -309,11 +309,8 @@ export default {
   name: "image-z-image-v1",
   aliases: [],
   description: "Image Z Image V1 (sumber: zimageturbo.ai)",
-  category: "ai",
-  example: "/api/ai/image/z-image/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/z-image/v1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

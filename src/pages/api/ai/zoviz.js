@@ -495,13 +495,10 @@ export default {
   name: "zoviz",
   aliases: [],
   description: "Zoviz (sumber: api.zoviz.com)",
-  category: "ai",
-  example: "/api/ai/zoviz?action=register",
   required: ["action"],
   optional: ["prompt", "imageUrl", "key"],
   options: { action: ["register", "me", "txt2img", "upscale", "removebg", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/zoviz",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -29,12 +29,9 @@ export default {
   name: "alisia",
   aliases: [],
   description: "Alisia (sumber: search-with-alisia-1.onrender.com)",
-  category: "ai",
-  example: "/api/ai/alisia",
   required: [],
   optional: ["query", "session_id"],
   methods: ["GET", "POST"],
-  path: "/api/ai/alisia",
   async execute({ prompt: query, session_id = "7f2fc21a-ee30-4e76-8b24-2b6dd4d6a7ca", req, res }) {
     const api = new AlisiaAPI();
     try {

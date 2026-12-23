@@ -59,11 +59,8 @@ export default {
   name: "pixel-dojo",
   aliases: ["/api/ai/pixeldojo"],
   description: "Pixeldojo (sumber: pixeldojo.ai)",
-  category: "ai",
-  example: "/api/ai/pixel-dojo?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pixel-dojo",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

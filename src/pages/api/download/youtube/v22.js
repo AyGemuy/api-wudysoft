@@ -93,11 +93,8 @@ export default {
   name: "youtube-v22",
   aliases: [],
   description: "Youtube V22 (sumber: ytdl.kinuseka.us)",
-  category: "download",
-  example: "/api/download/youtube/v22",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v22",
   async execute({ req, res }) {
     try {
       const { url, quality = "audio" } = req.method === "GET" ? req.query : req.body;

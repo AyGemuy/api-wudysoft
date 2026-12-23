@@ -15,11 +15,8 @@ export default {
   name: "sameyui",
   aliases: [],
   description: "Sameyui (sumber: same.yui.pw)",
-  category: "nsfw",
-  example: "/api/nsfw/sameyui",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/nsfw/sameyui",
   async execute({ req, res }) {
     const { method } = req;
     const { action, query, sort = "latest", page = 1, id, type = "latest" } = method === "GET" ? req.query : req.body;

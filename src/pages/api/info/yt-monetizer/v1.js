@@ -31,11 +31,8 @@ export default {
   name: "yt-monetizer-v1",
   aliases: [],
   description: "Yt Monetizer V1 (sumber: timeskip.io)",
-  category: "info",
-  example: "/api/info/yt-monetizer/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/info/yt-monetizer/v1",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

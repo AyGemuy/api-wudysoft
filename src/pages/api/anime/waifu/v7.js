@@ -74,11 +74,8 @@ export default {
   name: "waifu-v7",
   aliases: [],
   description: "Waifu V7 (sumber: fmaldonado6.github.io)",
-  category: "anime",
-  example: "/api/anime/waifu/v7",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/waifu/v7",
   async execute({ req, res }) {
     const api = new MaldonadoWaifu();
     try {

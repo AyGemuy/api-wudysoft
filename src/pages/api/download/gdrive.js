@@ -116,11 +116,8 @@ export default {
   name: "gdrive",
   aliases: [],
   description: "Gdrive (sumber: drive.google.com)",
-  category: "download",
-  example: "/api/download/gdrive?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/gdrive",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

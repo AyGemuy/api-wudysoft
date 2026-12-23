@@ -52,11 +52,8 @@ export default {
   name: "deepseek-v1",
   aliases: [],
   description: "Deepseek V1 (sumber: ai-chat-bot.pro)",
-  category: "ai",
-  example: "/api/ai/deepseek/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepseek/v1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

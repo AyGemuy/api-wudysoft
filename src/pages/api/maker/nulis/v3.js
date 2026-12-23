@@ -223,11 +223,8 @@ export default {
   name: "nulis-v3",
   aliases: [],
   description: "Nulis V3 (sumber: marketplace.canva.com)",
-  category: "maker",
-  example: "/api/maker/nulis/v3?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/nulis/v3",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

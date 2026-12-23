@@ -173,11 +173,8 @@ export default {
   name: "spotify-v4",
   aliases: [],
   description: "Spotify V4 (sumber: spotidown.app)",
-  category: "download",
-  example: "/api/download/spotify/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/spotify/v4",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

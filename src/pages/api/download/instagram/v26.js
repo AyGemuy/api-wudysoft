@@ -89,11 +89,8 @@ export default {
   name: "instagram-v26",
   aliases: [],
   description: "Instagram V26 (sumber: saverapi.com)",
-  category: "download",
-  example: "/api/download/instagram/v26?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v26",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

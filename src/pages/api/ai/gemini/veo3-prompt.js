@@ -444,11 +444,8 @@ export default {
   name: "gemini-veo3-prompt",
   aliases: [],
   description: "Gemini Veo3 Prompt (sumber: generativelanguage.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/gemini/veo3-prompt",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/veo3-prompt",
   async execute({ req, res, ...params }) {
     try {
       const api = new GeminiService();

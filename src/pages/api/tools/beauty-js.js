@@ -190,12 +190,9 @@ export default {
   name: "beauty-js",
   aliases: [],
   description: "Endpoint Beauty Js",
-  category: "tools",
-  example: "/api/tools/beauty-js?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["filetype"],
   methods: ["GET", "POST"],
-  path: "/api/tools/beauty-js",
   async execute({ url, filetype, req, res, ...params }) {
     if (!url) {
       return res.status(400).json({

@@ -53,11 +53,8 @@ export default {
   name: "ssweb-v25",
   aliases: [],
   description: "Ssweb V25 (sumber: mini.s-shot.ru)",
-  category: "tools",
-  example: "/api/tools/ssweb/v25?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v25",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

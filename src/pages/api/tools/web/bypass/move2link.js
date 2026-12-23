@@ -252,11 +252,9 @@ export default {
   name: "web-bypass-move2link",
   aliases: [],
   description: "Web Bypass Move2link (sumber: fgsi.dpdns.org)",
-  category: "tools",
-  example: "/api/tools/web/bypass/move2link?targetAction=test&targetUrl=https%3A%2F%2Fexample.com",
+  example: "?targetAction=test&targetUrl=https%3A%2F%2Fexample.com",
   required: ["targetAction", "targetUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/bypass/move2link",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

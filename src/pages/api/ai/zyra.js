@@ -244,11 +244,8 @@ export default {
   name: "zyra",
   aliases: [],
   description: "Zyra (sumber: firebasevertexai.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/zyra?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/zyra",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

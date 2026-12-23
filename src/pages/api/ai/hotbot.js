@@ -457,11 +457,8 @@ export default {
   name: "hotbot",
   aliases: [],
   description: "Hotbot (sumber: hotbot.com)",
-  category: "ai",
-  example: "/api/ai/hotbot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/hotbot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

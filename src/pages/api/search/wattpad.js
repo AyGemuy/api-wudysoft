@@ -79,11 +79,8 @@ export default {
   name: "wattpad",
   aliases: [],
   description: "Wattpad (sumber: wattpad.com)",
-  category: "search",
-  example: "/api/search/wattpad",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/wattpad",
   async execute({ req, res }) {
     const { method } = req;
     const query = method === "GET" ? req.query : req.body;

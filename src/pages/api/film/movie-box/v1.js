@@ -441,11 +441,10 @@ class MovieBoxClient {
   }
 }
 export default {
-  name: "moviebox-v1",
+  name: "movie-box-v1",
   aliases: ["/api/film/moviebox/v1"],
-  description: "Moviebox V1 (sumber: h5-api.aoneroom.com)",
-  category: "film",
-  example: "/api/film/movie-box/v1?action=home&found_action=test",
+  description: "Movie Box V1 (sumber: h5-api.aoneroom.com)",
+  example: "?action=home&found_action=test",
   required: ["action", "found_action"],
   optional: ["keyword", "subject_id", "detail_path", "id", "tab_id"],
   options: {
@@ -464,7 +463,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/movie-box/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

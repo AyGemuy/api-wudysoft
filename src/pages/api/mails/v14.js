@@ -195,13 +195,10 @@ export default {
   name: "v14",
   aliases: [],
   description: "V14 (sumber: freecustom.email)",
-  category: "mails",
-  example: "/api/mails/v14",
   required: [],
   optional: ["action", "email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v14",
   async execute({ action, req, res, ...params }) {
     const client = new FreeCustomEmail();
     try {

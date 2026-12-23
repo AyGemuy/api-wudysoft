@@ -87,11 +87,8 @@ export default {
   name: "deepseek-v8",
   aliases: [],
   description: "Deepseek V8 (sumber: rotatingkey-qbvg2hl3qq-uc.a.run.app)",
-  category: "ai",
-  example: "/api/ai/deepseek/v8?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepseek/v8",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

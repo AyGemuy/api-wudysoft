@@ -1,12 +1,9 @@
 export default {
-  name: "cooltext-gen",
+  name: "cool-text-gen",
   aliases: ["/api/maker/cooltext/gen"],
-  description: "Cooltext Gen (sumber: cooltext.com)",
-  category: "maker",
-  example: "/api/maker/cool-text/gen?id=1&text=halo",
+  description: "Cool Text Gen (sumber: cooltext.com)",
   required: ["id", "text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/cool-text/gen",
   async execute({ id, text, req, res }) {
     if (!id || !text) {
       return res.status(400).json({

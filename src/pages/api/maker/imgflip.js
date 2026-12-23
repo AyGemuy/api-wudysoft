@@ -54,11 +54,8 @@ export default {
   name: "imgflip",
   aliases: [],
   description: "Imgflip (sumber: api.imgflip.com)",
-  category: "maker",
-  example: "/api/maker/imgflip",
   required: [],
   methods: ["GET"],
-  path: "/api/maker/imgflip",
   async execute({ req, res }) {
     const { action = "create", id: memeId, ...queryParams } = req.query;
     const texts = Object.keys(queryParams)

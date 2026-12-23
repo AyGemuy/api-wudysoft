@@ -343,11 +343,8 @@ export default {
   name: "shapes",
   aliases: [],
   description: "Shapes (sumber: talk.shapes.inc)",
-  category: "ai",
-  example: "/api/ai/shapes?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/shapes",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -235,12 +235,9 @@ export default {
   name: "uncovr",
   aliases: [],
   description: "Uncovr (sumber: uncovr.app)",
-  category: "ai",
-  example: "/api/ai/uncovr?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/ai/uncovr",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

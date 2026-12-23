@@ -336,11 +336,8 @@ export default {
   name: "myaiart",
   aliases: [],
   description: "Myaiart (sumber: api.myaiart.io)",
-  category: "ai",
-  example: "/api/ai/myaiart?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/myaiart",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

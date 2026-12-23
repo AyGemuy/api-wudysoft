@@ -61,15 +61,12 @@ class ImageToPrompt {
   }
 }
 export default {
-  name: "img2prompt-v6",
+  name: "img-2-prompt-v6",
   aliases: ["/api/ai/img2prompt/v6"],
-  description: "Img2prompt V6 (sumber: imagetoprompt.org)",
-  category: "ai",
-  example: "/api/ai/img-2-prompt/v6?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Img 2 Prompt V6 (sumber: imagetoprompt.org)",
   required: ["imageUrl"],
   optional: ["model", "language", "resize"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-2-prompt/v6",
   async execute({ imageUrl, model, language, resize, req, res }) {
     const imageToPromptService = new ImageToPrompt();
 

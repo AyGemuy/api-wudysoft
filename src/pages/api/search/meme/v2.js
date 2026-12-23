@@ -307,13 +307,10 @@ export default {
   name: "meme-v2",
   aliases: [],
   description: "Meme V2 (sumber: vlipsy.com)",
-  category: "search",
-  example: "/api/search/meme/v2?action=search",
   required: ["action"],
   optional: ["query", "url", "name"],
   options: { action: ["search", "detail", "category"] },
   methods: ["GET", "POST"],
-  path: "/api/search/meme/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

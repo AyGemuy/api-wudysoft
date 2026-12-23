@@ -342,11 +342,8 @@ export default {
   name: "over-chat",
   aliases: ["/api/ai/overchat"],
   description: "Overchat (sumber: widget-api.overchat.ai)",
-  category: "ai",
-  example: "/api/ai/over-chat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/over-chat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

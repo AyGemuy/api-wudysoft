@@ -2,11 +2,8 @@ export default {
   name: "cak-lontong",
   aliases: [],
   description: "Cak Lontong (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/cak-lontong",
   required: [],
   methods: ["GET"],
-  path: "/api/game/cak-lontong",
   async execute({ req, res }) {
     try {
       const src = await (

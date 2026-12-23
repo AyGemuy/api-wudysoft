@@ -294,11 +294,8 @@ export default {
   name: "tts-v57",
   aliases: ["/api/misc/tts/v57"],
   description: "Tts V57 (sumber: aivoicegenerator.com)",
-  category: "sound",
-  example: "/api/sound/tts/v57",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v57",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

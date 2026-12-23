@@ -708,11 +708,8 @@ export default {
   name: "dola",
   aliases: [],
   description: "Dola (sumber: api-normal-i18n.dola.com)",
-  category: "ai",
-  example: "/api/ai/dola",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/dola",
   async execute({ req, res, ...params }) {
     const api = new DolaClient();
     try {

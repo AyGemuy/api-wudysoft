@@ -444,11 +444,9 @@ export default {
   name: "zamzar",
   aliases: [],
   description: "Zamzar (sumber: zamzar.com)",
-  category: "tools",
-  example: "/api/tools/zamzar?media=test",
+  example: "?media=test",
   required: ["media"],
   methods: ["GET", "POST"],
-  path: "/api/tools/zamzar",
   async execute({ req, res, ...params }) {
     if (!params.media) {
       return res.status(400).json({

@@ -84,12 +84,9 @@ export default {
   name: "lines-v2",
   aliases: [],
   description: "Lines V2 (sumber: dl.stickershop.line.naver.jp)",
-  category: "sticker",
-  example: "/api/sticker/lines/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["platform"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/lines/v2",
   async execute({ url, platform, req, res }) {
     if (!url) {
       return res.status(400).json({

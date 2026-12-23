@@ -49,11 +49,8 @@ export default {
   name: "cek-pln-v2",
   aliases: [],
   description: "Cek Pln V2 (sumber: api.pitucode.com)",
-  category: "tools",
-  example: "/api/tools/cek-pln/v2?id=1",
   required: ["id"],
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-pln/v2",
   async execute({ req, res, ...params }) {
     if (!params.id) {
       return res.status(400).json({

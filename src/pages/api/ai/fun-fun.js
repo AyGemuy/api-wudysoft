@@ -517,13 +517,10 @@ export default {
   name: "fun-fun",
   aliases: [],
   description: "Fun Fun (sumber: funfun.art)",
-  category: "ai",
-  example: "/api/ai/fun-fun?action=txt2img",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["txt2img", "img2img", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/fun-fun",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

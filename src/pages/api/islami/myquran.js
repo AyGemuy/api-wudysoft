@@ -6,12 +6,9 @@ export default {
   name: "myquran",
   aliases: [],
   description: "Endpoint Myquran",
-  category: "islami",
-  example: "/api/islami/myquran?apiUrl=https%3A%2F%2Fexample.com",
   required: ["apiUrl"],
   optional: ["api", "path"],
   methods: ["GET", "POST"],
-  path: "/api/islami/myquran",
   async execute({ api = 1, path = "/sholat", method = "get", req, res, ...queryParams }) {
     const isCustomDomain = typeof api === "string" && api.includes(".");
     const apiUrl = isCustomDomain ? api : apiDomains[parseInt(api, 10)];

@@ -208,11 +208,8 @@ export default {
   name: "ninja-ai",
   aliases: [],
   description: "Ninja Ai (sumber: tasks-api.public.prod.myninja.ai)",
-  category: "ai",
-  example: "/api/ai/ninja-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ninja-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

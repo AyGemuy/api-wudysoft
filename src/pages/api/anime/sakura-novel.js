@@ -290,13 +290,10 @@ export default {
   name: "sakura-novel",
   aliases: ["/api/anime/sakuranovel"],
   description: "Sakuranovel (sumber: sakuranovel.id)",
-  category: "anime",
-  example: "/api/anime/sakura-novel?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail", "chapter", "genres", "novel_list"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/sakura-novel",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "chapter", "genres", "novel_list"];
     if (!action) {

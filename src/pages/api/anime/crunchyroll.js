@@ -1087,8 +1087,6 @@ export default {
   name: "crunchyroll",
   aliases: [],
   description: "Crunchyroll (sumber: beta-api.crunchyroll.com)",
-  category: "anime",
-  example: "/api/anime/crunchyroll?action=login",
   required: ["action"],
   optional: [
     "username",
@@ -1128,7 +1126,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/crunchyroll",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "login",

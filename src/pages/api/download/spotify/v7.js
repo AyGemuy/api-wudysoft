@@ -229,11 +229,8 @@ export default {
   name: "spotify-v7",
   aliases: [],
   description: "Spotify V7 (sumber: spotidown.me)",
-  category: "download",
-  example: "/api/download/spotify/v7?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/spotify/v7",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

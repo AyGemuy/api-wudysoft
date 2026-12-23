@@ -324,15 +324,12 @@ export default {
   name: "imagine-maker",
   aliases: ["/api/ai/imaginemaker"],
   description: "Imaginemaker (sumber: api.imaginemaker.org)",
-  category: "ai",
-  example: "/api/ai/imagine-maker?action=txt2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "templateId", "task_id"],
   options: {
     action: ["txt2vid", "img2vid", "img2img", "template2video", "template", "templateDetail", "status", "styles"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/imagine-maker",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

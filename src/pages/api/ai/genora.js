@@ -274,11 +274,8 @@ export default {
   name: "genora",
   aliases: [],
   description: "Genora (sumber: generic.mindlinktechnology.com)",
-  category: "ai",
-  example: "/api/ai/genora",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/genora",
   async execute({ req, res, ...params }) {
     const api = new Genora();
     try {

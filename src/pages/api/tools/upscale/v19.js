@@ -57,11 +57,8 @@ export default {
   name: "upscale-v19",
   aliases: [],
   description: "Upscale V19 (sumber: picupscaler.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v19?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v19",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

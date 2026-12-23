@@ -150,13 +150,10 @@ export default {
   name: "vider",
   aliases: [],
   description: "Vider (sumber: api.vider.ai)",
-  category: "ai",
-  example: "/api/ai/vider?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/vider",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

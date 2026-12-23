@@ -546,13 +546,10 @@ export default {
   name: "music-v49",
   aliases: [],
   description: "Music V49 (sumber: aisongmaker.io)",
-  category: "ai",
-  example: "/api/ai/music/v49?action=create",
   required: ["action"],
   optional: ["prompt", "lyrics", "text", "theme"],
   options: { action: ["create", "status", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v49",
   async execute({ action, req, res, ...params }) {
     const validActions = ["register", "create", "status", "lyrics"];
     if (!action) {

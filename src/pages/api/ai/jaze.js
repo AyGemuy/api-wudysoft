@@ -98,11 +98,8 @@ export default {
   name: "jaze",
   aliases: [],
   description: "Jaze (sumber: ai.jaze.top)",
-  category: "ai",
-  example: "/api/ai/jaze",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/jaze",
   async execute({ req, res }) {
     try {
       const { action, model = 1, prompt = "Halo", step: numSteps = 20 } = req.method === "GET" ? req.query : req.body;

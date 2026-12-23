@@ -189,13 +189,10 @@ export default {
   name: "rajabocil",
   aliases: [],
   description: "Rajabocil (sumber: rajabocil.com)",
-  category: "nsfw",
-  example: "/api/nsfw/rajabocil?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/rajabocil",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

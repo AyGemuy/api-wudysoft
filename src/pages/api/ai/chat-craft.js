@@ -105,11 +105,8 @@ export default {
   name: "chat-craft",
   aliases: ["/api/ai/chatcraft"],
   description: "Chatcraft (sumber: free-chatcraft-ai.deno.dev)",
-  category: "ai",
-  example: "/api/ai/chat-craft?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-craft",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

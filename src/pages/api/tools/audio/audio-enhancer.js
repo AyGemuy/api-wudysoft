@@ -70,11 +70,8 @@ export default {
   name: "audio-audio-enhancer",
   aliases: [],
   description: "Audio Audio Enhancer (sumber: audioenhancer.ai)",
-  category: "tools",
-  example: "/api/tools/audio/audio-enhancer?audioUrl=https%3A%2F%2Fexample.com",
   required: ["audioUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/audio/audio-enhancer",
   async execute({ req, res, ...params }) {
     if (!params.audioUrl) {
       return res.status(400).json({

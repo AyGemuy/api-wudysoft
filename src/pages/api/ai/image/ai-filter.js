@@ -353,13 +353,10 @@ export default {
   name: "image-ai-filter",
   aliases: [],
   description: "Image Ai Filter (sumber: aiease.ai)",
-  category: "ai",
-  example: "/api/ai/image/ai-filter?action=txt2img",
   required: ["action"],
   optional: ["input", "type"],
   options: { action: ["txt2img", "img2img", "style"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/image/ai-filter",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -403,11 +403,8 @@ export default {
   name: "gemini-v6",
   aliases: [],
   description: "Gemini V6 (sumber: ai.jaze.top)",
-  category: "ai",
-  example: "/api/ai/gemini/v6?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/v6",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

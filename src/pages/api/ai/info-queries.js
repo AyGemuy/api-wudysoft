@@ -49,11 +49,8 @@ export default {
   name: "info-queries",
   aliases: ["/api/ai/infoqueries"],
   description: "Infoqueries (sumber: infoqueries.com)",
-  category: "ai",
-  example: "/api/ai/info-queries?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/info-queries",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -146,11 +146,8 @@ export default {
   name: "tts-v13",
   aliases: ["/api/misc/tts/v13"],
   description: "Tts V13 (sumber: openai.fm)",
-  category: "sound",
-  example: "/api/sound/tts/v13?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v13",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

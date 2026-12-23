@@ -29,11 +29,8 @@ export default {
   name: "perchance-ai",
   aliases: ["/api/ai/perchanceai"],
   description: "Perchanceai (sumber: perchanceai.cc)",
-  category: "ai",
-  example: "/api/ai/perchance-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/perchance-ai",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

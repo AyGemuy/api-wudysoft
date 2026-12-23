@@ -3,11 +3,8 @@ export default {
   name: "video",
   aliases: [],
   description: "Video (sumber: tiktok-scraper7.p.rapidapi.com)",
-  category: "anime",
-  example: "/api/anime/video",
   required: [],
   methods: ["GET"],
-  path: "/api/anime/video",
   async execute({ req, res }) {
     const tikTokUserIds = [
       "6966254204646441989",

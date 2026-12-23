@@ -122,13 +122,10 @@ export default {
   name: "video-trytorial",
   aliases: [],
   description: "Video Trytorial (sumber: torial-website-backend-98830347369.us-central1.run.app)",
-  category: "ai",
-  example: "/api/ai/video/trytorial?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/trytorial",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

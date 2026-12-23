@@ -707,8 +707,6 @@ export default {
   name: "mureka",
   aliases: [],
   description: "Mureka (sumber: mureka.ai)",
-  category: "ai",
-  example: "/api/ai/mureka?action=reg_dev",
   required: ["action"],
   options: {
     action: [
@@ -732,7 +730,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/mureka",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

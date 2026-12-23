@@ -5,10 +5,8 @@ export default {
   aliases: [],
   description: "Endpoint Routes",
   category: "general",
-  example: "/api/routes",
   required: [],
   methods: ["GET"],
-  path: "/api/routes",
   async execute({ req, res }) {
     try {
       const paths = oa.getSpec().paths || {};

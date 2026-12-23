@@ -59,12 +59,9 @@ export default {
   name: "captcha",
   aliases: [],
   description: "Captcha (sumber: dummyimage.com)",
-  category: "maker",
-  example: "/api/maker/captcha?text=halo",
   required: ["text"],
   optional: ["version"],
   methods: ["GET", "POST"],
-  path: "/api/maker/captcha",
   async execute({ text, version = "1", req, res }) {
     const generator = new ImageGenerator();
 

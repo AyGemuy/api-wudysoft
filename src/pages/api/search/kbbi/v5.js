@@ -152,11 +152,8 @@ export default {
   name: "kbbi-v5",
   aliases: [],
   description: "Kbbi V5 (sumber: bizlab.co.id)",
-  category: "search",
-  example: "/api/search/kbbi/v5?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/kbbi/v5",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

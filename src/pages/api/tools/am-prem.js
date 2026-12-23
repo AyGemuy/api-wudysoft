@@ -313,11 +313,8 @@ export default {
   name: "am-prem",
   aliases: [],
   description: "Am Prem (sumber: kkjonaxnplurhbsplqrs.supabase.co)",
-  category: "tools",
-  example: "/api/tools/am-prem",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/am-prem",
   async execute({ req, res, ...params }) {
     const api = new AlightPremium();
     try {

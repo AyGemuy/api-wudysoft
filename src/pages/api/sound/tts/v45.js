@@ -326,13 +326,10 @@ export default {
   name: "tts-v45",
   aliases: ["/api/misc/tts/v45"],
   description: "Tts V45 (sumber: voxcloneai-backend-125302944202.us-central1.run.app)",
-  category: "sound",
-  example: "/api/sound/tts/v45?action=voice_list",
   required: ["action"],
   optional: ["text", "state"],
   options: { action: ["voice_list", "generate", "history"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v45",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "voice_list", "history"];
     if (!action) {

@@ -33,12 +33,9 @@ export default {
   name: "bing",
   aliases: [],
   description: "Bing (sumber: bingapis.com)",
-  category: "search",
-  example: "/api/search/bing",
   required: [],
   optional: ["query", "type", "count", "offset", "safeSearch"],
   methods: ["GET", "POST"],
-  path: "/api/search/bing",
   async execute({ query, type, count, offset, safeSearch, req, res, ...extraParams }) {
     try {
       const bingSearch = new BingSearch(apiKey);

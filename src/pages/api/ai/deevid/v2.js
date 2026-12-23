@@ -290,13 +290,10 @@ export default {
   name: "deevid-v2",
   aliases: [],
   description: "Deevid V2 (sumber: api.deevid.ai)",
-  category: "ai",
-  example: "/api/ai/deevid/v2",
   required: [],
   optional: ["action"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/deevid/v2",
   async execute({ req, res }) {
     const startTime = Date.now();
     console.log("\n========================================");

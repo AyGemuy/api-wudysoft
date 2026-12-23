@@ -61,12 +61,9 @@ export default {
   name: "iseehf",
   aliases: [],
   description: "Iseehf (sumber: iseehf-hf-llm-api.hf.space)",
-  category: "ai",
-  example: "/api/ai/iseehf",
   required: [],
   optional: ["action", "prompt", "model", "temperature", "top_p", "max_tokens", "use_cache", "stream"],
   methods: ["GET", "POST"],
-  path: "/api/ai/iseehf",
   async execute({
     action = "chat",
     prompt = "Hello, who are you?",

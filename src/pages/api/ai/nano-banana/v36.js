@@ -160,11 +160,8 @@ export default {
   name: "nano-banana-v36",
   aliases: [],
   description: "Nano Banana V36 (sumber: teravexa.com)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v36?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v36",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -248,13 +248,10 @@ export default {
   name: "total-free-ai",
   aliases: ["/api/ai/totalfreeai"],
   description: "Totalfreeai (sumber: totalfreeai.com)",
-  category: "ai",
-  example: "/api/ai/total-free-ai?action=txt2img",
   required: ["action"],
   optional: ["prompt", "faceUrl", "targetUrl", "imageUrl"],
   options: { action: ["txt2img", "chat", "swap", "img2stic"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/total-free-ai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

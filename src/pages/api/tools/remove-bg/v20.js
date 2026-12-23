@@ -68,11 +68,8 @@ export default {
   name: "remove-bg-v20",
   aliases: [],
   description: "Remove Bg V20 (sumber: background-remover.com)",
-  category: "tools",
-  example: "/api/tools/remove-bg/v20?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-bg/v20",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.imageUrl) {

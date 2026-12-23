@@ -100,11 +100,8 @@ export default {
   name: "youtube-v55",
   aliases: [],
   description: "Youtube V55 (sumber: ssyoutube.online)",
-  category: "download",
-  example: "/api/download/youtube/v55?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v55",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

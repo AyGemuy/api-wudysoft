@@ -133,12 +133,9 @@ export default {
   name: "meta",
   aliases: [],
   description: "Meta (sumber: i.ytimg.com)",
-  category: "music",
-  example: "/api/music/meta",
   required: [],
   optional: ["id", "list"],
   methods: ["GET"],
-  path: "/api/music/meta",
   async execute({ req, res }) {
     res.setHeader("Cache-Control", "public, s-maxage=1800, stale-while-revalidate=3600");
     const id = String(req.query.id || "");

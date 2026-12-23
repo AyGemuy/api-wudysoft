@@ -48,11 +48,9 @@ export default {
   name: "carbon-v2",
   aliases: [],
   description: "Carbon V2 (sumber: carbon-api.vercel.app)",
-  category: "maker",
-  example: "/api/maker/carbon/v2?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/maker/carbon/v2",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

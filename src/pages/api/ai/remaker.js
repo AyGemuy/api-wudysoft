@@ -166,13 +166,10 @@ export default {
   name: "remaker",
   aliases: [],
   description: "Remaker (sumber: remaker.ai)",
-  category: "ai",
-  example: "/api/ai/remaker?action=img2img",
   required: ["action"],
   optional: ["imageUrl", "prompt", "task_id"],
   options: { action: ["img2img", "txt2img", "img2img_status", "txt2img_status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/remaker",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

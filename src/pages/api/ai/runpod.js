@@ -357,13 +357,10 @@ export default {
   name: "runpod",
   aliases: [],
   description: "Runpod (sumber: api.runpod.ai)",
-  category: "ai",
-  example: "/api/ai/runpod?action=models",
   required: ["action"],
   optional: ["key", "api_key", "prompt", "model", "task_id"],
   options: { action: ["models", "generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/runpod",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "generate", "status"];
     if (!action) {

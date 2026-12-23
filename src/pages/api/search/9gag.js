@@ -33,11 +33,8 @@ export default {
   name: "9gag",
   aliases: [],
   description: "9gag (sumber: api.allorigins.win)",
-  category: "search",
-  example: "/api/search/9gag",
   required: [],
   methods: ["GET"],
-  path: "/api/search/9gag",
   async execute({ req, res }) {
     const pageParser = new NineGag();
     const { query, url } = req.query;

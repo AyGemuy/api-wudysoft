@@ -3,12 +3,9 @@ export default {
   name: "anqa",
   aliases: [],
   description: "Anqa (sumber: mpzxsmlptc4kfw5qw2h6nat6iu0hvxiw.lambda-url.us-east-2.on.aws)",
-  category: "ai",
-  example: "/api/ai/anqa",
   required: [],
   optional: ["prompt", "model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/anqa",
   async execute({ prompt = "Hello", model = "gpt-4o-mini", req, res }) {
     const validModels = ["gpt-3.5-turbo", "gpt-3.5-turbo-0125", "gpt-4o-mini", "gpt-4o"];
     if (!validModels.includes(model)) {

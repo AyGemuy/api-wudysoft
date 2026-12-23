@@ -418,14 +418,11 @@ export default {
   name: "thehive",
   aliases: [],
   description: "Thehive (sumber: portal.thehive.ai)",
-  category: "ai",
-  example: "/api/ai/thehive?action=register",
   required: ["action"],
   optional: ["prompt", "key"],
   options: { action: ["register", "generate", "list_key", "profile", "del_key"] },
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/ai/thehive",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

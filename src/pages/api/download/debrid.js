@@ -246,11 +246,8 @@ export default {
   name: "debrid",
   aliases: [],
   description: "Debrid (sumber: maxdebrid.com)",
-  category: "download",
-  example: "/api/download/debrid?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/debrid",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

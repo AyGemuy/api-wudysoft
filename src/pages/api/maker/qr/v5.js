@@ -78,13 +78,10 @@ export default {
   name: "qr-v5",
   aliases: [],
   description: "Qr V5 (sumber: api.qrserver.com)",
-  category: "maker",
-  example: "/api/maker/qr/v5?action=create",
   required: ["action"],
   optional: ["data", "url", "base64Image"],
   options: { action: ["create", "read"] },
   methods: ["GET", "POST"],
-  path: "/api/maker/qr/v5",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

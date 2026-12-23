@@ -60,11 +60,8 @@ export default {
   name: "fsymbol",
   aliases: [],
   description: "Fsymbol (sumber: fsymbols.com)",
-  category: "tools",
-  example: "/api/tools/fsymbol?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/fsymbol",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

@@ -110,11 +110,8 @@ export default {
   name: "canvafy-top",
   aliases: [],
   description: "Endpoint Canvafy Top",
-  category: "canvas",
-  example: "/api/canvas/canvafy/top",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/top",
   async execute({ req, res }) {
     const topGenerator = new TopImageGenerator();
     try {

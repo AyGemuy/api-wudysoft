@@ -111,13 +111,10 @@ export default {
   name: "group-tg-v5",
   aliases: [],
   description: "Group Tg V5 (sumber: typesense.tlgrm.app)",
-  category: "search",
-  example: "/api/search/group-tg/v5?action=search",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["search", "feed", "recent"] },
   methods: ["GET", "POST"],
-  path: "/api/search/group-tg/v5",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

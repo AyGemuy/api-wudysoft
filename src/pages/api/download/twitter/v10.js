@@ -83,11 +83,8 @@ export default {
   name: "twitter-v10",
   aliases: [],
   description: "Twitter V10 (sumber: savetwitter.net)",
-  category: "download",
-  example: "/api/download/twitter/v10?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/twitter/v10",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

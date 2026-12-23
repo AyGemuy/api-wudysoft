@@ -535,11 +535,8 @@ export default {
   name: "deep-spicy",
   aliases: ["/api/ai/deepspicy"],
   description: "Deepspicy (sumber: deepspicy.com)",
-  category: "ai",
-  example: "/api/ai/deep-spicy?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deep-spicy",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

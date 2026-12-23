@@ -258,11 +258,8 @@ export default {
   name: "youtube-v47",
   aliases: [],
   description: "Youtube V47 (sumber: y2mate.online)",
-  category: "download",
-  example: "/api/download/youtube/v47",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v47",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

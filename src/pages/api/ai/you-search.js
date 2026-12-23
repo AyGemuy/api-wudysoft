@@ -66,11 +66,8 @@ export default {
   name: "you-search",
   aliases: ["/api/ai/yousearch"],
   description: "Yousearch (sumber: app.yoursearch.ai)",
-  category: "ai",
-  example: "/api/ai/you-search?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/you-search",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -189,11 +189,8 @@ export default {
   name: "translate-v11",
   aliases: [],
   description: "Translate V11 (sumber: deeptranslate.ai)",
-  category: "tools",
-  example: "/api/tools/translate/v11?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/translate/v11",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

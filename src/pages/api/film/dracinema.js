@@ -446,13 +446,10 @@ export default {
   name: "dracinema",
   aliases: [],
   description: "Dracinema (sumber: dracinema.com)",
-  category: "film",
-  example: "/api/film/dracinema?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail", "chapter", "category"] },
   methods: ["GET", "POST"],
-  path: "/api/film/dracinema",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "chapter", "category"];
     if (!action) {

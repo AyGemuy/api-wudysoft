@@ -67,11 +67,8 @@ export default {
   name: "soundcloud-v5",
   aliases: [],
   description: "Soundcloud V5 (sumber: forhub.io)",
-  category: "download",
-  example: "/api/download/soundcloud/v5",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v5",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

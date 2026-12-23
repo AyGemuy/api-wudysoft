@@ -391,11 +391,8 @@ export default {
   name: "mistral",
   aliases: [],
   description: "Mistral (sumber: chat.mistral.ai)",
-  category: "ai",
-  example: "/api/ai/mistral?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/mistral",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

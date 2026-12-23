@@ -105,11 +105,9 @@ export default {
   name: "brainrot-v1",
   aliases: [],
   description: "Brainrot V1 (sumber: overchat.ai)",
-  category: "ai",
-  example: "/api/ai/brainrot/v1?idea=test",
+  example: "?idea=test",
   required: ["idea"],
   methods: ["GET", "POST"],
-  path: "/api/ai/brainrot/v1",
   async execute({ req, res, ...params }) {
     if (!params.idea) {
       return res.status(400).json({

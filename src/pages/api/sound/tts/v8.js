@@ -87,13 +87,10 @@ export default {
   name: "tts-v8",
   aliases: ["/api/misc/tts/v8"],
   description: "Tts V8 (sumber: relikt-sweng465.vercel.app)",
-  category: "sound",
-  example: "/api/sound/tts/v8",
   required: [],
   optional: ["action", "url", "type", "voiceId", "text"],
   options: { action: ["voice", "model", "tts"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v8",
   async execute({ action, url, type, id: voiceId, text, req, res }) {
     const voiceAPI = new VoiceAPI();
     try {

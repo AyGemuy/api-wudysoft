@@ -22,9 +22,7 @@ export default {
   aliases: [],
   description: "Statistik hit per user/kategori",
   category: "system",
-  example: "/api/stats/hits",
   required: [],
-  path: "/api/stats/hits",
   limit: {
     skip: function () {
       return true;

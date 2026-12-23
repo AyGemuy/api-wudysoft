@@ -420,12 +420,9 @@ export default {
   name: "stable-ai",
   aliases: [],
   description: "Stable Ai (sumber: api2.ashirwadinfotech.com)",
-  category: "ai",
-  example: "/api/ai/stable-ai?action=generate",
   required: ["action"],
   options: { action: ["generate", "claim", "status", "models", "profile"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/stable-ai",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = ["generate", "claim", "status", "models", "profile"];

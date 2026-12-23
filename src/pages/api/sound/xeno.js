@@ -29,11 +29,8 @@ export default {
   name: "xeno",
   aliases: [],
   description: "Xeno (sumber: xeno-canto.org)",
-  category: "sound",
-  example: "/api/sound/xeno",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/xeno",
   async execute({ req, res, ...params }) {
     try {
       const api = new XenoCanto();

@@ -108,11 +108,8 @@ export default {
   name: "image-mjai",
   aliases: [],
   description: "Image Mjai (sumber: mjaiserver.erweima.ai)",
-  category: "ai",
-  example: "/api/ai/image/mjai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/mjai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -73,11 +73,8 @@ export default {
   name: "calopal",
   aliases: [],
   description: "Calopal (sumber: api.calopal.ai)",
-  category: "ai",
-  example: "/api/ai/calopal?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/ai/calopal",
   async execute({ req, res }) {
     const method = req.method;
     const { prompt: text, assistant } = method === "POST" ? req.body : req.query;

@@ -177,14 +177,11 @@ class ImageDescriber {
   }
 }
 export default {
-  name: "img2prompt-v8",
+  name: "img-2-prompt-v8",
   aliases: ["/api/ai/img2prompt/v8"],
-  description: "Img2prompt V8 (sumber: imagedescriber.app)",
-  category: "ai",
-  example: "/api/ai/img-2-prompt/v8?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Img 2 Prompt V8 (sumber: imagedescriber.app)",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-2-prompt/v8",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

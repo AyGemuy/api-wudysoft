@@ -28,12 +28,9 @@ export default {
   name: "opengpt",
   aliases: [],
   description: "Opengpt (sumber: open-gpt.app)",
-  category: "ai",
-  example: "/api/ai/opengpt",
   required: [],
   optional: ["prompt", "uid"],
   methods: ["GET", "POST"],
-  path: "/api/ai/opengpt",
   async execute({ prompt, uid, req, res }) {
     if (!(prompt, uid))
       return res.status(400).json({

@@ -92,13 +92,10 @@ export default {
   name: "music-v25",
   aliases: [],
   description: "Music V25 (sumber: aisongcreator.ai)",
-  category: "ai",
-  example: "/api/ai/music/v25?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v25",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

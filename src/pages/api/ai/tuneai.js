@@ -54,12 +54,9 @@ export default {
   name: "tuneai",
   aliases: [],
   description: "Tuneai (sumber: chat.tune.app)",
-  category: "ai",
-  example: "/api/ai/tuneai",
   required: [],
   optional: ["prompt", "profile", "model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/tuneai",
   async execute({ prompt, profile, model, req, res }) {
     if (!(prompt || profile || model))
       return res.status(400).json({

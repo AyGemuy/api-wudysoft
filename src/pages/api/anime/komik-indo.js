@@ -129,11 +129,8 @@ export default {
   name: "komik-indo",
   aliases: ["/api/anime/komikindo"],
   description: "Komikindo (sumber: komikindo.wtf)",
-  category: "anime",
-  example: "/api/anime/komik-indo",
   required: [],
   methods: ["GET"],
-  path: "/api/anime/komik-indo",
   async execute({ req, res }) {
     const { method, query } = req;
     const komikindo = new Komikindo();

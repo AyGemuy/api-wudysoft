@@ -60,12 +60,10 @@ export default {
   name: "v1",
   aliases: [],
   description: "V1 (sumber: scraping-berita.vercel.app)",
-  category: "news",
-  example: "/api/news/v1?news=test&type=test",
+  example: "?news=test&type=test",
   required: ["news", "type"],
   optional: ["slug"],
   methods: ["GET", "POST"],
-  path: "/api/news/v1",
   async execute({ news, type, slug, req, res }) {
     if (!news || !type)
       return res.status(400).json({

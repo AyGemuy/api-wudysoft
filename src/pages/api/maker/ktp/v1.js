@@ -108,11 +108,8 @@ export default {
   name: "ktp-v1",
   aliases: [],
   description: "Endpoint Ktp V1",
-  category: "maker",
-  example: "/api/maker/ktp/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/ktp/v1",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

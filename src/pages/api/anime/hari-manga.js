@@ -95,13 +95,10 @@ export default {
   name: "hari-manga",
   aliases: ["/api/anime/harimanga"],
   description: "Harimanga (sumber: harimanga.me)",
-  category: "anime",
-  example: "/api/anime/hari-manga",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["latest", "search", "detail", "chapters"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/hari-manga",
   async execute({ action, query, url, req, res }) {
     const harimanga = new Harimanga();
     try {

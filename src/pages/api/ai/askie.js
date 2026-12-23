@@ -544,11 +544,8 @@ export default {
   name: "askie",
   aliases: [],
   description: "Askie (sumber: sbenodiz.uk.auth0.com)",
-  category: "ai",
-  example: "/api/ai/askie",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/askie",
   async execute({ req, res, ...params }) {
     const api = new AskieClient();
     try {

@@ -157,13 +157,10 @@ export default {
   name: "v34",
   aliases: [],
   description: "V34 (sumber: web2.temp-mail.org)",
-  category: "mails",
-  example: "/api/mails/v34?action=create",
   required: ["action"],
   optional: ["token"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v34",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

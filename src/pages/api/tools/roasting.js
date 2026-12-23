@@ -130,11 +130,9 @@ export default {
   name: "roasting",
   aliases: [],
   description: "Roasting (sumber: akhirpetang.vercel.app)",
-  category: "tools",
-  example: "/api/tools/roasting?name=Wudysoft&type=test",
+  example: "?name=Wudysoft&type=test",
   required: ["name", "type"],
   methods: ["GET", "POST"],
-  path: "/api/tools/roasting",
   async execute({ name, type, req, res }) {
     if (!name || !type) {
       return res.status(400).json({

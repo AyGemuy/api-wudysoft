@@ -3,12 +3,10 @@ export default {
   name: "spam-ngl",
   aliases: [],
   description: "Spam Ngl (sumber: ngl.link)",
-  category: "tools",
-  example: "/api/tools/spam-ngl?username=Wudysoft&message=halo",
+  example: "?username=Wudysoft&message=halo",
   required: ["username", "message"],
   optional: ["count"],
   methods: ["GET", "POST"],
-  path: "/api/tools/spam-ngl",
   async execute({ name: username, message, count = 500, req, res }) {
     if (!username || !message) {
       return res.status(400).json({

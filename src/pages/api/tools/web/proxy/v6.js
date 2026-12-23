@@ -62,12 +62,9 @@ export default {
   name: "web-proxy-v6",
   aliases: [],
   description: "Web Proxy V6 (sumber: apius.reqbin.com)",
-  category: "tools",
-  example: "/api/tools/web/proxy/v6?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["body", "headers"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/proxy/v6",
   async execute({ url, body, method, headers, req, res }) {
     if (!url) {
       return res.status(400).json({

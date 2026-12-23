@@ -2,11 +2,8 @@ export default {
   name: "lengkapi-kalimat",
   aliases: [],
   description: "Lengkapi Kalimat (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/lengkapi-kalimat",
   required: [],
   methods: ["GET"],
-  path: "/api/game/lengkapi-kalimat",
   async execute({ req, res }) {
     try {
       const src = await (

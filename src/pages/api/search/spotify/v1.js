@@ -67,13 +67,10 @@ export default {
   name: "spotify-v1",
   aliases: [],
   description: "Spotify V1 (sumber: open.spotify.com)",
-  category: "search",
-  example: "/api/search/spotify/v1",
   required: [],
   optional: ["action", "query", "type", "limit", "url"],
   options: { action: ["search", "track"] },
   methods: ["GET", "POST"],
-  path: "/api/search/spotify/v1",
   async execute({ action, query, type = "track", limit = 10, url, req, res }) {
     const spotify = new Spotify();
     try {

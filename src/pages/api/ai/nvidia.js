@@ -101,11 +101,8 @@ export default {
   name: "nvidia",
   aliases: [],
   description: "Nvidia (sumber: api.ngc.nvidia.com)",
-  category: "ai",
-  example: "/api/ai/nvidia?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nvidia",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

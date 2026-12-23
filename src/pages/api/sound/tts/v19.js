@@ -146,13 +146,10 @@ export default {
   name: "tts-v19",
   aliases: ["/api/misc/tts/v19"],
   description: "Tts V19 (sumber: voiceover-demo-server--us-central1-5hlswwmzra-uc.a.run.app)",
-  category: "sound",
-  example: "/api/sound/tts/v19?action=list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["list", "create"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v19",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

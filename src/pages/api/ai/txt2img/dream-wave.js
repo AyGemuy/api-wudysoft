@@ -191,16 +191,13 @@ class DreamwaveAI {
   }
 }
 export default {
-  name: "txt2img-dreamwave",
+  name: "txt2img-dream-wave",
   aliases: ["/api/ai/txt2img/dreamwave"],
-  description: "Txt2img Dreamwave (sumber: dreamwave.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/dream-wave?action=create",
+  description: "Txt2img Dream Wave (sumber: dreamwave.ai)",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/dream-wave",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -122,11 +122,8 @@ export default {
   name: "v3",
   aliases: [],
   description: "V3 (sumber: baguspulsa.com)",
-  category: "top-up",
-  example: "/api/top-up/v3",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/top-up/v3",
   async execute({ req, res }) {
     const { action, ...body } = req.method === "POST" ? req.body : req.query;
     const api = new BagusPulsaService();

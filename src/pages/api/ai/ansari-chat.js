@@ -33,11 +33,8 @@ export default {
   name: "ansari-chat",
   aliases: [],
   description: "Ansari Chat (sumber: api.ansari.chat)",
-  category: "ai",
-  example: "/api/ai/ansari-chat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ansari-chat",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

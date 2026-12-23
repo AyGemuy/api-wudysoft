@@ -266,14 +266,11 @@ class DeepFakeAPI {
   }
 }
 export default {
-  name: "deepfakemaker-cloth-change",
+  name: "deepfake-maker-cloth-change",
   aliases: ["/api/ai/deepfakemaker/cloth-change"],
-  description: "Deepfakemaker Cloth Change (sumber: api.deepfakemaker.io)",
-  category: "ai",
-  example: "/api/ai/deepfake-maker/cloth-change?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Deepfake Maker Cloth Change (sumber: api.deepfakemaker.io)",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepfake-maker/cloth-change",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

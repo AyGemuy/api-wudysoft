@@ -164,11 +164,8 @@ export default {
   name: "kbbi-v3",
   aliases: [],
   description: "Kbbi V3 (sumber: typoonline.com)",
-  category: "search",
-  example: "/api/search/kbbi/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/kbbi/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

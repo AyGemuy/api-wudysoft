@@ -87,11 +87,8 @@ export default {
   name: "all-v7",
   aliases: [],
   description: "All V7 (sumber: shuiyinla.com)",
-  category: "download",
-  example: "/api/download/all/v7?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v7",
   async execute({ req, res }) {
     const url = req.method === "GET" ? req.query.url : req.body.url;
     if (!url) {

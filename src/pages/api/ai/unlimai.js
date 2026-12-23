@@ -74,11 +74,8 @@ export default {
   name: "unlimai",
   aliases: [],
   description: "Unlimai (sumber: api.unlimai.space)",
-  category: "ai",
-  example: "/api/ai/unlimai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/unlimai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

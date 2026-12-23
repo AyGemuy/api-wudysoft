@@ -32,11 +32,8 @@ export default {
   name: "instagram-v14",
   aliases: [],
   description: "Instagram V14 (sumber: reelsdownloader.socialplug.io)",
-  category: "download",
-  example: "/api/download/instagram/v14?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v14",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

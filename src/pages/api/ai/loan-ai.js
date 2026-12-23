@@ -153,11 +153,8 @@ export default {
   name: "loan-ai",
   aliases: [],
   description: "Loan Ai (sumber: chat-loan-ai-640216591025.asia-northeast1.run.app)",
-  category: "ai",
-  example: "/api/ai/loan-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/loan-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

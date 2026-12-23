@@ -243,13 +243,10 @@ export default {
   name: "v23",
   aliases: [],
   description: "V23 (sumber: api.tempamail.com)",
-  category: "mails",
-  example: "/api/mails/v23",
   required: [],
   optional: ["action", "alias", "uuid", "email_id"],
   options: { action: ["create", "custom", "messages", "domains", "delete"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v23",
   async execute({ action, req, res, ...params }) {
     const api = new TempamailAPI();
     try {

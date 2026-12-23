@@ -199,13 +199,10 @@ export default {
   name: "alice-ai",
   aliases: [],
   description: "Alice Ai (sumber: prod.aliceprj.com)",
-  category: "ai",
-  example: "/api/ai/alice-ai?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/alice-ai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

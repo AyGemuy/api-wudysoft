@@ -523,15 +523,12 @@ class FishAudio {
 }
 
 export default {
-  name: "voice-fishaudio",
+  name: "voice-fish-audio",
   aliases: ["/api/misc/voice/fish-audio","/api/misc/voice/fishaudio"],
-  description: "Voice Fishaudio (sumber: fishaudiobackend-production.up.railway.app)",
-  category: "sound",
-  example: "/api/sound/voice/fish-audio?action=reg_dev",
+  description: "Voice Fish Audio (sumber: fishaudiobackend-production.up.railway.app)",
   required: ["action"],
   options: { action: ["reg_dev", "list_voice", "search_voice", "voice_detail", "tts"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/voice/fish-audio",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

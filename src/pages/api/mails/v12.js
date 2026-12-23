@@ -206,13 +206,10 @@ export default {
   name: "v12",
   aliases: [],
   description: "V12 (sumber: mailticking.com)",
-  category: "mails",
-  example: "/api/mails/v12",
   required: [],
   optional: ["action", "email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v12",
   async execute({ action, req, res, ...params }) {
     const client = new MailTickingAPI();
     try {

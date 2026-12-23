@@ -73,11 +73,8 @@ export default {
   name: "brainly-v2",
   aliases: [],
   description: "Brainly V2 (sumber: brainly.com)",
-  category: "search",
-  example: "/api/search/brainly/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/brainly/v2",
   async execute({ req, res }) {
     if (req.method === "GET") {
       const { query, limit } = req.method === "GET" ? req.query : req.body;

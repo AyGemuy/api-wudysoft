@@ -166,11 +166,8 @@ export default {
   name: "riafy",
   aliases: [],
   description: "Riafy (sumber: forking.riafy.in)",
-  category: "tools",
-  example: "/api/tools/riafy",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/riafy",
   async execute({ req, res, ...params }) {
     const api = new RiafyEnhancer();
     try {

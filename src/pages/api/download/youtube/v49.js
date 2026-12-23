@@ -300,11 +300,8 @@ export default {
   name: "youtube-v49",
   aliases: [],
   description: "Youtube V49 (sumber: y2mate.nu)",
-  category: "download",
-  example: "/api/download/youtube/v49",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v49",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

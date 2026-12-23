@@ -66,11 +66,8 @@ export default {
   name: "web-proxy-v7",
   aliases: [],
   description: "Web Proxy V7 (sumber: developer.iplocation.net)",
-  category: "tools",
-  example: "/api/tools/web/proxy/v7?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/proxy/v7",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

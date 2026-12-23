@@ -146,11 +146,9 @@ export default {
   name: "mlbb-v2",
   aliases: [],
   description: "Mlbb V2 (sumber: kevinstoree.id)",
-  category: "stalker",
-  example: "/api/stalker/mlbb/v2?uid=test&zone=test",
+  example: "?uid=test&zone=test",
   required: ["uid", "zone"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/mlbb/v2",
   async execute({ req, res, ...params }) {
     if (!params.uid || !params.zone) {
       return res.status(400).json({

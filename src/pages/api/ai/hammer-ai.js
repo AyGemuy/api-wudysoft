@@ -106,13 +106,10 @@ export default {
   name: "hammer-ai",
   aliases: [],
   description: "Hammer Ai (sumber: hammerai.com)",
-  category: "ai",
-  example: "/api/ai/hammer-ai?action=chat",
   required: ["action"],
   optional: ["prompt", "query"],
   options: { action: ["chat", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/hammer-ai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

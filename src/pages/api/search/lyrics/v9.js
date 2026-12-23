@@ -95,11 +95,8 @@ export default {
   name: "lyrics-v9",
   aliases: [],
   description: "Lyrics V9 (sumber: azlyrics.com)",
-  category: "search",
-  example: "/api/search/lyrics/v9",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v9",
   async execute({ req, res }) {
     try {
       const { query, url, search } = req.method === "GET" ? req.query : req.body;

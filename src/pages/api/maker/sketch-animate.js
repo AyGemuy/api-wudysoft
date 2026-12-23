@@ -235,11 +235,8 @@ export default {
   name: "sketch-animate",
   aliases: [],
   description: "Sketch Animate (sumber: production-sketch-api.metademolab.com)",
-  category: "maker",
-  example: "/api/maker/sketch-animate?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/maker/sketch-animate",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

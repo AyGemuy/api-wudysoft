@@ -52,11 +52,8 @@ export default {
   name: "sfile-v1",
   aliases: [],
   description: "Sfile V1 (sumber: sfile.co)",
-  category: "search",
-  example: "/api/search/sfile/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/sfile/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

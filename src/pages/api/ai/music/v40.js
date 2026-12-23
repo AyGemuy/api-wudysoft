@@ -161,13 +161,10 @@ export default {
   name: "music-v40",
   aliases: [],
   description: "Music V40 (sumber: api.songgenerator.org)",
-  category: "ai",
-  example: "/api/ai/music/v40?action=create",
   required: ["action"],
   optional: ["prompt", "state"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v40",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status"];
     if (!action) {

@@ -279,11 +279,8 @@ export default {
   name: "translapp",
   aliases: [],
   description: "Translapp (sumber: translapp.info)",
-  category: "ai",
-  example: "/api/ai/translapp",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/translapp",
   async execute({ req, res, ...params }) {
     const api = new GalaxyAI();
     try {

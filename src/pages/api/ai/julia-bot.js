@@ -72,11 +72,8 @@ export default {
   name: "julia-bot",
   aliases: ["/api/ai/juliabot"],
   description: "Juliabot (sumber: core.juliabot.com)",
-  category: "ai",
-  example: "/api/ai/julia-bot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/julia-bot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

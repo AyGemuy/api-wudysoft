@@ -322,8 +322,6 @@ export default {
   name: "tools",
   aliases: [],
   description: "Tools (sumber: api.elevenlabs.io)",
-  category: "search",
-  example: "/api/search/tools?action=ssweb",
   required: ["action"],
   optional: ["query", "url", "device", "type", "input", "code", "model", "voice"],
   options: {
@@ -343,7 +341,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/search/tools",
   async execute({ action, query, url, device, type, input, code, model, voice, req, res }) {
     const tools = new Tools();
     if (!action) {

@@ -5,12 +5,9 @@ export default {
   name: "gptbest",
   aliases: [],
   description: "Endpoint Gptbest",
-  category: "ai",
-  example: "/api/ai/gptbest?input_url=https%3A%2F%2Fexample.com",
   required: ["input_url"],
   optional: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gptbest",
   async execute({ prompt = "Describe this", input_url, req, res }) {
     if (!input_url) {
       return res.status(400).json({

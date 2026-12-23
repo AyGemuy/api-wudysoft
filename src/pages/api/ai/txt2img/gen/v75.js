@@ -5517,12 +5517,9 @@ export default {
   name: "txt2img-gen-v75",
   aliases: [],
   description: "Txt2img Gen V75 (sumber: kalon.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v75",
   required: [],
   optional: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v75",
   async execute({ req, res, ...params }) {
     if (!params?.prompt) {
       return res.status(400).json({

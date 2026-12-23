@@ -136,13 +136,10 @@ export default {
   name: "apkmody",
   aliases: [],
   description: "Apkmody (sumber: apkmody.com)",
-  category: "apps",
-  example: "/api/apps/apkmody?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/apkmody",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

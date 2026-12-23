@@ -333,13 +333,10 @@ export default {
   name: "tokusatsu",
   aliases: [],
   description: "Tokusatsu (sumber: tokusatsuindo.com)",
-  category: "anime",
-  example: "/api/anime/tokusatsu?action=list",
   required: ["action"],
   optional: ["url", "query"],
   options: { action: ["list", "detail", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/tokusatsu",
   async execute({ action, req, res, ...params }) {
     const validActions = ["list", "detail", "search"];
     if (!action) {

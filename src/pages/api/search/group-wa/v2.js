@@ -77,11 +77,8 @@ export default {
   name: "group-wa-v2",
   aliases: [],
   description: "Group Wa V2 (sumber: wpgroups.net)",
-  category: "search",
-  example: "/api/search/group-wa/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-wa/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

@@ -111,11 +111,9 @@ export default {
   name: "jarak-v3",
   aliases: [],
   description: "Jarak V3 (sumber: geocoding-api.open-meteo.com)",
-  category: "tools",
-  example: "/api/tools/jarak/v3?from=test&to=test",
+  example: "?from=test&to=test",
   required: ["from", "to"],
   methods: ["GET", "POST"],
-  path: "/api/tools/jarak/v3",
   async execute({ from, to, req, res }) {
     if (!from || !to)
       return res.status(400).json({

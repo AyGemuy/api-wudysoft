@@ -152,11 +152,8 @@ export default {
   name: "super-meme",
   aliases: ["/api/search/supermeme"],
   description: "Supermeme (sumber: hlhmmkpugruknefsttlr.supabase.co)",
-  category: "search",
-  example: "/api/search/super-meme?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/search/super-meme",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

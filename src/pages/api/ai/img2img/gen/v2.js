@@ -265,13 +265,10 @@ export default {
   name: "img2img-gen-v2",
   aliases: [],
   description: "Img2img Gen V2 (sumber: nano-banana-ai.org)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v2?action=create",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

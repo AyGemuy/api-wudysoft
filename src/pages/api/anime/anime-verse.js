@@ -442,8 +442,7 @@ export default {
   name: "animelovers",
   aliases: ["/api/anime/anime","/api/anime/animelovers","/api/anime/animeverse"],
   description: "AnimeLovers V3 API (sumber: api.animeverse.id)",
-  category: "anime",
-  example: "/api/anime/anime-verse?action=home&limit=10",
+  example: "?action=home&limit=10",
   required: ["action"],
   options: {
     action: [
@@ -464,7 +463,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/anime-verse",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "home",

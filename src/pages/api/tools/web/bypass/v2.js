@@ -59,11 +59,8 @@ export default {
   name: "web-bypass-v2",
   aliases: [],
   description: "Web Bypass V2 (sumber: traffic123.net)",
-  category: "tools",
-  example: "/api/tools/web/bypass/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET"],
-  path: "/api/tools/web/bypass/v2",
   async execute({ req, res }) {
     const { url, type = "linkvertise" } = req.query;
     if (!url) {

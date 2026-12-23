@@ -176,11 +176,8 @@ export default {
   name: "aiserv",
   aliases: [],
   description: "Aiserv (sumber: aiserv.org)",
-  category: "ai",
-  example: "/api/ai/aiserv?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aiserv",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

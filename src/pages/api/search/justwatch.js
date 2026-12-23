@@ -1209,8 +1209,7 @@ export default {
   name: "justwatch",
   aliases: ["jw", "where_to_watch"],
   description: "JustWatch Catalog, Search, Offers, Providers, Charts & People API (sumber: apis.justwatch.com)",
-  category: "search",
-  example: "/api/search/justwatch?action=search&q=naruto&country=ID&first=5&with_offers=true",
+  example: "?action=search&q=naruto&country=ID&first=5&with_offers=true",
   required: ["action"],
   options: {
     action: [
@@ -1243,7 +1242,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/search/justwatch",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "search",

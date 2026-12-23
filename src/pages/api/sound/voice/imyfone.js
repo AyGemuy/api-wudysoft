@@ -311,12 +311,9 @@ export default {
   name: "voice-imyfone",
   aliases: ["/api/misc/voice/imyfone"],
   description: "Voice Imyfone (sumber: tts-voxbox-api.imyfone.com)",
-  category: "sound",
-  example: "/api/sound/voice/imyfone?action=search_tts",
   required: ["action"],
   options: { action: ["search_tts", "create_tts", "search_voice", "create_voice"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/voice/imyfone",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

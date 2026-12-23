@@ -29,11 +29,8 @@ export default {
   name: "anime-v3",
   aliases: [],
   description: "Anime V3 (sumber: animequotes.ncoll-central.com)",
-  category: "quotes",
-  example: "/api/quotes/anime/v3",
   required: [],
   methods: ["GET"],
-  path: "/api/quotes/anime/v3",
   async execute({ req, res }) {
     const quote = new AnimeQuotes();
     try {

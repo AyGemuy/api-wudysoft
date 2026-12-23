@@ -78,12 +78,9 @@ export default {
   name: "upscale-v7",
   aliases: [],
   description: "Upscale V7 (sumber: ihancer.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v7?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["type", "level"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v7",
   async execute({ url, type = 2, level = "low", req, res }) {
     if (!url) {
       return res.status(400).json({

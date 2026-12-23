@@ -348,12 +348,9 @@ export default {
   name: "short-link-v1",
   aliases: [],
   description: "Short Link V1 (sumber: tinyurl.com)",
-  category: "tools",
-  example: "/api/tools/short-link/v1",
   required: [],
   optional: ["url", "type"],
   methods: ["GET", "POST"],
-  path: "/api/tools/short-link/v1",
   async execute({ url, type, req, res }) {
     if (!(url || type))
       return res.status(400).json({

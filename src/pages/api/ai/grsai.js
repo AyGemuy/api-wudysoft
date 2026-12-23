@@ -259,13 +259,10 @@ export default {
   name: "grsai",
   aliases: [],
   description: "Grsai (sumber: api.grsai.com)",
-  category: "ai",
-  example: "/api/ai/grsai?action=chat",
   required: ["action"],
   optional: ["prompt", "id"],
   options: { action: ["chat", "draw", "nano", "sora", "veo", "flux", "imagen", "result"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/grsai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

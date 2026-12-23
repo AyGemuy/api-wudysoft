@@ -216,13 +216,10 @@ export default {
   name: "rule34-v1",
   aliases: [],
   description: "Rule34 V1 (sumber: rule34video.com)",
-  category: "nsfw",
-  example: "/api/nsfw/rule34/v1?action=latest",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["latest", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/rule34/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = ["latest", "search", "detail"];
     if (!action) {

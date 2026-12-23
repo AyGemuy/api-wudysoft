@@ -81,13 +81,10 @@ export default {
   name: "video-v20",
   aliases: [],
   description: "Video V20 (sumber: ai-sora2studio-production.up.railway.app)",
-  category: "ai",
-  example: "/api/ai/video/v20?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v20",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

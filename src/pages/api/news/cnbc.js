@@ -75,11 +75,8 @@ export default {
   name: "cnbc",
   aliases: [],
   description: "Cnbc (sumber: cnbcindonesia.com)",
-  category: "news",
-  example: "/api/news/cnbc",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/cnbc",
   async execute({ req, res, ...params }) {
     const scraper = new CnbcNews();
     try {

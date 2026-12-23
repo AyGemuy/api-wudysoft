@@ -116,11 +116,8 @@ export default {
   name: "think-any",
   aliases: ["/api/ai/thinkany"],
   description: "Thinkany (sumber: thinkany.ai)",
-  category: "ai",
-  example: "/api/ai/think-any?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/think-any",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

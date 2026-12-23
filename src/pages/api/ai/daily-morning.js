@@ -230,11 +230,9 @@ export default {
   name: "daily-morning",
   aliases: ["/api/ai/dailymorning"],
   description: "Dailymorning (sumber: ghibli.dailymorningupdate.com)",
-  category: "ai",
-  example: "/api/ai/daily-morning?mode=test",
+  example: "?mode=test",
   required: ["mode"],
   methods: ["GET", "POST"],
-  path: "/api/ai/daily-morning",
   async execute({ req, res, ...params }) {
     if (!params.mode) {
       return res.status(400).json({

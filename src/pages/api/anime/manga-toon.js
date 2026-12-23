@@ -540,8 +540,6 @@ export default {
   name: "manga-toon",
   aliases: ["/api/anime/mangatoon"],
   description: "Mangatoon (sumber: sg.mangatoon.mobi)",
-  category: "anime",
-  example: "/api/anime/manga-toon?action=home",
   required: ["action"],
   options: {
     action: [
@@ -571,7 +569,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/manga-toon",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

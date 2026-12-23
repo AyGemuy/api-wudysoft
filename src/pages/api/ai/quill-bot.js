@@ -682,11 +682,8 @@ export default {
   name: "quill-bot",
   aliases: ["/api/ai/quillbot"],
   description: "Quillbot (sumber: quillbot.com)",
-  category: "ai",
-  example: "/api/ai/quill-bot",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/quill-bot",
   async execute({ req, res, ...params }) {
     const api = new QuillbotChat();
     try {

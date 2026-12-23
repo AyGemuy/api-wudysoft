@@ -88,11 +88,8 @@ export default {
   name: "codeimg",
   aliases: [],
   description: "Codeimg (sumber: code2img.vercel.app)",
-  category: "maker",
-  example: "/api/maker/codeimg",
   required: ["code"],
   methods: ["POST"],
-  path: "/api/maker/codeimg",
   async execute({ req, res }) {
     if (req.method !== "POST") {
       return res.status(405).json({

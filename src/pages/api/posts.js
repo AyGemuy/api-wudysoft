@@ -6,10 +6,8 @@ export default {
   aliases: [],
   description: "Endpoint Posts",
   category: "general",
-  example: "/api/posts",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/posts",
   async execute({ req, res }) {
     await $db.open();
     const me = req.method === "GET" ? null : await sess.need(req, res);

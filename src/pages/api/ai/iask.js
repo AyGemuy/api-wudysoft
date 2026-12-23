@@ -330,11 +330,8 @@ export default {
   name: "iask",
   aliases: [],
   description: "Iask (sumber: iask.ai)",
-  category: "ai",
-  example: "/api/ai/iask?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/iask",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -581,11 +581,8 @@ export default {
   name: "kaze-v1",
   aliases: [],
   description: "Kaze V1 (sumber: backend.kaze.ai)",
-  category: "ai",
-  example: "/api/ai/kaze/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/kaze/v1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

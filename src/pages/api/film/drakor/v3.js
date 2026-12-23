@@ -129,12 +129,9 @@ export default {
   name: "drakor-v3",
   aliases: [],
   description: "Drakor V3 (sumber: drakorindo.im)",
-  category: "film",
-  example: "/api/film/drakor/v3",
   required: [],
   optional: ["action", "query", "page", "url"],
   methods: ["GET", "POST"],
-  path: "/api/film/drakor/v3",
   async execute({ action, query, page, url, req, res }) {
     const Drakorindo = new DrakorIndo();
     try {

@@ -91,11 +91,9 @@ export default {
   name: "gpt24",
   aliases: [],
   description: "Gpt24 (sumber: gpt24-ecru.vercel.app)",
-  category: "gpt",
-  example: "/api/gpt/gpt24?action=test&prompt=halo&question=halo",
+  example: "?action=test&prompt=halo&question=halo",
   required: ["action", "prompt", "question"],
   methods: ["GET"],
-  path: "/api/gpt/gpt24",
   async execute({ req, res }) {
     const { action, prompt, question, imageUrl, model } = req.query;
     if (!action || !prompt || !question) {

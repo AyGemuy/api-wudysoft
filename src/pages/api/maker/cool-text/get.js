@@ -1,13 +1,10 @@
 import * as cheerio from "cheerio";
 export default {
-  name: "cooltext-get",
+  name: "cool-text-get",
   aliases: ["/api/maker/cooltext/get"],
   description: "Endpoint Cooltext Get",
-  category: "maker",
-  example: "/api/maker/cool-text/get?link=https%3A%2F%2Fexample.com",
   required: ["link"],
   methods: ["GET", "POST"],
-  path: "/api/maker/cool-text/get",
   async execute({ link, req, res }) {
     if (!link)
       return res.status(400).json({

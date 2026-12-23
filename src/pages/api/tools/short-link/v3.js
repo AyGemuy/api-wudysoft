@@ -49,11 +49,8 @@ export default {
   name: "short-link-v3",
   aliases: [],
   description: "Short Link V3 (sumber: api.ungu.in)",
-  category: "tools",
-  example: "/api/tools/short-link/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/short-link/v3",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

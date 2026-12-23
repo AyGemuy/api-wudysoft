@@ -84,11 +84,8 @@ export default {
   name: "telegram-v5",
   aliases: [],
   description: "Telegram V5 (sumber: fullyst.com)",
-  category: "sticker",
-  example: "/api/sticker/telegram/v5?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/telegram/v5",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

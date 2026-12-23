@@ -4,12 +4,10 @@ export default {
   aliases: [],
   description: "Endpoint Cache",
   category: "general",
-  example: "/api/cache",
   required: [],
   optional: ["action"],
   options: { action: ["clear", "list", "log", "total"] },
   methods: ["GET", "POST"],
-  path: "/api/cache",
   async execute({ action, req, res }) {
     try {
       switch (action) {

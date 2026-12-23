@@ -101,13 +101,10 @@ export default {
   name: "video-v25",
   aliases: [],
   description: "Video V25 (sumber: veo31ai.io)",
-  category: "ai",
-  example: "/api/ai/video/v25?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v25",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

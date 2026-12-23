@@ -202,11 +202,8 @@ export default {
   name: "lyrics-v11",
   aliases: [],
   description: "Lyrics V11 (sumber: freefy.app)",
-  category: "search",
-  example: "/api/search/lyrics/v11?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v11",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

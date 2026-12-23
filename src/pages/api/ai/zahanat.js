@@ -145,11 +145,8 @@ export default {
   name: "zahanat",
   aliases: [],
   description: "Zahanat (sumber: api.zahanat.ai)",
-  category: "ai",
-  example: "/api/ai/zahanat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/zahanat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

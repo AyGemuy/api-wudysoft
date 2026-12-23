@@ -70,13 +70,10 @@ export default {
   name: "mlbb-v2",
   aliases: [],
   description: "Mlbb V2 (sumber: mlbb-api.vercel.app)",
-  category: "search",
-  example: "/api/search/mlbb/v2?action=all",
   required: ["action"],
   optional: ["name", "id", "role"],
   options: { action: ["all", "by_name", "by_id", "by_role"] },
   methods: ["GET", "POST"],
-  path: "/api/search/mlbb/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

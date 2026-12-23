@@ -59,11 +59,8 @@ export default {
   name: "open-index",
   aliases: ["/api/ai/openindex"],
   description: "Openindex (sumber: openindex.fly.dev)",
-  category: "ai",
-  example: "/api/ai/open-index?q=halo",
   required: ["q"],
   methods: ["GET", "POST"],
-  path: "/api/ai/open-index",
   async execute({ req, res, ...params }) {
     if (!params.q) {
       return res.status(400).json({

@@ -316,11 +316,8 @@ export default {
   name: "tiktok-v15",
   aliases: [],
   description: "Tiktok V15 (sumber: snaptik.app)",
-  category: "download",
-  example: "/api/download/tiktok/v15?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v15",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

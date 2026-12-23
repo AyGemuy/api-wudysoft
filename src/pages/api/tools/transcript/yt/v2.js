@@ -43,11 +43,8 @@ export default {
   name: "transcript-yt-v2",
   aliases: [],
   description: "Transcript Yt V2 (sumber: notegpt.io)",
-  category: "tools",
-  example: "/api/tools/transcript/yt/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcript/yt/v2",
   async execute({ req, res }) {
     try {
       const { url, type = "1" } = req.method === "GET" ? req.query : req.body;

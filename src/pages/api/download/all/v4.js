@@ -34,11 +34,8 @@ export default {
   name: "all-v4",
   aliases: [],
   description: "All V4 (sumber: hddownloaders.com)",
-  category: "download",
-  example: "/api/download/all/v4",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v4",
   async execute({ req, res }) {
     try {
       const { url: link } = req.method === "GET" ? req.query : req.body;

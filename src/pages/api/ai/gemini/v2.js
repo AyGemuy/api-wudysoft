@@ -127,11 +127,8 @@ export default {
   name: "gemini-v2",
   aliases: [],
   description: "Gemini V2 (sumber: us-central1-infinite-chain-295909.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/gemini/v2?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/v2",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

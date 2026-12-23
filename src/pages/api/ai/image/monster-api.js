@@ -146,14 +146,11 @@ class MonsterAPI {
   }
 }
 export default {
-  name: "image-monsterapi",
+  name: "image-monster-api",
   aliases: ["/api/ai/image/monsterapi"],
-  description: "Image Monsterapi (sumber: eksbackend.monsterapi.ai)",
-  category: "ai",
-  example: "/api/ai/image/monster-api?prompt=halo",
+  description: "Image Monster Api (sumber: eksbackend.monsterapi.ai)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/monster-api",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

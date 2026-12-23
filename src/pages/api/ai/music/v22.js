@@ -341,13 +341,10 @@ export default {
   name: "music-v22",
   aliases: [],
   description: "Music V22 (sumber: api.sunora.mavtao.com)",
-  category: "ai",
-  example: "/api/ai/music/v22?action=init_auth",
   required: ["action"],
   optional: ["custom", "prompt", "description", "theme_id"],
   options: { action: ["init_auth", "generate", "status", "gen_lyrics", "theme_list", "theme_gen"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v22",
   async execute({ action, req, res, ...params }) {
     const validActions = ["init_auth", "generate", "status", "gen_lyrics", "theme_list", "theme_gen"];
     if (!action) {

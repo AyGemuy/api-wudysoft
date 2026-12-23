@@ -13,12 +13,10 @@ export default {
   name: "mufassir",
   aliases: [],
   description: "Mufassir (sumber: hadits.e-mufassir.com)",
-  category: "islami",
-  example: "/api/islami/mufassir?kitabId=test",
+  example: "?kitabId=test",
   required: ["kitabId"],
   optional: ["page"],
   methods: ["GET", "POST"],
-  path: "/api/islami/mufassir",
   async execute({ kitabId, page, req, res }) {
     if (!kitabId) {
       return res.status(400).json({

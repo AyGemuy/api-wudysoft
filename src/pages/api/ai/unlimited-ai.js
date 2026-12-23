@@ -149,11 +149,8 @@ export default {
   name: "unlimited-ai",
   aliases: ["/api/ai/unlimitedai"],
   description: "Unlimitedai (sumber: unlimitedai.org)",
-  category: "ai",
-  example: "/api/ai/unlimited-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/unlimited-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

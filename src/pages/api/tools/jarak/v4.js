@@ -53,11 +53,9 @@ export default {
   name: "jarak-v4",
   aliases: [],
   description: "Jarak V4 (sumber: distance.to)",
-  category: "tools",
-  example: "/api/tools/jarak/v4?from=test&to=test",
+  example: "?from=test&to=test",
   required: ["from", "to"],
   methods: ["GET", "POST"],
-  path: "/api/tools/jarak/v4",
   async execute({ req, res, ...params }) {
     if (!params.from || !params.to)
       return res.status(400).json({

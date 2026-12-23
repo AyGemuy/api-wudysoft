@@ -179,13 +179,10 @@ export default {
   name: "terbit21",
   aliases: [],
   description: "Terbit21 (sumber: tv.terbit21.website)",
-  category: "anime",
-  example: "/api/anime/terbit21",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/terbit21",
   async execute({ action, query, url, req, res }) {
     try {
       let result;

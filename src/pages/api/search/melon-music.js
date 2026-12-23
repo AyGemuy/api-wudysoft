@@ -140,12 +140,9 @@ export default {
   name: "melon-music",
   aliases: [],
   description: "Melon Music (sumber: melon.com)",
-  category: "search",
-  example: "/api/search/melon-music?action=songSearch",
   required: ["action"],
   options: { action: ["songSearch", "songDetail", "albumDetail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/melon-music",
   async execute({ action, req, res, ...params }) {
     const melon = new Melon();
     if (!action) {

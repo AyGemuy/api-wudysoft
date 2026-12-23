@@ -80,11 +80,8 @@ export default {
   name: "terabox-v17",
   aliases: [],
   description: "Terabox V17 (sumber: google.com)",
-  category: "download",
-  example: "/api/download/terabox/v17?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/terabox/v17",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

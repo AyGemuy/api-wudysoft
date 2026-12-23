@@ -2,11 +2,8 @@ export default {
   name: "emoji",
   aliases: [],
   description: "Emoji (sumber: emoji-api.com)",
-  category: "game",
-  example: "/api/game/emoji",
   required: [],
   methods: ["GET"],
-  path: "/api/game/emoji",
   async execute({ req, res }) {
     try {
       const src = await (

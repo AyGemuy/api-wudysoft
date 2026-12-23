@@ -207,11 +207,8 @@ export default {
   name: "youtube-v62",
   aliases: [],
   description: "Youtube V62 (sumber: convert.ytmp3.wf)",
-  category: "download",
-  example: "/api/download/youtube/v62?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v62",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

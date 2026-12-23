@@ -57,11 +57,8 @@ export default {
   name: "sinonim",
   aliases: [],
   description: "Sinonim (sumber: m.persamaankata.com)",
-  category: "tools",
-  example: "/api/tools/sinonim?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/sinonim",
   async execute({ text, req, res }) {
     if (!text)
       return res.status(400).json({

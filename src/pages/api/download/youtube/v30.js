@@ -101,12 +101,9 @@ export default {
   name: "youtube-v30",
   aliases: [],
   description: "Youtube V30 (sumber: cdn.mp3j.cc)",
-  category: "download",
-  example: "/api/download/youtube/v30?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["audio", "video", "quality", "extension"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v30",
   async execute({ url, req, res, ...params }) {
     if (!url) {
       return res.status(400).json({

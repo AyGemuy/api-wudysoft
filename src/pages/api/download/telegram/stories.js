@@ -126,11 +126,8 @@ export default {
   name: "telegram-stories",
   aliases: [],
   description: "Telegram Stories (sumber: story.blindzone.org)",
-  category: "download",
-  example: "/api/download/telegram/stories",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/telegram/stories",
   async execute({ req, res }) {
     try {
       const { username, action = "latest" } = req.method === "GET" ? req.query : req.body;

@@ -319,12 +319,9 @@ export default {
   name: "poyo",
   aliases: [],
   description: "Poyo (sumber: api.poyo.ai)",
-  category: "ai",
-  example: "/api/ai/poyo?action=create",
   required: ["action"],
   options: { action: ["create", "status", "upload"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/poyo",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status", "upload"];
     if (!action) {

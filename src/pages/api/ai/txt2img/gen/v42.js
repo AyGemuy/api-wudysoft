@@ -25,11 +25,8 @@ export default {
   name: "txt2img-gen-v42",
   aliases: [],
   description: "Txt2img Gen V42 (sumber: lailaautobot.one)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v42?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v42",
   async execute({ req, res, ...params }) {
     const { prompt } = params;
     if (!prompt) {

@@ -140,13 +140,10 @@ export default {
   name: "animasu",
   aliases: [],
   description: "Animasu (sumber: v9.animasu.cc)",
-  category: "anime",
-  example: "/api/anime/animasu",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/animasu",
   async execute({ action, query, url, req, res }) {
     const animasu = new Animasu();
     try {

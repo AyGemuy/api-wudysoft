@@ -133,11 +133,8 @@ export default {
   name: "group-wa-v4",
   aliases: [],
   description: "Group Wa V4 (sumber: groupsor.link)",
-  category: "search",
-  example: "/api/search/group-wa/v4?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-wa/v4",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

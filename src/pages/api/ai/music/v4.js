@@ -70,13 +70,10 @@ export default {
   name: "music-v4",
   aliases: [],
   description: "Music V4 (sumber: musicgeneratorai.com)",
-  category: "ai",
-  example: "/api/ai/music/v4",
   required: [],
   optional: ["action", "prompt", "task_id", "music_id"],
   options: { action: ["create", "status", "detail", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v4",
   async execute({ action, req, res, ...params }) {
     const lyricsToSong = new LyricsToSong();
     try {

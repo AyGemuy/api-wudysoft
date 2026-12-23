@@ -306,11 +306,8 @@ export default {
   name: "alp-engine",
   aliases: [],
   description: "Alp Engine (sumber: ai-photo-gen.kennakids.top)",
-  category: "tools",
-  example: "/api/tools/alp-engine",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/alp-engine",
   async execute({ req, res, ...params }) {
     const api = new AlpImg();
     try {

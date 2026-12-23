@@ -22,11 +22,9 @@ export default {
   aliases: [],
   description: "Endpoint Profile",
   category: "general",
-  example: "/api/profile",
   required: [],
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/profile",
   async execute({ req, res }) {
     res.setHeader("Cache-Control", "no-store");
     const session = await getServerSession(req, res, authOptions);

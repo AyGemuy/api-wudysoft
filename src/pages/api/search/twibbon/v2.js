@@ -74,11 +74,8 @@ export default {
   name: "twibbon-v2",
   aliases: [],
   description: "Twibbon V2 (sumber: twibify.com)",
-  category: "search",
-  example: "/api/search/twibbon/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/twibbon/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

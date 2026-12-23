@@ -63,11 +63,8 @@ export default {
   name: "free-api",
   aliases: [],
   description: "Free Api (sumber: free-api.com)",
-  category: "tools",
-  example: "/api/tools/free-api",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/free-api",
   async execute({ req, res }) {
     const { fzsid = "652", ...params } = req.method === "POST" ? req.body : req.query;
     try {

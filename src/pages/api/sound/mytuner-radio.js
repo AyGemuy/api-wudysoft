@@ -514,12 +514,9 @@ export default {
   name: "mytuner-radio",
   aliases: [],
   description: "Mytuner Radio (sumber: mytuner-radio.com)",
-  category: "sound",
-  example: "/api/sound/mytuner-radio?action=home",
   required: ["action"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/mytuner-radio",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

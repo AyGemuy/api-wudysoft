@@ -278,13 +278,10 @@ export default {
   name: "tts-v53",
   aliases: ["/api/misc/tts/v53"],
   description: "Tts V53 (sumber: toolversal.com)",
-  category: "sound",
-  example: "/api/sound/tts/v53?action=create",
   required: ["action"],
   optional: ["text", "voice", "lang", "rate", "pitch", "style"],
   options: { action: ["create", "voice_list", "voices"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v53",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "voice_list", "voices"];
     if (!action) {

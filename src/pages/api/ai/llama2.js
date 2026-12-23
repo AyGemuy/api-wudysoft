@@ -99,12 +99,9 @@ export default {
   name: "llama2",
   aliases: [],
   description: "Llama2 (sumber: huggingface-projects-llama-2-7b-chat.hf.space)",
-  category: "ai",
-  example: "/api/ai/llama2?prompt=halo",
   required: ["prompt"],
   optional: ["type", "maxTokens", "temperature", "topP", "topK", "repetitionPenalty"],
   methods: ["GET", "POST"],
-  path: "/api/ai/llama2",
   async execute({
     prompt,
     type = 1,

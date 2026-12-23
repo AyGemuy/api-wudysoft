@@ -80,13 +80,10 @@ export default {
   name: "sticky",
   aliases: [],
   description: "Sticky (sumber: sticky.cool)",
-  category: "ai",
-  example: "/api/ai/sticky",
   required: [],
   optional: ["action", "url", "imgList"],
   options: { action: ["generate", "sticky"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/sticky",
   async execute({ action, req, res, ...params }) {
     const sticky = new Sticky();
 

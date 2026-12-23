@@ -22,14 +22,11 @@ async function SunoPrompt(prompt) {
   }
 }
 export default {
-  name: "txt2prompt-suno",
+  name: "txt-2-prompt-suno",
   aliases: ["/api/ai/txt2prompt/suno"],
-  description: "Txt2prompt Suno (sumber: sunoprompt.com)",
-  category: "ai",
-  example: "/api/ai/txt-2-prompt/suno?prompt=halo",
+  description: "Txt 2 Prompt Suno (sumber: sunoprompt.com)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt-2-prompt/suno",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

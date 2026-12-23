@@ -56,12 +56,9 @@ export default {
   name: "txt2img-skybox",
   aliases: [],
   description: "Txt2img Skybox (sumber: skybox.blockadelabs.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/skybox",
   required: [],
   optional: ["type", "prompt", "id", "skyboxStyleId", "skyboxStarterId", "negativeText"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/skybox",
   async execute({ type, prompt, id, skyboxStyleId, skyboxStarterId, negativeText, req, res }) {
     const skybox = new Skybox();
     try {

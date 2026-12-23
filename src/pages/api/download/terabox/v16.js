@@ -124,11 +124,8 @@ export default {
   name: "terabox-v16",
   aliases: [],
   description: "Terabox V16 (sumber: api.iteraplay.com)",
-  category: "download",
-  example: "/api/download/terabox/v16?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/terabox/v16",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

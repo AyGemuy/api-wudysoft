@@ -150,13 +150,10 @@ export default {
   name: "cerpen-v1",
   aliases: [],
   description: "Cerpen V1 (sumber: cerpendia.dikatekno.com)",
-  category: "fun",
-  example: "/api/fun/cerpen/v1?action=category",
   required: ["action"],
   optional: ["id", "nid", "q"],
   options: { action: ["category", "category_posts", "recent", "detail", "comments", "search", "video"] },
   methods: ["GET", "POST"],
-  path: "/api/fun/cerpen/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

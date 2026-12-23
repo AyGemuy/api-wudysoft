@@ -145,11 +145,9 @@ export default {
   name: "image-angle-changer",
   aliases: [],
   description: "Image Angle Changer (sumber: anglechanger.ai)",
-  category: "ai",
-  example: "/api/ai/image/angle-changer?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/angle-changer",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

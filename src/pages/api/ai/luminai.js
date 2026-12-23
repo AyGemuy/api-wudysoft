@@ -176,8 +176,6 @@ export default {
   name: "luminai",
   aliases: [],
   description: "Luminai (sumber: luminai.my.id)",
-  category: "ai",
-  example: "/api/ai/luminai",
   required: [],
   optional: [
     "action",
@@ -211,7 +209,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/luminai",
   async execute({
     action = "webSearch",
     content = "content",

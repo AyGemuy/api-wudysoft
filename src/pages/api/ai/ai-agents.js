@@ -29,11 +29,8 @@ export default {
   name: "ai-agents",
   aliases: ["/api/ai/aiagents"],
   description: "Aiagents (sumber: aiagents.onrender.com)",
-  category: "ai",
-  example: "/api/ai/ai-agents?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-agents",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

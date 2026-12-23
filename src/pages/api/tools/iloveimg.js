@@ -281,11 +281,8 @@ export default {
   name: "iloveimg",
   aliases: [],
   description: "Iloveimg (sumber: iloveimg.com)",
-  category: "tools",
-  example: "/api/tools/iloveimg",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/iloveimg",
   async execute({ req, res, ...params }) {
     const api = new ILoveIMG();
     try {

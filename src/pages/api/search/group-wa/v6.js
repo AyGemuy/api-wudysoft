@@ -106,11 +106,8 @@ export default {
   name: "group-wa-v6",
   aliases: [],
   description: "Group Wa V6 (sumber: whatsgrouplink.com)",
-  category: "search",
-  example: "/api/search/group-wa/v6?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-wa/v6",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

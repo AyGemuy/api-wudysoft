@@ -131,13 +131,10 @@ export default {
   name: "usagi-poi",
   aliases: ["/api/anime/usagipoi"],
   description: "Usagipoi (sumber: usagipoi.com)",
-  category: "anime",
-  example: "/api/anime/usagi-poi",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/usagi-poi",
   async execute({ action, query, url, req, res }) {
     try {
       let result;

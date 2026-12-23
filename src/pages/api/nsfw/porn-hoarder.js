@@ -319,13 +319,10 @@ export default {
   name: "porn-hoarder",
   aliases: ["/api/nsfw/pornhoarder"],
   description: "Pornhoarder (sumber: ww2.pornhoarder.tw)",
-  category: "nsfw",
-  example: "/api/nsfw/porn-hoarder?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "home"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/porn-hoarder",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

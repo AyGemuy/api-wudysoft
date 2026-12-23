@@ -180,11 +180,8 @@ export default {
   name: "tebak-kabupaten",
   aliases: [],
   description: "Tebak Kabupaten (sumber: id.wikipedia.org)",
-  category: "game",
-  example: "/api/game/tebak-kabupaten",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/tebak-kabupaten",
   async execute({ req, res }) {
     const api = new KabupatenQuiz();
     try {

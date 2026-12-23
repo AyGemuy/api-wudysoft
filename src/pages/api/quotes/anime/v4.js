@@ -28,12 +28,9 @@ export default {
   name: "anime-v4",
   aliases: [],
   description: "Anime V4 (sumber: raw.githubusercontent.com)",
-  category: "quotes",
-  example: "/api/quotes/anime/v4",
   required: [],
   optional: ["limit"],
   methods: ["GET", "POST"],
-  path: "/api/quotes/anime/v4",
   async execute({ limit, req, res }) {
     const quote = new AnimeQuotes();
 

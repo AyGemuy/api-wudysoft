@@ -444,13 +444,10 @@ export default {
   name: "toonap",
   aliases: [],
   description: "Toonap (sumber: cloud-api.appstr.org)",
-  category: "ai",
-  example: "/api/ai/toonap?action=styles",
   required: ["action"],
   optional: ["image"],
   options: { action: ["styles", "models", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/toonap",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "styles", "models"];
     if (!action) {

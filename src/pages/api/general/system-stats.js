@@ -4,11 +4,8 @@ export default {
   name: "system-stats",
   aliases: [],
   description: "Endpoint System Stats",
-  category: "general",
-  example: "/api/general/system-stats",
   required: [],
   methods: ["GET"],
-  path: "/api/general/system-stats",
   async execute({ req, res }) {
     try {
       const totalRoutes = Object.keys(oa.getSpec().paths || {}).length;

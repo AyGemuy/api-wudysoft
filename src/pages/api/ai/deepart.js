@@ -155,11 +155,8 @@ export default {
   name: "deepart",
   aliases: [],
   description: "Deepart (sumber: aiphoto.xtech.ai.vn)",
-  category: "ai",
-  example: "/api/ai/deepart?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepart",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

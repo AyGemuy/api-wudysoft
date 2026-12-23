@@ -64,13 +64,10 @@ export default {
   name: "tts-v47",
   aliases: ["/api/misc/tts/v47"],
   description: "Tts V47 (sumber: aprilkunu4-3841-resource.cognitiveservices.azure.com)",
-  category: "sound",
-  example: "/api/sound/tts/v47?action=voice_list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["voice_list", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v47",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

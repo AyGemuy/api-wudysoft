@@ -300,11 +300,8 @@ export default {
   name: "runner-ai",
   aliases: [],
   description: "Runner Ai (sumber: xfpeslqxrhptqnahqtrh.supabase.co)",
-  category: "ai",
-  example: "/api/ai/runner-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/runner-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

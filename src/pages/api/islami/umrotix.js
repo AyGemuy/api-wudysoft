@@ -59,11 +59,8 @@ export default {
   name: "umrotix",
   aliases: [],
   description: "Umrotix (sumber: umrotix.com)",
-  category: "islami",
-  example: "/api/islami/umrotix",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/islami/umrotix",
   async execute({ req, res }) {
     const umrotix = new Umrotix();
     try {

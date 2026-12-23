@@ -69,11 +69,8 @@ export default {
   name: "quotly-v1",
   aliases: [],
   description: "Quotly V1 (sumber: quotly.netorare.codes)",
-  category: "maker",
-  example: "/api/maker/quotly/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/quotly/v1",
   async execute({ req, res, ...params }) {
     try {
       const api = new Quotly();

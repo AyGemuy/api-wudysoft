@@ -75,13 +75,10 @@ export default {
   name: "v8",
   aliases: [],
   description: "V8 (sumber: api.internal.temp-mail.io)",
-  category: "mails",
-  example: "/api/mails/v8",
   required: [],
   optional: ["action", "email"],
   options: { action: ["list", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v8",
   async execute({ action, req, res, ...params }) {
     const tmpMail = new TempMail();
     try {

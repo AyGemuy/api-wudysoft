@@ -18,11 +18,8 @@ export default {
   name: "zodiac",
   aliases: [],
   description: "Zodiac (sumber: fimela.com)",
-  category: "info",
-  example: "/api/info/zodiac",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/info/zodiac",
   async execute({ req, res }) {
     const { method } = req;
     const { zodiac } = method === "GET" ? req.query : req.body;

@@ -168,11 +168,9 @@ export default {
   name: "github",
   aliases: [],
   description: "Github (sumber: api.github.com)",
-  category: "stalker",
-  example: "/api/stalker/github?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/github",
   async execute({ req, res, ...params }) {
     if (!params.username) {
       return res.status(400).json({

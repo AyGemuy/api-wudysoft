@@ -178,13 +178,10 @@ export default {
   name: "orkut-v1",
   aliases: [],
   description: "Orkut V1 (sumber: gateway.okeconnect.com)",
-  category: "tools",
-  example: "/api/tools/orkut/v1?action=deposit",
   required: ["action"],
   optional: ["keyorkut", "merchant"],
   options: { action: ["deposit", "status", "mutasi", "saldoqr"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/orkut/v1",
   async execute({ req, res, ...params }) {
     const { action } = params;
     const DEFAULT_KEYORKUT = "611082517384237019863470KCT7FF7D7059AD0FD10DF40D93B7A6F6304";

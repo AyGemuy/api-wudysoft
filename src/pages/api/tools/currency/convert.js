@@ -463,11 +463,8 @@ export default {
   name: "currency-convert",
   aliases: [],
   description: "Currency Convert (sumber: xe.com)",
-  category: "tools",
-  example: "/api/tools/currency/convert",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/currency/convert",
   async execute({ req, res, ...params }) {
     const api = new XeConverter();
     try {

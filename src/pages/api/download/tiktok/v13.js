@@ -15,12 +15,9 @@ export default {
   name: "tiktok-v13",
   aliases: [],
   description: "Endpoint Tiktok V13",
-  category: "download",
-  example: "/api/download/tiktok/v13?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["version"],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v13",
   async execute({ url, version = "v1", req, res }) {
     if (!url) {
       return res.status(400).json({

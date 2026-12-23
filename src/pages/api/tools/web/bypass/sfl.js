@@ -195,11 +195,8 @@ export default {
   name: "web-bypass-sfl",
   aliases: [],
   description: "Web Bypass Sfl (sumber: tutwuri.id)",
-  category: "tools",
-  example: "/api/tools/web/bypass/sfl?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/bypass/sfl",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

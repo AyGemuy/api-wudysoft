@@ -384,11 +384,9 @@ export default {
   name: "free-fire-v5",
   aliases: [],
   description: "Free Fire V5 (sumber: freefiremania.com.br)",
-  category: "stalker",
-  example: "/api/stalker/free-fire/v5?uid=test",
+  example: "?uid=test",
   required: ["uid"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/free-fire/v5",
   async execute({ req, res, ...params }) {
     if (!params.uid) {
       return res.status(400).json({

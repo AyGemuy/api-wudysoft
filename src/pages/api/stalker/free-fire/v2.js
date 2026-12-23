@@ -156,11 +156,8 @@ export default {
   name: "free-fire-v2",
   aliases: [],
   description: "Free Fire V2 (sumber: freefireinfo.in)",
-  category: "stalker",
-  example: "/api/stalker/free-fire/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/stalker/free-fire/v2",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

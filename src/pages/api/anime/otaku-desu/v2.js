@@ -664,11 +664,9 @@ function _notFoundQualityHdl(res, num) {
   );
 }
 export default {
-  name: "otakudesu-v2",
+  name: "otaku-desu-v2",
   aliases: ["/api/anime/otakudesu/v2"],
-  description: "Otakudesu V2 (sumber: otakudesu.cloud)",
-  category: "anime",
-  example: "/api/anime/otaku-desu/v2",
+  description: "Otaku Desu V2 (sumber: otakudesu.cloud)",
   required: [],
   optional: ["action", "page", "id", "query", "mirrorId"],
   options: {
@@ -687,7 +685,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/otaku-desu/v2",
   async execute({ action, page, id, query, mirrorId, req, res }) {
     try {
       switch (action) {

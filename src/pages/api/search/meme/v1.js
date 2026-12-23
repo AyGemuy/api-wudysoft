@@ -408,13 +408,10 @@ export default {
   name: "meme-v1",
   aliases: [],
   description: "Meme V1 (sumber: knowyourmeme.com)",
-  category: "search",
-  example: "/api/search/meme/v1?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "kind", "photo", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/meme/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -92,12 +92,9 @@ export default {
   name: "kartu-im3",
   aliases: [],
   description: "Kartu Im3 (sumber: myim3.indosatooredoo.com)",
-  category: "info",
-  example: "/api/info/kartu/im3",
   required: [],
   optional: ["nik", "kk"],
   methods: ["GET", "POST"],
-  path: "/api/info/kartu/im3",
   async execute({ nik, kk, req, res }) {
     const regCheckerAPI = new RegCheckerAPI();
     try {

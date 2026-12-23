@@ -194,11 +194,8 @@ export default {
   name: "kittl",
   aliases: [],
   description: "Kittl (sumber: api.kittl.com)",
-  category: "ai",
-  example: "/api/ai/kittl?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/kittl",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

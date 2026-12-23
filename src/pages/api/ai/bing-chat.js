@@ -51,12 +51,9 @@ export default {
   name: "bing-chat",
   aliases: ["/api/ai/bingchat"],
   description: "Bingchat (sumber: effulgent-bubblegum-e2f5df.netlify.app)",
-  category: "ai",
-  example: "/api/ai/bing-chat",
   required: [],
   optional: ["prompt", "style", "invoice"],
   methods: ["GET", "POST"],
-  path: "/api/ai/bing-chat",
   async execute({ prompt, style, invoice, req, res }) {
     if (!(prompt || style || invoice))
       return res.status(400).json({

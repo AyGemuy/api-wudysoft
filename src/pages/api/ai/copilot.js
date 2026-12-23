@@ -318,11 +318,8 @@ export default {
   name: "copilot",
   aliases: [],
   description: "Copilot (sumber: copilot.microsoft.com)",
-  category: "ai",
-  example: "/api/ai/copilot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/copilot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

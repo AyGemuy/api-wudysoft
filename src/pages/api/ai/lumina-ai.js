@@ -53,11 +53,8 @@ export default {
   name: "lumina-ai",
   aliases: [],
   description: "Lumina Ai (sumber: lumina-ai.fun)",
-  category: "ai",
-  example: "/api/ai/lumina-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/lumina-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

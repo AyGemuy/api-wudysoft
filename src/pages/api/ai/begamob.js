@@ -357,11 +357,8 @@ export default {
   name: "begamob",
   aliases: [],
   description: "Begamob (sumber: chatapi.begamob.com)",
-  category: "ai",
-  example: "/api/ai/begamob?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/begamob",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

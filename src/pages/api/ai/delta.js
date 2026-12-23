@@ -82,12 +82,9 @@ export default {
   name: "delta",
   aliases: [],
   description: "Delta (sumber: copycode-delta.vercel.app)",
-  category: "ai",
-  example: "/api/ai/delta",
   required: [],
   optional: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/ai/delta",
   async execute({ action = "chat", req, res, ...query }) {
     const deltaApi = new DeltaAPI("https://copycode-delta.vercel.app");
     try {

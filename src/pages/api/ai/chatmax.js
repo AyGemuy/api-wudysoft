@@ -225,11 +225,8 @@ export default {
   name: "chatmax",
   aliases: [],
   description: "Chatmax (sumber: ai-app-studio.var-meta.com)",
-  category: "ai",
-  example: "/api/ai/chatmax?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatmax",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -536,13 +536,10 @@ export default {
   name: "pinterest-v1",
   aliases: [],
   description: "Pinterest V1 (sumber: pinterest.com)",
-  category: "search",
-  example: "/api/search/pinterest/v1?action=search",
   required: ["action"],
   optional: ["query", "username", "url"],
   options: { action: ["search", "profile", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/search/pinterest/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

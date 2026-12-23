@@ -185,13 +185,10 @@ export default {
   name: "oploverz-v1",
   aliases: [],
   description: "Oploverz V1 (sumber: oploverz.org)",
-  category: "anime",
-  example: "/api/anime/oploverz/v1",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "ongoing", "complete", "episode", "random", "download", "gen"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/oploverz/v1",
   async execute({ action, query, url, req, res }) {
     const oploverz = new Oploverz();
     try {

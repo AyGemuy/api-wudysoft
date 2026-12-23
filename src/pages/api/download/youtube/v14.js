@@ -3,11 +3,8 @@ export default {
   name: "youtube-v14",
   aliases: [],
   description: "Youtube V14 (sumber: snap-video3.p.rapidapi.com)",
-  category: "download",
-  example: "/api/download/youtube/v14?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v14",
   async execute({ req, res }) {
     const { url } = req.method === "POST" ? req.body : req.query;
     if (!url) {

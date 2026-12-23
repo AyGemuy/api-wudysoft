@@ -124,11 +124,8 @@ export default {
   name: "colorize-v1",
   aliases: [],
   description: "Colorize V1 (sumber: photoai.imglarger.com)",
-  category: "tools",
-  example: "/api/tools/colorize/v1?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/colorize/v1",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

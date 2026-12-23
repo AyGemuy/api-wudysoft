@@ -143,13 +143,10 @@ export default {
   name: "youtube-v58",
   aliases: [],
   description: "Youtube V58 (sumber: content-cdn.y2mate.app)",
-  category: "download",
-  example: "/api/download/youtube/v58",
   required: [],
   optional: ["action"],
   options: { action: ["download", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v58",
   async execute({ req, res, ...input }) {
     const action = input.action || "download";
     const params = {

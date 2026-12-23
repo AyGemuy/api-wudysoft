@@ -216,12 +216,9 @@ export default {
   name: "v43",
   aliases: [],
   description: "V43 (sumber: tempmailbackend.projonmoit.ltd)",
-  category: "mails",
-  example: "/api/mails/v43?action=domains",
   required: ["action"],
   options: { action: ["domains", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v43",
   async execute({ action, req, res, ...params }) {
     const valid = ["domains", "create", "message"];
     if (!action) {

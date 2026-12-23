@@ -2,11 +2,8 @@ export default {
   name: "tebak-lirik",
   aliases: [],
   description: "Tebak Lirik (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/tebak-lirik",
   required: [],
   methods: ["GET"],
-  path: "/api/game/tebak-lirik",
   async execute({ req, res }) {
     try {
       const src = await (

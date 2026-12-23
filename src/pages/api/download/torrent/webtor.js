@@ -124,12 +124,9 @@ export default {
   name: "torrent-webtor",
   aliases: [],
   description: "Torrent Webtor (sumber: webtor.io)",
-  category: "download",
-  example: "/api/download/torrent/webtor",
   required: [],
   optional: ["magnet"],
   methods: ["GET", "POST"],
-  path: "/api/download/torrent/webtor",
   async execute({ magnet, req, res }) {
     if (!magnet || typeof magnet !== "string") {
       return res.status(400).json({

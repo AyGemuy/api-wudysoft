@@ -66,12 +66,9 @@ export default {
   name: "fdroid",
   aliases: [],
   description: "Fdroid (sumber: search.f-droid.org)",
-  category: "tools",
-  example: "/api/tools/fdroid",
   required: [],
   optional: ["type", "q", "url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/fdroid",
   async execute({ type, q, url, req, res }) {
     try {
       if (type === "search" && q) {

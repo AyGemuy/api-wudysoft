@@ -1,13 +1,10 @@
 import * as cheerio from "cheerio";
 export default {
-  name: "cooltext-search",
+  name: "cool-text-search",
   aliases: ["/api/maker/cooltext/search"],
-  description: "Cooltext Search (sumber: cooltext.com)",
-  category: "maker",
-  example: "/api/maker/cool-text/search?query=halo",
+  description: "Cool Text Search (sumber: cooltext.com)",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/maker/cool-text/search",
   async execute({ query, req, res }) {
     if (!query)
       return res.status(400).json({

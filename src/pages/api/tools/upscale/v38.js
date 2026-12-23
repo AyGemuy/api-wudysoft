@@ -101,11 +101,9 @@ export default {
   name: "upscale-v38",
   aliases: [],
   description: "Upscale V38 (sumber: us-central1-ai-photo-enhancer-swift.cloudfunctions.net)",
-  category: "tools",
-  example: "/api/tools/upscale/v38?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v38",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

@@ -11,9 +11,7 @@ export default {
   aliases: [],
   description: "Statistik server",
   category: "system",
-  example: "/api/stats",
   required: [],
-  path: "/api/stats",
   limit: {
     skip: function () {
       return true;

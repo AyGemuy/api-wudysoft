@@ -38,14 +38,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v19",
+  name: "html-2-img-v19",
   aliases: ["/api/tools/html2img/v19"],
   description: "Endpoint Html2img V19",
-  category: "tools",
-  example: "/api/tools/html-2-img/v19",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v19",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

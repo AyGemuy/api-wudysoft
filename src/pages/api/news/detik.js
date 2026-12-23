@@ -98,11 +98,8 @@ export default {
   name: "detik",
   aliases: [],
   description: "Detik (sumber: news.detik.com)",
-  category: "news",
-  example: "/api/news/detik",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/detik",
   async execute({ req, res, ...params }) {
     try {
       const scraper = new DetikNews();

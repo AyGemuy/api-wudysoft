@@ -143,11 +143,8 @@ export default {
   name: "gptchat",
   aliases: [],
   description: "Gptchat (sumber: damp-haze-65c3.malika-zahrane-1958.workers.dev)",
-  category: "ai",
-  example: "/api/ai/gptchat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gptchat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

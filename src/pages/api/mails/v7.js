@@ -73,13 +73,10 @@ export default {
   name: "v7",
   aliases: [],
   description: "V7 (sumber: tempmail.plus)",
-  category: "mails",
-  example: "/api/mails/v7",
   required: [],
   optional: ["action", "email"],
   options: { action: ["list", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v7",
   async execute({ action, req, res, ...params }) {
     const tmpMail = new TempMail();
     try {

@@ -258,14 +258,11 @@ export default {
   name: "mayavip",
   aliases: [],
   description: "Mayavip (sumber: a.mayavip.xyz)",
-  category: "ai",
-  example: "/api/ai/mayavip?action=ensure",
   required: ["action"],
   optional: ["udid", "debug", "to_user_id", "msg_id", "text_content", "other_id", "id", "msg_ids"],
   options: { action: ["ensure", "user_info", "search", "chat", "chat_list", "model", "read"] },
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/ai/mayavip",
   async execute({ action, udid, debug = false, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

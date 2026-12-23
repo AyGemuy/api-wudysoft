@@ -893,8 +893,6 @@ export default {
   name: "muselab",
   aliases: [],
   description: "Muselab (sumber: api.muselab.tech)",
-  category: "ai",
-  example: "/api/ai/muselab?action=generate",
   required: ["action"],
   options: {
     action: [
@@ -910,7 +908,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/muselab",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = [

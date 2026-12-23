@@ -16161,13 +16161,10 @@ export default {
   name: "tts-v51",
   aliases: ["/api/misc/tts/v51"],
   description: "Tts V51 (sumber: googleapis.com)",
-  category: "sound",
-  example: "/api/sound/tts/v51?action=create",
   required: ["action"],
   optional: ["text", "audio"],
   options: { action: ["create", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v51",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "voice_list"];
     if (!action) {

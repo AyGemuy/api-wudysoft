@@ -76,11 +76,8 @@ export default {
   name: "soundcloud-v9",
   aliases: [],
   description: "Soundcloud V9 (sumber: klickaud.org)",
-  category: "download",
-  example: "/api/download/soundcloud/v9",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v9",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

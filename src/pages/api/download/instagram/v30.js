@@ -83,11 +83,8 @@ export default {
   name: "instagram-v30",
   aliases: [],
   description: "Instagram V30 (sumber: saveig.in)",
-  category: "download",
-  example: "/api/download/instagram/v30?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v30",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

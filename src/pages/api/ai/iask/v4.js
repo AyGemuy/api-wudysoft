@@ -99,11 +99,8 @@ export default {
   name: "iask-v4",
   aliases: [],
   description: "Iask V4 (sumber: iask.ai)",
-  category: "ai",
-  example: "/api/ai/iask/v4?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/iask/v4",
   async execute({ prompt, req, res, ...params }) {
     if (!prompt) {
       return res.status(400).json({

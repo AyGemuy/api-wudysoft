@@ -205,11 +205,8 @@ export default {
   name: "xdash",
   aliases: [],
   description: "Xdash (sumber: xdash.ai)",
-  category: "ai",
-  example: "/api/ai/xdash?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/xdash",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

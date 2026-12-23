@@ -152,11 +152,8 @@ export default {
   name: "feel-better-bot",
   aliases: ["/api/ai/feelbetterbot"],
   description: "Feelbetterbot (sumber: feelbetterbot.com)",
-  category: "ai",
-  example: "/api/ai/feel-better-bot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/feel-better-bot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -2,11 +2,8 @@ export default {
   name: "web-save-v2",
   aliases: [],
   description: "Web Save V2 (sumber: v.api.aa1.cn)",
-  category: "tools",
-  example: "/api/tools/web/save/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/save/v2",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

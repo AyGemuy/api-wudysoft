@@ -139,11 +139,8 @@ export default {
   name: "telegram-v4",
   aliases: [],
   description: "Telegram V4 (sumber: stickers.wiki)",
-  category: "sticker",
-  example: "/api/sticker/telegram/v4?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/telegram/v4",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

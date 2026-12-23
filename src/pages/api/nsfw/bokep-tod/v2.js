@@ -267,16 +267,13 @@ class Bokeptod {
   }
 }
 export default {
-  name: "bokeptod-v2",
+  name: "bokep-tod-v2",
   aliases: ["/api/nsfw/bokeptod/v2"],
-  description: "Bokeptod V2 (sumber: bokeptod.co)",
-  category: "nsfw",
-  example: "/api/nsfw/bokep-tod/v2?action=home",
+  description: "Bokep Tod V2 (sumber: bokeptod.co)",
   required: ["action"],
   optional: ["page", "slug", "tag", "query", "keyword", "q", "url"],
   options: { action: ["home", "tag", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/bokep-tod/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "tag", "search", "detail"];
     if (!action) {

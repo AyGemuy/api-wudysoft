@@ -152,11 +152,8 @@ export default {
   name: "group-wa-v9",
   aliases: [],
   description: "Group Wa V9 (sumber: groupda1.link)",
-  category: "search",
-  example: "/api/search/group-wa/v9?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-wa/v9",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

@@ -160,13 +160,10 @@ export default {
   name: "v16",
   aliases: [],
   description: "V16 (sumber: temporarymail.com)",
-  category: "mails",
-  example: "/api/mails/v16",
   required: [],
   optional: ["action", "email", "key"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v16",
   async execute({ action, req, res, ...params }) {
     const client = new TemporaryMail();
     try {

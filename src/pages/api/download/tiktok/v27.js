@@ -167,11 +167,8 @@ export default {
   name: "tiktok-v27",
   aliases: [],
   description: "Tiktok V27 (sumber: snaptik.kim)",
-  category: "download",
-  example: "/api/download/tiktok/v27?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v27",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

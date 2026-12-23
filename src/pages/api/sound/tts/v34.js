@@ -113,13 +113,10 @@ export default {
   name: "tts-v34",
   aliases: ["/api/misc/tts/v34"],
   description: "Tts V34 (sumber: support.readaloud.app)",
-  category: "sound",
-  example: "/api/sound/tts/v34?action=voice_list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["voice_list", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v34",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

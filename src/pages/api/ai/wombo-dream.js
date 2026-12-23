@@ -331,14 +331,12 @@ export default {
   name: "wombo-dream",
   aliases: ["/api/ai/dream_ai","/api/ai/wombo","/api/ai/wombodream"],
   description: "WOMBO Dream AI Art Generator (sumber: api.dream.ai)",
-  category: "ai",
-  example: "/api/ai/wombo-dream?action=text2img&prompt=cosmic+dragon+over+neon+city&style=Realistic+v4",
+  example: "?action=text2img&prompt=cosmic+dragon+over+neon+city&style=Realistic+v4",
   required: ["action"],
   options: {
     action: ["text2img", "img2img", "styles", "aspect_ratios", "suggest", "upload"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/wombo-dream",
   async execute({ action, req, res, ...params }) {
     const valid = ["text2img", "img2img", "styles", "aspect_ratios", "suggest", "upload"];
     if (!action) {

@@ -142,11 +142,8 @@ export default {
   name: "capcut-v7",
   aliases: [],
   description: "Capcut V7 (sumber: ssccut.com)",
-  category: "download",
-  example: "/api/download/capcut/v7?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/capcut/v7",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

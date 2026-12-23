@@ -171,11 +171,9 @@ export default {
   name: "img2img-gen-v33",
   aliases: [],
   description: "Img2img Gen V33 (sumber: prithivmlmods-qwen-image-edit-2511-loras-fast.hf.space)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v33?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v33",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

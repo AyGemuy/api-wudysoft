@@ -309,11 +309,9 @@ export default {
   name: "convert-v3",
   aliases: [],
   description: "Convert V3 (sumber: dragon.online-convert.com)",
-  category: "tools",
-  example: "/api/tools/convert/v3?media=test",
+  example: "?media=test",
   required: ["media"],
   methods: ["GET", "POST"],
-  path: "/api/tools/convert/v3",
   async execute({ req, res, ...params }) {
     if (!params.media) {
       return res.status(400).json({

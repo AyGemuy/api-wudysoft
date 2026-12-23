@@ -305,13 +305,10 @@ export default {
   name: "love-scape",
   aliases: ["/api/ai/lovescape"],
   description: "Lovescape (sumber: lovescape.com)",
-  category: "ai",
-  example: "/api/ai/love-scape?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "image", "discover", "category"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/love-scape",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

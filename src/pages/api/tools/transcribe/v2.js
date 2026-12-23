@@ -244,11 +244,9 @@ export default {
   name: "transcribe-v2",
   aliases: [],
   description: "Transcribe V2 (sumber: any2text.com)",
-  category: "tools",
-  example: "/api/tools/transcribe/v2?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcribe/v2",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

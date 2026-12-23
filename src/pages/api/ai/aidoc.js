@@ -77,13 +77,10 @@ export default {
   name: "aidoc",
   aliases: [],
   description: "Aidoc (sumber: api-internal.aidocmaker.com)",
-  category: "ai",
-  example: "/api/ai/aidoc",
   required: [],
   optional: ["action", "prompt", "modelId", "clientUrl", "isNew", "transcript"],
   options: { action: ["chat", "image", "audio"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/aidoc",
   async execute({ action, prompt, modelId, clientUrl, isNew, transcript, req, res }) {
     const aidocmaker = new AidocmakerAPI();
     try {

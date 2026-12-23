@@ -115,11 +115,8 @@ export default {
   name: "v1",
   aliases: [],
   description: "V1 (sumber: topupservice.belanjapasti.com)",
-  category: "top-up",
-  example: "/api/top-up/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/top-up/v1",
   async execute({ req, res }) {
     const { action, ...body } = req.method === "POST" ? req.body : req.query;
     const api = new TopupService();

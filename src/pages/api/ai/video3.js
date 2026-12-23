@@ -601,13 +601,10 @@ export default {
   name: "video3",
   aliases: [],
   description: "Video3 (sumber: us-central1-video3-ai.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/video3?action=models",
   required: ["action"],
   optional: ["prompt", "token", "id"],
   options: { action: ["models", "templates", "generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video3",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -491,11 +491,8 @@ export default {
   name: "neural4d",
   aliases: [],
   description: "Neural4d (sumber: alb.neural4d.com)",
-  category: "ai",
-  example: "/api/ai/neural4d?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/neural4d",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

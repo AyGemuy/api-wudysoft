@@ -378,11 +378,8 @@ export default {
   name: "santri-ai",
   aliases: ["/api/ai/santriai"],
   description: "Santriai (sumber: santriai.com)",
-  category: "ai",
-  example: "/api/ai/santri-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/santri-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

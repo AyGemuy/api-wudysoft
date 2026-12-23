@@ -389,13 +389,10 @@ export default {
   name: "akinator-v1",
   aliases: [],
   description: "Endpoint Akinator V1",
-  category: "game",
-  example: "/api/game/akinator/v1?action=region",
   required: ["action"],
   optional: ["id", "region", "hasOwnProperty", "answer", "page", "limit"],
   options: { action: ["region", "start", "step", "cancel"] },
   methods: ["GET", "POST"],
-  path: "/api/game/akinator/v1",
   async execute({ action, id, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

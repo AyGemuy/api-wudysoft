@@ -4,13 +4,10 @@ export default {
   name: "ftg",
   aliases: [],
   description: "Ftg (sumber: freetogame.com)",
-  category: "search",
-  example: "/api/search/ftg",
   required: [],
   optional: ["action", "id", "platform", "category", "sortBy", "tags"],
   options: { action: ["games", "filter", "game"] },
   methods: ["GET", "POST"],
-  path: "/api/search/ftg",
   async execute({ action = "", id, platform, category, sortBy, tags, req, res }) {
     try {
       if (!action) {

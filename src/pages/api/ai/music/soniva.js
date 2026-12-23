@@ -867,14 +867,11 @@ export default {
   name: "music-soniva",
   aliases: [],
   description: "Music Soniva (sumber: api.sonivamusic.com)",
-  category: "ai",
-  example: "/api/ai/music/soniva?action=reg_dev",
   required: ["action"],
   options: {
     action: ["reg_dev", "info", "genres", "moods", "lyrics", "create", "search", "library", "song", "job", "wait"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/soniva",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

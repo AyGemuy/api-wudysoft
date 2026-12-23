@@ -259,13 +259,10 @@ export default {
   name: "kkv",
   aliases: [],
   description: "Kkv (sumber: kkv.ai)",
-  category: "ai",
-  example: "/api/ai/kkv?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/kkv",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

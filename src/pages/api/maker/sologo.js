@@ -104,11 +104,9 @@ export default {
   name: "sologo",
   aliases: [],
   description: "Sologo (sumber: sologo.ai)",
-  category: "maker",
-  example: "/api/maker/sologo?title=test",
+  example: "?title=test",
   required: ["title"],
   methods: ["GET", "POST"],
-  path: "/api/maker/sologo",
   async execute({ req, res, ...params }) {
     if (!params.title) {
       return res.status(400).json({

@@ -74,15 +74,12 @@ class Fix42HtmlToVideo {
   }
 }
 export default {
-  name: "html2vid-v2",
+  name: "html-2-vid-v2",
   aliases: ["/api/tools/html2vid/v2"],
-  description: "Html2vid V2 (sumber: backend.fix42.com)",
-  category: "tools",
-  example: "/api/tools/html-2-vid/v2",
+  description: "Html 2 Vid V2 (sumber: backend.fix42.com)",
   required: [],
   optional: ["html", "json"],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-vid/v2",
   async execute({ req, res, ...params }) {
     if (!params?.html) {
       return res.status(400).json({

@@ -214,11 +214,8 @@ export default {
   name: "seedream-v2",
   aliases: [],
   description: "Seedream V2 (sumber: seedream.best)",
-  category: "ai",
-  example: "/api/ai/seedream/v2?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/seedream/v2",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

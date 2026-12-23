@@ -109,11 +109,8 @@ export default {
   name: "voooai",
   aliases: [],
   description: "Voooai (sumber: voooai.com)",
-  category: "ai",
-  example: "/api/ai/voooai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/voooai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

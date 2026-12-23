@@ -4,11 +4,8 @@ export default {
   name: "gpt4v",
   aliases: [],
   description: "Gpt4v (sumber: gpt4vnet.erweima.ai)",
-  category: "ai",
-  example: "/api/ai/gpt4v?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gpt4v",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

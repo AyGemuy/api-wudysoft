@@ -100,13 +100,10 @@ export default {
   name: "font-v2",
   aliases: [],
   description: "Font V2 (sumber: dafont.com)",
-  category: "search",
-  example: "/api/search/font/v2",
   required: [],
   optional: ["action", "query"],
   options: { action: ["search", "download", "detail", "format"] },
   methods: ["GET", "POST"],
-  path: "/api/search/font/v2",
   async execute({ action, query, req, res }) {
     const dafont = new DafontHandler();
     console.log("[handler] Action:", action, "| Query:", query);

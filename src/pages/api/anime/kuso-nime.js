@@ -92,12 +92,9 @@ export default {
   name: "kuso-nime",
   aliases: ["/api/anime/kusonime"],
   description: "Kusonime (sumber: kusonime.com)",
-  category: "anime",
-  example: "/api/anime/kuso-nime",
   required: [],
   optional: ["query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/anime/kuso-nime",
   async execute({ query, url, req, res }) {
     const { method } = req;
 

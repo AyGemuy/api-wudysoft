@@ -2,11 +2,9 @@ export default {
   name: "tiktok-v1",
   aliases: [],
   description: "Tiktok V1 (sumber: countik.com)",
-  category: "stalker",
-  example: "/api/stalker/tiktok/v1?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/tiktok/v1",
   async execute({ username, req, res }) {
     if (!username)
       return res.status(400).json({

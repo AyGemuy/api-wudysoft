@@ -282,11 +282,8 @@ export default {
   name: "answers-ai",
   aliases: ["/api/ai/answersai"],
   description: "Answersai (sumber: api.answersai.com)",
-  category: "ai",
-  example: "/api/ai/answers-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/answers-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

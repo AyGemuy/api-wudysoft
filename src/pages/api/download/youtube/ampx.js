@@ -1037,11 +1037,8 @@ export default {
   name: "youtube-ampx",
   aliases: [],
   description: "Youtube Ampx (sumber: amp3.cc)",
-  category: "download",
-  example: "/api/download/youtube/ampx?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/ampx",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

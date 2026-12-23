@@ -137,14 +137,11 @@ class Bypasser {
   }
 }
 export default {
-  name: "web-bypass-linksumo",
+  name: "web-bypass-link-sumo",
   aliases: ["/api/tools/web/bypass/linksumo"],
   description: "Endpoint Web Bypass Linksumo",
-  category: "tools",
-  example: "/api/tools/web/bypass/link-sumo?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/bypass/link-sumo",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

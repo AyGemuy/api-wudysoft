@@ -34,12 +34,9 @@ export default {
   name: "transcript-yt-v3",
   aliases: [],
   description: "Transcript Yt V3 (sumber: contentforest.com)",
-  category: "tools",
-  example: "/api/tools/transcript/yt/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["include"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcript/yt/v3",
   async execute({ url, include, req, res }) {
     if (!url)
       return res.status(400).json({

@@ -33,12 +33,9 @@ export default {
   name: "anime-v2",
   aliases: [],
   description: "Anime V2 (sumber: animequotes-e29a2-default-rtdb.firebaseio.com)",
-  category: "quotes",
-  example: "/api/quotes/anime/v2",
   required: [],
   optional: ["limit"],
   methods: ["GET", "POST"],
-  path: "/api/quotes/anime/v2",
   async execute({ limit, req, res }) {
     const quote = new AnimeQuotes();
 

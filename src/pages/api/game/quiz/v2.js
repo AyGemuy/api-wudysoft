@@ -56,11 +56,8 @@ export default {
   name: "quiz-v2",
   aliases: [],
   description: "Quiz V2 (sumber: aiquestiongenerator.org)",
-  category: "game",
-  example: "/api/game/quiz/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/quiz/v2",
   async execute({ req, res, ...params }) {
     try {
       const api = new QuestionGenerator();

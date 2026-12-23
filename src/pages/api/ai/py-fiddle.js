@@ -28,11 +28,8 @@ export default {
   name: "py-fiddle",
   aliases: [],
   description: "Py Fiddle (sumber: backend.python-fiddle.com)",
-  category: "ai",
-  example: "/api/ai/py-fiddle",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/py-fiddle",
   async execute({ req, res }) {
     try {
       const { prompt } = req.method === "GET" ? req.query : req.body;

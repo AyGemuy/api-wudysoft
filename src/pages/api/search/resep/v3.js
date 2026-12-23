@@ -191,11 +191,8 @@ export default {
   name: "resep-v3",
   aliases: [],
   description: "Resep V3 (sumber: dapurumami.com)",
-  category: "search",
-  example: "/api/search/resep/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/resep/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

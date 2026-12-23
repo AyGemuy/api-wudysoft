@@ -255,11 +255,8 @@ export default {
   name: "code-ai",
   aliases: [],
   description: "Code Ai (sumber: django-app-4tbtjdxw2a-uc.a.run.app)",
-  category: "ai",
-  example: "/api/ai/code-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/code-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

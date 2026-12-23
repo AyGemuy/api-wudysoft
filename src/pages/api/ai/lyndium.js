@@ -565,13 +565,10 @@ export default {
   name: "lyndium",
   aliases: [],
   description: "Lyndium (sumber: gkx01m812d.execute-api.ap-southeast-2.amazonaws.com)",
-  category: "ai",
-  example: "/api/ai/lyndium?action=img2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["img2vid", "txt2vid", "img2img", "txt2img", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/lyndium",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

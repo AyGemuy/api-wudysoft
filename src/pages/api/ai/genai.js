@@ -218,11 +218,8 @@ export default {
   name: "genai",
   aliases: [],
   description: "Endpoint Genai",
-  category: "ai",
-  example: "/api/ai/genai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/genai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

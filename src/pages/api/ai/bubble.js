@@ -51,12 +51,9 @@ export default {
   name: "bubble",
   aliases: [],
   description: "Bubble (sumber: gsheets-formula-generator.bubbleapps.io)",
-  category: "ai",
-  example: "/api/ai/bubble",
   required: [],
   optional: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/bubble",
   async execute({ req, res, ...params }) {
     const bubble = new Bubble();
     try {

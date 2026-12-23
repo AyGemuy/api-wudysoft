@@ -85,12 +85,9 @@ export default {
   name: "rexdl",
   aliases: [],
   description: "Rexdl (sumber: rexdl.com)",
-  category: "apps",
-  example: "/api/apps/rexdl",
   required: [],
   optional: ["action", "query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/rexdl",
   async execute({ action, query, req, res }) {
     const { method } = req;
 

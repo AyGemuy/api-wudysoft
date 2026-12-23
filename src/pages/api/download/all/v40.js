@@ -99,11 +99,8 @@ export default {
   name: "all-v40",
   aliases: [],
   description: "Endpoint All V40",
-  category: "download",
-  example: "/api/download/all/v40?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v40",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

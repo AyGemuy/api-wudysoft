@@ -663,11 +663,8 @@ export default {
   name: "vicsee",
   aliases: [],
   description: "Vicsee (sumber: vicsee.com)",
-  category: "ai",
-  example: "/api/ai/vicsee?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/vicsee",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

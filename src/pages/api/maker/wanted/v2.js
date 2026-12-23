@@ -149,11 +149,8 @@ export default {
   name: "wanted-v2",
   aliases: [],
   description: "Wanted V2 (sumber: funny.pho.to)",
-  category: "maker",
-  example: "/api/maker/wanted/v2?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/maker/wanted/v2",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

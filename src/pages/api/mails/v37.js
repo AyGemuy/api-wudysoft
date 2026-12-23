@@ -98,13 +98,10 @@ export default {
   name: "v37",
   aliases: [],
   description: "V37 (sumber: tempmail.cn)",
-  category: "mails",
-  example: "/api/mails/v37?action=create",
   required: ["action"],
   optional: ["email", "sid"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v37",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

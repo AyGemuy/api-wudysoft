@@ -189,13 +189,10 @@ export default {
   name: "photo505",
   aliases: [],
   description: "Photo505 (sumber: photo505.com)",
-  category: "tools",
-  example: "/api/tools/photo505",
   required: [],
   optional: ["action", "imageUrl"],
   options: { action: ["create", "style"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/photo505",
   async execute({ action, req, res, ...params }) {
     try {
       const uploader = new ImageUploader();

@@ -117,13 +117,10 @@ export default {
   name: "v27",
   aliases: [],
   description: "V27 (sumber: tmp.al)",
-  category: "mails",
-  example: "/api/mails/v27?action=create",
   required: ["action"],
   optional: ["token", "email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v27",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

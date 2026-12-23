@@ -59,13 +59,10 @@ export default {
   name: "font-v5",
   aliases: [],
   description: "Font V5 (sumber: fontspace.com)",
-  category: "search",
-  example: "/api/search/font/v5?action=search",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["search", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/search/font/v5",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

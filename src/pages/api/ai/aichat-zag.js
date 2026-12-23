@@ -66,11 +66,8 @@ export default {
   name: "aichat-zag",
   aliases: [],
   description: "Aichat Zag (sumber: aichat.zagtechnology.com)",
-  category: "ai",
-  example: "/api/ai/aichat-zag?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aichat-zag",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

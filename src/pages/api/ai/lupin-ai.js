@@ -228,12 +228,9 @@ export default {
   name: "lupin-ai",
   aliases: [],
   description: "Lupin Ai (sumber: lupin-backend-production-3f26.up.railway.app)",
-  category: "ai",
-  example: "/api/ai/lupin-ai?action=generate",
   required: ["action"],
   options: { action: ["generate", "create", "status", "check", "models", "list_models", "profile", "user"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/lupin-ai",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = ["generate", "status", "models", "profile"];

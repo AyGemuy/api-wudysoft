@@ -101,12 +101,9 @@ export default {
   name: "appvn",
   aliases: [],
   description: "Appvn (sumber: appvn.com)",
-  category: "apps",
-  example: "/api/apps/appvn",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/appvn",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

@@ -110,11 +110,8 @@ export default {
   name: "kbbi-v2",
   aliases: [],
   description: "Kbbi V2 (sumber: kbbi.kemdikbud.go.id)",
-  category: "search",
-  example: "/api/search/kbbi/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/kbbi/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

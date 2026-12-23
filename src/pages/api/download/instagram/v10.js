@@ -56,11 +56,8 @@ export default {
   name: "instagram-v10",
   aliases: [],
   description: "Instagram V10 (sumber: igram.world)",
-  category: "download",
-  example: "/api/download/instagram/v10",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v10",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

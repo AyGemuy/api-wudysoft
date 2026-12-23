@@ -271,11 +271,8 @@ export default {
   name: "melolo",
   aliases: [],
   description: "Melolo (sumber: api.tmtreader.com)",
-  category: "film",
-  example: "/api/film/melolo",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/film/melolo",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

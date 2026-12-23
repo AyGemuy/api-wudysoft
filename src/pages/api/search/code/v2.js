@@ -253,11 +253,8 @@ export default {
   name: "code-v2",
   aliases: [],
   description: "Code V2 (sumber: grep.app)",
-  category: "search",
-  example: "/api/search/code/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/code/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

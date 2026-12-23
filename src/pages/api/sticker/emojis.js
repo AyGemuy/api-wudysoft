@@ -453,13 +453,10 @@ export default {
   name: "emojis",
   aliases: [],
   description: "Emojis (sumber: api.emojis.com)",
-  category: "sticker",
-  example: "/api/sticker/emojis?action=search",
   required: ["action"],
   optional: ["q", "query", "emoji_id"],
   options: { action: ["search", "related", "models"] },
   methods: ["GET", "POST"],
-  path: "/api/sticker/emojis",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

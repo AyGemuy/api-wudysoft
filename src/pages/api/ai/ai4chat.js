@@ -50,13 +50,10 @@ export default {
   name: "ai4chat",
   aliases: [],
   description: "Ai4chat (sumber: yw85opafq6.execute-api.us-east-1.amazonaws.com)",
-  category: "ai",
-  example: "/api/ai/ai4chat?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai4chat",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

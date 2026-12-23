@@ -115,11 +115,8 @@ export default {
   name: "upscale-v1",
   aliases: [],
   description: "Upscale V1 (sumber: ai-api.free-videoconverter.net)",
-  category: "tools",
-  example: "/api/tools/upscale/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v1",
   async execute({ req, res }) {
     try {
       const { url, scale = 2 } = req.method === "GET" ? req.query : req.body;

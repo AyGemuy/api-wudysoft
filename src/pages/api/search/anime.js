@@ -1685,8 +1685,6 @@ export default {
   name: "anime",
   aliases: [],
   description: "Anime (sumber: meganei.net)",
-  category: "search",
-  example: "/api/search/anime",
   required: [],
   optional: ["service", "action", "query", "page", "url"],
   options: {
@@ -1708,7 +1706,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/search/anime",
   async execute({ service, action, query, page, url, req, res }) {
     const neonime = new NeoNime();
     const anoboy = new Anoboy();

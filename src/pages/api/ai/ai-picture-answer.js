@@ -131,12 +131,9 @@ export default {
   name: "ai-picture-answer",
   aliases: ["/api/ai/aipictureanswer"],
   description: "Aipictureanswer (sumber: aipictureanswer.com)",
-  category: "ai",
-  example: "/api/ai/ai-picture-answer",
   required: [],
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/ai/ai-picture-answer",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

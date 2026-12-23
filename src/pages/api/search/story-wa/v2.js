@@ -96,13 +96,10 @@ export default {
   name: "story-wa-v2",
   aliases: [],
   description: "Endpoint Story Wa V2",
-  category: "search",
-  example: "/api/search/story-wa/v2?action=vids",
   required: ["action"],
   optional: ["slug"],
   options: { action: ["vids", "cats"] },
   methods: ["GET", "POST"],
-  path: "/api/search/story-wa/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

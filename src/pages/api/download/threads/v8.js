@@ -161,11 +161,8 @@ export default {
   name: "threads-v8",
   aliases: [],
   description: "Threads V8 (sumber: snapvn.com)",
-  category: "download",
-  example: "/api/download/threads/v8?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/threads/v8",
   async execute({ req, res, ...params }) {
     const { url, output = "info", quality = "HQ" } = params;
     if (!url) {

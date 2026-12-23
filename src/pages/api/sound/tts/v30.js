@@ -466,11 +466,8 @@ export default {
   name: "tts-v30",
   aliases: ["/api/misc/tts/v30"],
   description: "Tts V30 (sumber: 2poo4vxwjc.execute-api.us-east-1.amazonaws.com)",
-  category: "sound",
-  example: "/api/sound/tts/v30?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v30",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

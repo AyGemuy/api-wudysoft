@@ -183,11 +183,8 @@ export default {
   name: "waifu-v4",
   aliases: [],
   description: "Waifu V4 (sumber: codebeautify.org)",
-  category: "anime",
-  example: "/api/anime/waifu/v4",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/waifu/v4",
   async execute({ req, res, ...params }) {
     const api = new CodeBeautify();
     try {

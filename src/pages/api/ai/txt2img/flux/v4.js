@@ -3,11 +3,8 @@ export default {
   name: "txt2img-flux-v4",
   aliases: [],
   description: "Txt2img Flux V4 (sumber: developersoft.in)",
-  category: "ai",
-  example: "/api/ai/txt2img/flux/v4?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/flux/v4",
   async execute({ req, res, ...input }) {
     const {
       prompt,

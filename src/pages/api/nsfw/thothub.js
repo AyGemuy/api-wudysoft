@@ -90,13 +90,10 @@ export default {
   name: "thothub",
   aliases: [],
   description: "Thothub (sumber: thothub.to)",
-  category: "nsfw",
-  example: "/api/nsfw/thothub?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/thothub",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -3,12 +3,10 @@ export default {
   name: "snippet-v2",
   aliases: [],
   description: "Endpoint Snippet V2",
-  category: "maker",
-  example: "/api/maker/snippet/v2?code=test",
+  example: "?code=test",
   required: ["code"],
   optional: ["title", "theme", "language", "darkMode", "background"],
   methods: ["GET", "POST"],
-  path: "/api/maker/snippet/v2",
   async execute({
     code,
     title = "app.js",

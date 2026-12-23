@@ -67,12 +67,9 @@ export default {
   name: "file-hippo",
   aliases: ["/api/apps/filehippo"],
   description: "Filehippo (sumber: filehippo.com)",
-  category: "apps",
-  example: "/api/apps/file-hippo",
   required: [],
   optional: ["action", "app_name"],
   methods: ["GET", "POST"],
-  path: "/api/apps/file-hippo",
   async execute({ action, query: app_name, req, res }) {
     try {
       const result =

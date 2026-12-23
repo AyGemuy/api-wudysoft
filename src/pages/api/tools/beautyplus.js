@@ -429,8 +429,6 @@ export default {
   name: "beautyplus",
   aliases: [],
   description: "Beautyplus (sumber: v2.lab.pixocial.com)",
-  category: "tools",
-  example: "/api/tools/beautyplus?action=query",
   required: ["action"],
   options: {
     action: [
@@ -447,7 +445,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/tools/beautyplus",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

@@ -98,11 +98,8 @@ export default {
   name: "antara",
   aliases: [],
   description: "Antara (sumber: antaranews.com)",
-  category: "news",
-  example: "/api/news/antara",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/antara",
   async execute({ req, res, ...params }) {
     const scraper = new AntaraNews();
     try {

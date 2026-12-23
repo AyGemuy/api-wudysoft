@@ -3,12 +3,10 @@ export default {
   name: "snippet-v4",
   aliases: [],
   description: "Endpoint Snippet V4",
-  category: "maker",
-  example: "/api/maker/snippet/v4?code=test",
+  example: "?code=test",
   required: ["code"],
   optional: ["colors", "font", "lang", "bg"],
   methods: ["GET", "POST"],
-  path: "/api/maker/snippet/v4",
   async execute({ code, colors, font, lang, bg, req, res }) {
     if (!code)
       return res.status(400).json({

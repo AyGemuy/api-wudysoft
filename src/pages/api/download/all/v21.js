@@ -101,11 +101,8 @@ export default {
   name: "all-v21",
   aliases: [],
   description: "All V21 (sumber: glitx.com)",
-  category: "download",
-  example: "/api/download/all/v21",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v21",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

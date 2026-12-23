@@ -188,11 +188,8 @@ export default {
   name: "slot-v1",
   aliases: [],
   description: "Slot V1 (sumber: pokeapi.co)",
-  category: "game",
-  example: "/api/game/slot/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/slot/v1",
   async execute({ req, res, ...params }) {
     const api = new SlotGame();
     try {

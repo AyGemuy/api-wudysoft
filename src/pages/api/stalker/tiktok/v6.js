@@ -55,11 +55,9 @@ export default {
   name: "tiktok-v6",
   aliases: [],
   description: "Tiktok V6 (sumber: tikcalculator.com)",
-  category: "stalker",
-  example: "/api/stalker/tiktok/v6?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/tiktok/v6",
   async execute({ username, req, res }) {
     if (!username) {
       return res.status(400).json({

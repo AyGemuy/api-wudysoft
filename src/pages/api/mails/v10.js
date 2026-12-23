@@ -65,13 +65,10 @@ export default {
   name: "v10",
   aliases: [],
   description: "V10 (sumber: best-temp-mail.com)",
-  category: "mails",
-  example: "/api/mails/v10",
   required: [],
   optional: ["action", "email", "id", "update_tag"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v10",
   async execute({ action, req, res, ...params }) {
     const tempMail = new TempMailAPI();
     try {

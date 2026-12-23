@@ -93,13 +93,10 @@ export default {
   name: "deezer",
   aliases: [],
   description: "Deezer (sumber: api.deezer.com)",
-  category: "search",
-  example: "/api/search/deezer",
   required: [],
   optional: ["action", "q", "id", "isrc"],
   options: { action: ["search", "track", "album", "genre", "isrc"] },
   methods: ["GET", "POST"],
-  path: "/api/search/deezer",
   async execute({ action, q, id, isrc, req, res }) {
     const deezer = new DeezerAPI();
     try {

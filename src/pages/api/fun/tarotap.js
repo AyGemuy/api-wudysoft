@@ -61,12 +61,9 @@ export default {
   name: "tarotap",
   aliases: [],
   description: "Tarotap (sumber: tarotap.com)",
-  category: "fun",
-  example: "/api/fun/tarotap",
   required: [],
   optional: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/fun/tarotap",
   async execute({ action, req, res }) {
     const tarotap = new Tarotap();
     if (action === "daily") {

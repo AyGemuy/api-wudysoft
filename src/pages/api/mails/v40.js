@@ -165,13 +165,10 @@ export default {
   name: "v40",
   aliases: [],
   description: "V40 (sumber: mail-server.1timetech.com)",
-  category: "mails",
-  example: "/api/mails/v40?action=create",
   required: ["action"],
   optional: ["email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v40",
   async execute({ action, req, res, ...params }) {
     const validActions = ["domain", "create", "message"];
     if (!action) {

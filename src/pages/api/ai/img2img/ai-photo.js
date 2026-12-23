@@ -114,11 +114,8 @@ export default {
   name: "img2img-ai-photo",
   aliases: [],
   description: "Img2img Ai Photo (sumber: api.idphotoonline.com)",
-  category: "ai",
-  example: "/api/ai/img2img/ai-photo?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/ai-photo",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

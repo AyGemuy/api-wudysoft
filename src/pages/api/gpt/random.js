@@ -60,12 +60,9 @@ export default {
   name: "random",
   aliases: [],
   description: "Random (sumber: bartai.org)",
-  category: "gpt",
-  example: "/api/gpt/random",
   required: [],
   optional: ["action", "prompt", "url", "type"],
   methods: ["GET", "POST"],
-  path: "/api/gpt/random",
   async execute({ action, prompt, url, type, req, res }) {
     const gptService = new GPTService();
     const typeIndex = parseInt(type, 10) || 0;

@@ -2,12 +2,9 @@ export default {
   name: "github",
   aliases: [],
   description: "Github (sumber: api.github.com)",
-  category: "search",
-  example: "/api/search/github",
   required: [],
   optional: ["q", "language", "per_page", "page"],
   methods: ["GET", "POST"],
-  path: "/api/search/github",
   async execute({ q = "code", language = "javascript", per_page = 10, page = 1, req, res }) {
     if (!q.trim())
       return res.status(400).json({

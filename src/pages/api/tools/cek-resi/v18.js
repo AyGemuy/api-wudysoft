@@ -187,13 +187,10 @@ export default {
   name: "cek-resi-v18",
   aliases: [],
   description: "Cek Resi V18 (sumber: ayiip.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v18",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v18",
   async execute({ action, req, res, ...params }) {
     const api = new CekResi();
     try {

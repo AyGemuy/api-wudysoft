@@ -450,13 +450,10 @@ export default {
   name: "nano-banana-v47",
   aliases: [],
   description: "Nano Banana V47 (sumber: nanobananaimg.com)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v47?action=generate",
   required: ["action"],
   optional: ["prompt", "state", "taskId"],
   options: { action: ["generate", "status", "models"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v47",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -72,11 +72,8 @@ export default {
   name: "make-stickers",
   aliases: ["/api/tools/makestickers"],
   description: "Makestickers (sumber: makestickers.com)",
-  category: "tools",
-  example: "/api/tools/make-stickers",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/make-stickers",
   async execute({ req, res }) {
     const { action, ...params } = req.body;
     const api = new MakeStickersAPI();

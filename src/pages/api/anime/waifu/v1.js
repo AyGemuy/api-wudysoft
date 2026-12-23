@@ -122,13 +122,10 @@ export default {
   name: "waifu-v1",
   aliases: [],
   description: "Waifu V1 (sumber: api.waifu.im)",
-  category: "anime",
-  example: "/api/anime/waifu/v1?action=tags",
   required: ["action"],
   optional: ["id"],
   options: { action: ["tags", "artists", "images", "image_detail"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/waifu/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = ["tags", "artists", "images", "image_detail"];
     if (!action) {

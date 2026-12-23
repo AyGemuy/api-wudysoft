@@ -180,11 +180,8 @@ export default {
   name: "image-emoji-keyboard",
   aliases: [],
   description: "Image Emoji Keyboard (sumber: chat.emoji-keyboard.com)",
-  category: "ai",
-  example: "/api/ai/image/emoji-keyboard?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/emoji-keyboard",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

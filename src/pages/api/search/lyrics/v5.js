@@ -42,11 +42,8 @@ export default {
   name: "lyrics-v5",
   aliases: [],
   description: "Lyrics V5 (sumber: lrclib.net)",
-  category: "search",
-  example: "/api/search/lyrics/v5?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v5",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

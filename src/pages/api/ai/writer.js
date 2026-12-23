@@ -106,11 +106,8 @@ export default {
   name: "writer",
   aliases: [],
   description: "Writer (sumber: smallseotools.ai)",
-  category: "ai",
-  example: "/api/ai/writer?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/writer",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

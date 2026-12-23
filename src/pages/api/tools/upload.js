@@ -1517,12 +1517,9 @@ export default {
   name: "upload",
   aliases: [],
   description: "Upload (sumber: krakenfiles.com)",
-  category: "tools",
-  example: "/api/tools/upload",
   required: [],
   optional: ["host"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upload",
   async execute({ req, res }) {
     if (!["GET", "POST"].includes(req.method)) {
       return res.status(405).json({

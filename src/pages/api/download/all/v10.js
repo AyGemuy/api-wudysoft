@@ -88,11 +88,8 @@ export default {
   name: "all-v10",
   aliases: [],
   description: "All V10 (sumber: vget.xyz)",
-  category: "download",
-  example: "/api/download/all/v10",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v10",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

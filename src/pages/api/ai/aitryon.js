@@ -313,13 +313,10 @@ export default {
   name: "aitryon",
   aliases: [],
   description: "Aitryon (sumber: aitryon.art)",
-  category: "ai",
-  example: "/api/ai/aitryon?action=img2vid",
   required: ["action"],
   optional: ["prompt", "image", "imageEnd", "task_id"],
   options: { action: ["img2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/aitryon",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

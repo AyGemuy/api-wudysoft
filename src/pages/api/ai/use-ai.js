@@ -333,11 +333,8 @@ export default {
   name: "use-ai",
   aliases: [],
   description: "Use Ai (sumber: use.ai)",
-  category: "ai",
-  example: "/api/ai/use-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/use-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

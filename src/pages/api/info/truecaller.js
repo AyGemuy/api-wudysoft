@@ -523,13 +523,10 @@ export default {
   name: "truecaller",
   aliases: [],
   description: "Truecaller (sumber: account-asia-south1.truecaller.com)",
-  category: "info",
-  example: "/api/info/truecaller",
   required: [],
   optional: ["action", "number", "key", "otp", "token", "numbers"],
   options: { action: ["login", "otp", "search", "search_bulk"] },
   methods: ["GET", "POST"],
-  path: "/api/info/truecaller",
   async execute({ action, number, key, otp, token, numbers, req, res }) {
     try {
       switch (action) {

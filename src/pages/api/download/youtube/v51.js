@@ -325,11 +325,8 @@ export default {
   name: "youtube-v51",
   aliases: [],
   description: "Youtube V51 (sumber: youtubemp3.ltd)",
-  category: "download",
-  example: "/api/download/youtube/v51",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v51",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

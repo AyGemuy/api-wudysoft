@@ -51,14 +51,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v8",
+  name: "html-2-img-v8",
   aliases: ["/api/tools/html2img/v8"],
-  description: "Html2img V8 (sumber: api.products.fileformat.app)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v8",
+  description: "Html 2 Img V8 (sumber: api.products.fileformat.app)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v8",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

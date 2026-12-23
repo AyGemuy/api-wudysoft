@@ -99,11 +99,8 @@ export default {
   name: "source-graph",
   aliases: ["/api/search/sourcegraph"],
   description: "Sourcegraph (sumber: sourcegraph.com)",
-  category: "search",
-  example: "/api/search/source-graph?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/source-graph",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

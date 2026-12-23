@@ -276,13 +276,10 @@ export default {
   name: "img2img-gen-v11",
   aliases: [],
   description: "Img2img Gen V11 (sumber: ai-image-editor.com)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v11?action=create",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v11",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

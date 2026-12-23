@@ -1250,8 +1250,6 @@ export default {
   name: "idn",
   aliases: [],
   description: "Idn (sumber: api-gumlet.idn.app)",
-  category: "news",
-  example: "/api/news/idn?action=get_streams",
   required: ["action"],
   optional: [
     "slug",
@@ -1293,7 +1291,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/news/idn",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "get_streams",

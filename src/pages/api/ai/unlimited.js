@@ -23,11 +23,8 @@ export default {
   name: "unlimited",
   aliases: [],
   description: "Endpoint Unlimited",
-  category: "ai",
-  example: "/api/ai/unlimited",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/unlimited",
   async execute({ req, res }) {
     const src = (req.method === "GET" ? req.query : req.body) || {};
     const { model, action, prompt, system, assistant, word, list } = src;

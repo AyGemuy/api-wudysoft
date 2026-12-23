@@ -100,11 +100,8 @@ export default {
   name: "soundcloud-v8",
   aliases: [],
   description: "Soundcloud V8 (sumber: snapsoundcloud.com)",
-  category: "download",
-  example: "/api/download/soundcloud/v8",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v8",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

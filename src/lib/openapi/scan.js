@@ -123,6 +123,36 @@ function walk(dir, base = "", out = []) {
   return out;
 }
 
+/* ---------- contoh request otomatis ---------- */
+const SAMPLE = [
+  [/^(url|link|src|source|image|img|video|audio|file)$|url$|link$/i, "https://example.com"],
+  [/^(id|uid|userid|user_id)$/i, "1"],
+  [/^(page|limit|count|n|size|top|num|amount)$/i, "1"],
+  [/^(lang|language|to|from|target)$/i, "id"],
+  [/^(email|mail)$/i, "user@example.com"],
+  [/^(username|user|name|nick)$/i, "wudysoft"],
+];
+const sample = (k) => SAMPLE.find(([re]) => re.test(k))?.[1] ?? "halo";
+
+/** Contoh query dari parameter wajib (nilai pertama dari `options` bila ada); tanpa wajib → opsi pertama. */
+function genQuery(meta) {
+  const opts = meta.options || {};
+  const req = (meta.required || []).filter((k) => typeof k === "string");
+  const keys = req.length ? req : Object.keys(opts).slice(0, 1);
+  const q = keys.map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(opts[k]?.[0] ?? sample(k))}`);
+  return q.length ? `?${q.join("&")}` : "";
+}
+
+/**
+ * Contoh request dibuat otomatis: path dari lokasi file + query dari parameter (`required`/`options`).
+ * `example` di route hanya opsional untuk menimpa ("?q=x" = query khusus; diawali "/" = dipakai apa adanya).
+ */
+function autoExample(route, ex, meta = {}) {
+  const url = route.replace(/\{(\w+)\}/g, "$1");
+  if (!ex) return url + genQuery(meta);
+  return ex.startsWith("/") ? ex : `${route}${ex.startsWith("?") ? "" : "?"}${ex}`;
+}
+
 /** → [{ path, name, aliases, description, category, example, required, optional, options, methods, auth }] */
 function scan(root = path.join(process.cwd(), "src", "pages", "api")) {
   const list = [];
@@ -135,12 +165,12 @@ function scan(root = path.join(process.cwd(), "src", "pages", "api")) {
     const meta = readMeta(src);
     if (meta?.execute === undefined && meta && (meta.name || meta.path || meta.category)) {
       list.push({
-        path: meta.path || route,
+        path: route, // selalu diturunkan dari lokasi file (tidak ditulis di route)
         name: meta.name || segs.slice(1).join("-"),
         aliases: meta.aliases || [],
         description: meta.description || "",
         category: meta.category || segs[1] || "general",
-        example: meta.example || "",
+        example: autoExample(route, meta.example, meta),
         required: meta.required || [],
         optional: meta.optional || [],
         options: meta.options || {},
@@ -170,4 +200,4 @@ function scan(root = path.join(process.cwd(), "src", "pages", "api")) {
   return list.sort((a, b) => a.path.localeCompare(b.path));
 }
 
-export { scan, readMeta, cap };
+export { scan, readMeta, cap, autoExample };

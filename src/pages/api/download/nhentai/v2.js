@@ -288,11 +288,8 @@ export default {
   name: "nhentai-v2",
   aliases: [],
   description: "Nhentai V2 (sumber: nhentai.zip)",
-  category: "download",
-  example: "/api/download/nhentai/v2?id=1",
   required: ["id"],
   methods: ["GET", "POST"],
-  path: "/api/download/nhentai/v2",
   async execute({ req, res, ...params }) {
     if (!params.id) {
       return res.status(400).json({

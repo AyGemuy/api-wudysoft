@@ -67,11 +67,8 @@ export default {
   name: "beauty-score",
   aliases: [],
   description: "Beauty Score (sumber: beautyscoretest.com)",
-  category: "tools",
-  example: "/api/tools/beauty-score",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/beauty-score",
   async execute({ req, res }) {
     if (req.method === "POST" || req.method === "GET") {
       try {

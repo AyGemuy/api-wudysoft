@@ -46,11 +46,8 @@ export default {
   name: "xng",
   aliases: [],
   description: "Xng (sumber: searx.space)",
-  category: "search",
-  example: "/api/search/xng?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/xng",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

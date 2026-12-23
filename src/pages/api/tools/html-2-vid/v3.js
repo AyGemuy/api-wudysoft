@@ -141,15 +141,12 @@ class UrlToVideo {
   }
 }
 export default {
-  name: "html2vid-v3",
+  name: "html-2-vid-v3",
   aliases: ["/api/tools/html2vid/v3"],
-  description: "Html2vid V3 (sumber: alpha.urltovideo.com)",
-  category: "tools",
-  example: "/api/tools/html-2-vid/v3",
+  description: "Html 2 Vid V3 (sumber: alpha.urltovideo.com)",
   required: [],
   optional: ["url", "html", "json"],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-vid/v3",
   async execute({ req, res, ...params }) {
     if (!params?.url && !params?.html) {
       return res.status(400).json({

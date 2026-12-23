@@ -218,11 +218,9 @@ export default {
   name: "faceswap-v3",
   aliases: [],
   description: "Faceswap V3 (sumber: facy.ai)",
-  category: "ai",
-  example: "/api/ai/faceswap/v3?source=test&target=test",
+  example: "?source=test&target=test",
   required: ["source", "target"],
   methods: ["GET", "POST"],
-  path: "/api/ai/faceswap/v3",
   async execute({ req, res, ...params }) {
     if (!params.source || !params.target) {
       return res.status(400).json({

@@ -207,11 +207,8 @@ export default {
   name: "image-avatar-gen",
   aliases: [],
   description: "Image Avatar Gen (sumber: api.fashionphoto.ai)",
-  category: "ai",
-  example: "/api/ai/image/avatar-gen?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/avatar-gen",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

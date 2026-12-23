@@ -104,11 +104,8 @@ export default {
   name: "all-v34",
   aliases: [],
   description: "All V34 (sumber: api.videodropper.app)",
-  category: "download",
-  example: "/api/download/all/v34?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v34",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

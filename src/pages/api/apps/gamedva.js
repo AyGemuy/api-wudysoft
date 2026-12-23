@@ -73,12 +73,9 @@ export default {
   name: "gamedva",
   aliases: [],
   description: "Gamedva (sumber: gamedva.com)",
-  category: "apps",
-  example: "/api/apps/gamedva",
   required: [],
   optional: ["action", "query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/gamedva",
   async execute({ action, query, req, res }) {
     const { method } = req;
 

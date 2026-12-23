@@ -678,11 +678,9 @@ export default {
   name: "pixary-ai",
   aliases: ["/api/ai/pixaryai"],
   description: "Pixaryai (sumber: api.pixaryai.com)",
-  category: "ai",
-  example: "/api/ai/pixary-ai?action=test",
+  example: "?action=test",
   required: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pixary-ai",
   async execute({ req, res, ...params }) {
     const { action, ...rest } = params;
     const validActions = ["register", "login", "userinfo", "claim", "enhance", "upload", "generate", "status"];

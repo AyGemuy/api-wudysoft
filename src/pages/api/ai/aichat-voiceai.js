@@ -93,11 +93,8 @@ export default {
   name: "aichat-voiceai",
   aliases: [],
   description: "Aichat Voiceai (sumber: api.photoready.ai)",
-  category: "ai",
-  example: "/api/ai/aichat-voiceai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aichat-voiceai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

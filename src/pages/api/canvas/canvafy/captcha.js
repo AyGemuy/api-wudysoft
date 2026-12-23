@@ -49,11 +49,8 @@ export default {
   name: "canvafy-captcha",
   aliases: [],
   description: "Endpoint Canvafy Captcha",
-  category: "canvas",
-  example: "/api/canvas/canvafy/captcha",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/captcha",
   async execute({ req, res }) {
     const captchaGenerator = new CaptchaGenerator();
     try {

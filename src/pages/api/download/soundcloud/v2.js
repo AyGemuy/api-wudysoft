@@ -62,11 +62,8 @@ export default {
   name: "soundcloud-v2",
   aliases: [],
   description: "Soundcloud V2 (sumber: l2tv6fpgy7.execute-api.us-east-1.amazonaws.com)",
-  category: "download",
-  example: "/api/download/soundcloud/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v2",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

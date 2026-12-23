@@ -231,11 +231,8 @@ export default {
   name: "photo-ready",
   aliases: ["/api/ai/photoready"],
   description: "Photoready (sumber: api.photoready.ai)",
-  category: "ai",
-  example: "/api/ai/photo-ready?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/photo-ready",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -107,11 +107,8 @@ export default {
   name: "quiz-v1",
   aliases: [],
   description: "Quiz V1 (sumber: live-quiz-api.zep.us)",
-  category: "game",
-  example: "/api/game/quiz/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/quiz/v1",
   async execute({ req, res, ...params }) {
     try {
       const qf = new QF();

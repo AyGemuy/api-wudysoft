@@ -135,13 +135,10 @@ export default {
   name: "cai",
   aliases: [],
   description: "Cai (sumber: character.ai)",
-  category: "ai",
-  example: "/api/ai/cai?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/cai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

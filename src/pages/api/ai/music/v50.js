@@ -510,13 +510,10 @@ export default {
   name: "music-v50",
   aliases: [],
   description: "Music V50 (sumber: somio.1010diy.com)",
-  category: "ai",
-  example: "/api/ai/music/v50?action=register",
   required: ["action"],
   optional: ["prompt", "text", "lyrics"],
   options: { action: ["register", "user", "credits", "models", "options", "lyrics", "create", "status", "history"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v50",
   async execute({ action, req, res, ...params }) {
     const validActions = ["register", "user", "credits", "models", "options", "lyrics", "create", "status", "history"];
     if (!action) {

@@ -178,11 +178,8 @@ export default {
   name: "gemini-v3",
   aliases: [],
   description: "Gemini V3 (sumber: gemini-ultra-iota.vercel.app)",
-  category: "ai",
-  example: "/api/ai/gemini/v3?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/v3",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

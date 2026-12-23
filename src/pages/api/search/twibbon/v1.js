@@ -130,11 +130,8 @@ export default {
   name: "twibbon-v1",
   aliases: [],
   description: "Twibbon V1 (sumber: api.twibbonize.com)",
-  category: "search",
-  example: "/api/search/twibbon/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/twibbon/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

@@ -84,11 +84,8 @@ export default {
   name: "anime-quiz",
   aliases: [],
   description: "Anime Quiz (sumber: chiaki.site)",
-  category: "game",
-  example: "/api/game/anime-quiz",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/anime-quiz",
   async execute({ req, res, ...params }) {
     const api = new Chiaki();
     try {

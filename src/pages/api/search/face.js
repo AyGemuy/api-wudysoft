@@ -85,11 +85,9 @@ export default {
   name: "face",
   aliases: [],
   description: "Face (sumber: api.findthatdude.org)",
-  category: "search",
-  example: "/api/search/face?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/search/face",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

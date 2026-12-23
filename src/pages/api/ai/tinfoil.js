@@ -233,11 +233,8 @@ export default {
   name: "tinfoil",
   aliases: [],
   description: "Tinfoil (sumber: inference.tinfoil.sh)",
-  category: "ai",
-  example: "/api/ai/tinfoil?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/tinfoil",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

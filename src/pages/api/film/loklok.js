@@ -245,13 +245,10 @@ export default {
   name: "loklok",
   aliases: [],
   description: "Loklok (sumber: klikxxi.me)",
-  category: "film",
-  example: "/api/film/loklok?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/film/loklok",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "detail"];
     if (!action) {

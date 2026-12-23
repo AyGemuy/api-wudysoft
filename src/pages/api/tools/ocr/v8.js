@@ -122,12 +122,9 @@ export default {
   name: "ocr-v8",
   aliases: [],
   description: "Ocr V8 (sumber: imagetotext.online)",
-  category: "tools",
-  example: "/api/tools/ocr/v8",
   required: [],
   optional: ["image", "contentType", "filename"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v8",
   async execute({ image, contentType, filename, req, res }) {
     !image &&
       res.status(400).json({

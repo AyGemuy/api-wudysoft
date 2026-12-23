@@ -246,12 +246,9 @@ export default {
   name: "resep-v4",
   aliases: [],
   description: "Resep V4 (sumber: yummy.co.id)",
-  category: "search",
-  example: "/api/search/resep/v4?action=home",
   required: ["action"],
   options: { action: ["home", "search", "list", "detail", "comments", "related"] },
   methods: ["GET", "POST"],
-  path: "/api/search/resep/v4",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

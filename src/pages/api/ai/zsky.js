@@ -450,12 +450,9 @@ export default {
   name: "zsky",
   aliases: [],
   description: "Zsky (sumber: auth.zsky.ai)",
-  category: "ai",
-  example: "/api/ai/zsky?action=generate",
   required: ["action"],
   options: { action: ["generate", "status", "list", "init"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/zsky",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

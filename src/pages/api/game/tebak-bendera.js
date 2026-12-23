@@ -80,11 +80,8 @@ export default {
   name: "tebak-bendera",
   aliases: [],
   description: "Tebak Bendera (sumber: restcountries.com)",
-  category: "game",
-  example: "/api/game/tebak-bendera",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/tebak-bendera",
   async execute({ req, res }) {
     const api = new FlagQuiz();
     try {

@@ -77,11 +77,8 @@ export default {
   name: "web-proxy-v4",
   aliases: [],
   description: "Web Proxy V4 (sumber: cdn.proxyium.com)",
-  category: "tools",
-  example: "/api/tools/web/proxy/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/proxy/v4",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

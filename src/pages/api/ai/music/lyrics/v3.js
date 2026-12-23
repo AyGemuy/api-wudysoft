@@ -48,11 +48,8 @@ export default {
   name: "music-lyrics-v3",
   aliases: [],
   description: "Music Lyrics V3 (sumber: songgeneratorai.org)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v3?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v3",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt) {

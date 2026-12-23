@@ -84,11 +84,8 @@ export default {
   name: "terabox-v15",
   aliases: [],
   description: "Terabox V15 (sumber: ronnieverse.site)",
-  category: "download",
-  example: "/api/download/terabox/v15?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/terabox/v15",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

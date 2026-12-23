@@ -90,11 +90,8 @@ export default {
   name: "text-blue-archive",
   aliases: [],
   description: "Text Blue Archive (sumber: symbolon.pages.dev)",
-  category: "maker",
-  example: "/api/maker/text/blue-archive",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/text/blue-archive",
   async execute({ req, res, ...params }) {
     const playwrightService = new PlaywrightAPI();
     try {

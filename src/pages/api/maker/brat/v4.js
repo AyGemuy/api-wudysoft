@@ -68,11 +68,8 @@ export default {
   name: "brat-v4",
   aliases: [],
   description: "Brat V4 (sumber: sheeptester.github.io)",
-  category: "maker",
-  example: "/api/maker/brat/v4?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/brat/v4",
   async execute({ req, res }) {
     const { method } = req;
     const { text = "Brat", ...options } = method === "GET" ? req.query : req.body;

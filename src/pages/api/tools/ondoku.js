@@ -104,12 +104,9 @@ export default {
   name: "ondoku",
   aliases: [],
   description: "Ondoku (sumber: ondoku3.com)",
-  category: "tools",
-  example: "/api/tools/ondoku",
   required: [],
   optional: ["type", "text", "imageUrl", "voiceId", "speed", "pitch"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ondoku",
   async execute({ type, text, imageUrl, voiceId = "id-ID-Wavenet-B", speed = "1", pitch = "0", req, res }) {
     const { method } = req;
 

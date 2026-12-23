@@ -69,13 +69,10 @@ export default {
   name: "spotify-v2",
   aliases: [],
   description: "Spotify V2 (sumber: find-song-by-lyrics-search.netlify.app)",
-  category: "search",
-  example: "/api/search/spotify/v2?action=search",
   required: ["action"],
   optional: ["q", "id"],
   options: { action: ["search", "tracks"] },
   methods: ["GET", "POST"],
-  path: "/api/search/spotify/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "genres", "sorts"];
     if (!action) {

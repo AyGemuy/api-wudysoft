@@ -3,11 +3,8 @@ export default {
   name: "chattv",
   aliases: [],
   description: "Chattv (sumber: chattv.vercel.app)",
-  category: "ai",
-  example: "/api/ai/chattv?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chattv",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

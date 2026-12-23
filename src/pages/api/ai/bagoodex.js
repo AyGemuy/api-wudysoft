@@ -137,13 +137,10 @@ export default {
   name: "bagoodex",
   aliases: [],
   description: "Bagoodex (sumber: chat-api.bagoodex.io)",
-  category: "ai",
-  example: "/api/ai/bagoodex",
   required: [],
   optional: ["action", "prompt"],
   options: { action: ["chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/bagoodex",
   async execute({ action, req, res, ...params }) {
     const bagoodex = new BagoodexAPI();
     try {

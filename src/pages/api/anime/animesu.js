@@ -137,13 +137,10 @@ export default {
   name: "animesu",
   aliases: [],
   description: "Animesu (sumber: animesu.vip)",
-  category: "anime",
-  example: "/api/anime/animesu",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/animesu",
   async execute({ action, query, url, req, res }) {
     const animesu = new AnimeSu();
     try {

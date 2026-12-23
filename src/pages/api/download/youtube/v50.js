@@ -323,11 +323,8 @@ export default {
   name: "youtube-v50",
   aliases: [],
   description: "Youtube V50 (sumber: ytmp3.cc)",
-  category: "download",
-  example: "/api/download/youtube/v50",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v50",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

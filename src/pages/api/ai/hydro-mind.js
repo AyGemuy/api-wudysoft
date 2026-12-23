@@ -67,11 +67,8 @@ export default {
   name: "hydro-mind",
   aliases: [],
   description: "Hydro Mind (sumber: mind.hydrooo.web.id)",
-  category: "ai",
-  example: "/api/ai/hydro-mind?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/hydro-mind",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt)

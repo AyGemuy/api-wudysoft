@@ -591,8 +591,6 @@ export default {
   name: "super-sus",
   aliases: ["/api/info/supersus"],
   description: "Supersus (sumber: pay.supersus.io)",
-  category: "info",
-  example: "/api/info/super-sus?action=profile",
   required: ["action"],
   options: {
     action: [
@@ -616,7 +614,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/info/super-sus",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

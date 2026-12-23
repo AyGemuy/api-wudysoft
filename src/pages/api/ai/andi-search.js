@@ -102,11 +102,8 @@ export default {
   name: "andi-search",
   aliases: ["/api/ai/andisearch"],
   description: "Andisearch (sumber: andisearch.com)",
-  category: "ai",
-  example: "/api/ai/andi-search?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/andi-search",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

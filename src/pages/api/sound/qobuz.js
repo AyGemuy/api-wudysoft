@@ -102,11 +102,9 @@ export default {
   name: "qobuz",
   aliases: [],
   description: "Qobuz (sumber: us.qobuz.squid.wtf)",
-  category: "sound",
-  example: "/api/sound/qobuz?action=test",
+  example: "?action=test",
   required: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/sound/qobuz",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

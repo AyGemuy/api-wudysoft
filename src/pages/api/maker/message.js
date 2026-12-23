@@ -59,11 +59,8 @@ export default {
   name: "message",
   aliases: [],
   description: "Message (sumber: msgboxgen.kobalt.dev)",
-  category: "maker",
-  example: "/api/maker/message?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/message",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

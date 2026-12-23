@@ -3,11 +3,8 @@ export default {
   name: "kalender-v2",
   aliases: [],
   description: "Kalender V2 (sumber: s.wincalendar.net)",
-  category: "info",
-  example: "/api/info/kalender/v2",
   required: [],
   methods: ["GET"],
-  path: "/api/info/kalender/v2",
   async execute({ req, res }) {
     try {
       const date = new Date().toLocaleString("en-US", {

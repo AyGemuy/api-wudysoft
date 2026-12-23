@@ -50,14 +50,11 @@ class AIFreeBoxAI {
   }
 }
 export default {
-  name: "txt2img-aifreebox",
+  name: "txt2img-ai-freebox",
   aliases: ["/api/ai/txt2img/aifreebox"],
-  description: "Txt2img Aifreebox (sumber: aifreebox.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/ai-freebox",
+  description: "Txt2img Ai Freebox (sumber: aifreebox.com)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/ai-freebox",
   async execute({ req, res, ...params }) {
     const aifreebox = new AIFreeBoxAI();
     try {

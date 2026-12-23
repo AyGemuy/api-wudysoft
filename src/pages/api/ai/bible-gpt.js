@@ -46,11 +46,8 @@ export default {
   name: "bible-gpt",
   aliases: ["/api/ai/biblegpt"],
   description: "Biblegpt (sumber: biblegpt.prasetia.me)",
-  category: "ai",
-  example: "/api/ai/bible-gpt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/bible-gpt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

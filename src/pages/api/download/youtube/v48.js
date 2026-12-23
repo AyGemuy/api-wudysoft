@@ -303,11 +303,8 @@ export default {
   name: "youtube-v48",
   aliases: [],
   description: "Youtube V48 (sumber: api.downloadbazar.com)",
-  category: "download",
-  example: "/api/download/youtube/v48",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v48",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

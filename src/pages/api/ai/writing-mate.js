@@ -11,12 +11,9 @@ export default {
   name: "writing-mate",
   aliases: ["/api/ai/writingmate"],
   description: "Writingmate (sumber: labs.writingmate.ai)",
-  category: "ai",
-  example: "/api/ai/writing-mate?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   optional: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/writing-mate",
   async execute({
     imageUrl,
     prompt = "Analyze this image and provide a detailed creative prompt not longer than 400 symbols.",

@@ -136,11 +136,8 @@ export default {
   name: "web-bypass-v1",
   aliases: [],
   description: "Web Bypass V1 (sumber: redirectdetective.com)",
-  category: "tools",
-  example: "/api/tools/web/bypass/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/bypass/v1",
   async execute({ req, res, ...params }) {
     const api = new RedirectDetective();
     try {

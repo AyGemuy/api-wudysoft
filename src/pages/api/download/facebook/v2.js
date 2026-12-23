@@ -33,11 +33,8 @@ export default {
   name: "facebook-v2",
   aliases: [],
   description: "Facebook V2 (sumber: getindevice.com)",
-  category: "download",
-  example: "/api/download/facebook/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/facebook/v2",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

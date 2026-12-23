@@ -273,8 +273,6 @@ export default {
   name: "shinigami",
   aliases: [],
   description: "Shinigami (sumber: api.shngm.io)",
-  category: "anime",
-  example: "/api/anime/shinigami?action=top",
   required: ["action"],
   options: {
     action: [
@@ -291,7 +289,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/shinigami",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

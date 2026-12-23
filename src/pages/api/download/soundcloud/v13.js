@@ -309,11 +309,8 @@ export default {
   name: "soundcloud-v13",
   aliases: [],
   description: "Soundcloud V13 (sumber: forhub.io)",
-  category: "download",
-  example: "/api/download/soundcloud/v13",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v13",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

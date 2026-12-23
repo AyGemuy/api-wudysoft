@@ -121,11 +121,8 @@ export default {
   name: "pinterest-v7",
   aliases: [],
   description: "Pinterest V7 (sumber: savepin.app)",
-  category: "download",
-  example: "/api/download/pinterest/v7",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/pinterest/v7",
   async execute({ req, res }) {
     try {
       const { action, url, query, image_url } = req.body || req.query;

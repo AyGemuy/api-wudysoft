@@ -390,14 +390,11 @@ export default {
   name: "video-v2",
   aliases: [],
   description: "Video V2 (sumber: api.vidfly.ai)",
-  category: "ai",
-  example: "/api/ai/video/v2?action=txt2vid",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["txt2vid", "status"] },
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/ai/video/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

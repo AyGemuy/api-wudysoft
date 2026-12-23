@@ -390,13 +390,10 @@ export default {
   name: "v41",
   aliases: [],
   description: "V41 (sumber: mail.dormammu.org)",
-  category: "mails",
-  example: "/api/mails/v41?action=domains",
   required: ["action"],
   optional: ["state"],
   options: { action: ["domains", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v41",
   async execute({ action, state, req, res, ...params }) {
     const valid = ["domains", "create", "message"];
     if (!action) {

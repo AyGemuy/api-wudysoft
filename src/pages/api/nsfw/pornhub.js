@@ -68,13 +68,10 @@ export default {
   name: "pornhub",
   aliases: [],
   description: "Pornhub (sumber: pornhub.com)",
-  category: "nsfw",
-  example: "/api/nsfw/pornhub?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/pornhub",
   async execute({ action, query, url, req, res }) {
     if (!action)
       return res.status(400).json({

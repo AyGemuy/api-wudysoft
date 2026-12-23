@@ -326,13 +326,10 @@ export default {
   name: "alkitab",
   aliases: [],
   description: "Alkitab (sumber: alkitab.me)",
-  category: "islami",
-  example: "/api/islami/alkitab?action=list",
   required: ["action"],
   optional: ["query"],
   options: { action: ["list", "detail", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/islami/alkitab",
   async execute({ action, req, res, ...params }) {
     const validActions = ["list", "detail", "search"];
     if (!action) {

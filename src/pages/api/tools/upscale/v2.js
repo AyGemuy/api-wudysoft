@@ -64,11 +64,8 @@ export default {
   name: "upscale-v2",
   aliases: [],
   description: "Upscale V2 (sumber: pica-ai.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v2",
   async execute({ req, res }) {
     if (req.method === "GET" || req.method === "POST") {
       const { url } = req.method === "GET" ? req.query : req.body;

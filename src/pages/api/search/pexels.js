@@ -124,11 +124,8 @@ export default {
   name: "pexels",
   aliases: [],
   description: "Pexels (sumber: api.pexels.com)",
-  category: "search",
-  example: "/api/search/pexels",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/pexels",
   async execute({ req, res, ...params }) {
     try {
       const api = new AxiosClient();

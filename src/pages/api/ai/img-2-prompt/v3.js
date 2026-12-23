@@ -81,14 +81,11 @@ class AIPromptGenerator {
   }
 }
 export default {
-  name: "img2prompt-v3",
+  name: "img-2-prompt-v3",
   aliases: ["/api/ai/img2prompt/v3"],
-  description: "Img2prompt V3 (sumber: wabpfqsvdkdjpjjkbnok.supabase.co)",
-  category: "ai",
-  example: "/api/ai/img-2-prompt/v3?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Img 2 Prompt V3 (sumber: wabpfqsvdkdjpjjkbnok.supabase.co)",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-2-prompt/v3",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

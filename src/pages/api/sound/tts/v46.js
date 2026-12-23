@@ -301,13 +301,10 @@ export default {
   name: "tts-v46",
   aliases: ["/api/misc/tts/v46"],
   description: "Tts V46 (sumber: clone.kordix.cloud)",
-  category: "sound",
-  example: "/api/sound/tts/v46?action=generate",
   required: ["action"],
   optional: ["text", "token"],
   options: { action: ["generate", "search", "reward", "balance"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v46",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "search", "reward", "balance"];
     if (!action) {

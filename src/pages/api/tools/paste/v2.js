@@ -21,11 +21,9 @@ export default {
   name: "paste-v2",
   aliases: [],
   description: "Paste V2 (sumber: api.paste.gg)",
-  category: "tools",
-  example: "/api/tools/paste/v2?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v2",
   async execute({ req, res }) {
     const { input } = req.method === "POST" ? req.body : req.query;
     if (!input) {

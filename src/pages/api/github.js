@@ -90,9 +90,7 @@ export default {
   aliases: [],
   description: "Profil + repo publik GitHub",
   category: "system",
-  example: "/api/github",
   required: [],
-  path: "/api/github",
   async execute({ req, res }) {
     if (req.method !== "GET") {
       res.setHeader("Allow", ["GET"]);

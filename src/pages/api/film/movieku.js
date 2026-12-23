@@ -229,13 +229,10 @@ export default {
   name: "movieku",
   aliases: [],
   description: "Movieku (sumber: movieku.fit)",
-  category: "film",
-  example: "/api/film/movieku?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/film/movieku",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

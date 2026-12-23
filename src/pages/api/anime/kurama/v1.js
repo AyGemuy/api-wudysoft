@@ -440,13 +440,10 @@ export default {
   name: "kurama-v1",
   aliases: [],
   description: "Endpoint Kurama V1",
-  category: "anime",
-  example: "/api/anime/kurama/v1?action=home",
   required: ["action"],
   optional: ["host", "query", "url"],
   options: { action: ["home", "schedule", "ongoing", "finished", "movie", "search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/kurama/v1",
   async execute({ action, host, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

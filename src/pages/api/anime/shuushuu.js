@@ -47,11 +47,8 @@ export default {
   name: "shuushuu",
   aliases: [],
   description: "Shuushuu (sumber: e-shuushuu.net)",
-  category: "anime",
-  example: "/api/anime/shuushuu",
   required: [],
   methods: ["GET"],
-  path: "/api/anime/shuushuu",
   async execute({ req, res }) {
     try {
       const result = await shuuShuu();

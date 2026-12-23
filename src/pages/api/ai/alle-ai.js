@@ -731,11 +731,8 @@ export default {
   name: "alle-ai",
   aliases: [],
   description: "Alle Ai (sumber: api.alle-ai.com)",
-  category: "ai",
-  example: "/api/ai/alle-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/alle-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

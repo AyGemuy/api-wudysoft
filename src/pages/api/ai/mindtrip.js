@@ -275,11 +275,8 @@ export default {
   name: "mindtrip",
   aliases: [],
   description: "Mindtrip (sumber: mindtrip.ai)",
-  category: "ai",
-  example: "/api/ai/mindtrip?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/mindtrip",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

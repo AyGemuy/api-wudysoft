@@ -89,11 +89,8 @@ export default {
   name: "anthropic",
   aliases: [],
   description: "Endpoint Anthropic",
-  category: "ai",
-  example: "/api/ai/anthropic?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/anthropic",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

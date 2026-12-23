@@ -116,14 +116,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v10",
+  name: "html-2-img-v10",
   aliases: ["/api/tools/html2img/v10"],
-  description: "Html2img V10 (sumber: vertopal.com)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v10",
+  description: "Html 2 Img V10 (sumber: vertopal.com)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v10",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

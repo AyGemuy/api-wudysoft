@@ -134,11 +134,8 @@ export default {
   name: "dphn",
   aliases: [],
   description: "Dphn (sumber: chat.dphn.ai)",
-  category: "ai",
-  example: "/api/ai/dphn?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/dphn",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

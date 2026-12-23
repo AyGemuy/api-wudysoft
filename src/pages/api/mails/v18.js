@@ -131,13 +131,10 @@ export default {
   name: "v18",
   aliases: [],
   description: "V18 (sumber: api.tempmail.lol)",
-  category: "mails",
-  example: "/api/mails/v18",
   required: [],
   optional: ["action", "task_id"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v18",
   async execute({ action, req, res, ...params }) {
     const client = new TempMail();
     try {

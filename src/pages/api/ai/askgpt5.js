@@ -332,11 +332,8 @@ export default {
   name: "askgpt5",
   aliases: [],
   description: "Askgpt5 (sumber: loadbalancer.askgpt5.app)",
-  category: "ai",
-  example: "/api/ai/askgpt5?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/askgpt5",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

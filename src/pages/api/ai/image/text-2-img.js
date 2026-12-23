@@ -119,14 +119,11 @@ class ImageGenerator {
   }
 }
 export default {
-  name: "image-text2img",
+  name: "image-text-2-img",
   aliases: ["/api/ai/image/text2img"],
-  description: "Image Text2img (sumber: text2img.vip)",
-  category: "ai",
-  example: "/api/ai/image/text-2-img?prompt=halo",
+  description: "Image Text 2 Img (sumber: text2img.vip)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/text-2-img",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

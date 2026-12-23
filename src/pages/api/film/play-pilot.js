@@ -388,8 +388,6 @@ export default {
   name: "play-pilot",
   aliases: ["/api/film/playpilot"],
   description: "Playpilot (sumber: atlas.playpilot.tech)",
-  category: "film",
-  example: "/api/film/play-pilot?action=browse",
   required: ["action"],
   optional: ["playlistId", "query", "sids"],
   options: {
@@ -409,7 +407,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/play-pilot",
   async execute({ action, req, res, ...params }) {
     const availableActions = [
       "browse",

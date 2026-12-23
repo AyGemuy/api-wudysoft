@@ -25,11 +25,8 @@ export default {
   name: "style-text",
   aliases: ["/api/tools/styletext"],
   description: "Styletext (sumber: qaz.wtf)",
-  category: "tools",
-  example: "/api/tools/style-text?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/style-text",
   async execute({ text, req, res }) {
     if (!text)
       return res.status(400).json({

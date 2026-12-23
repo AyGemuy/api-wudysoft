@@ -343,12 +343,9 @@ export default {
   name: "tts-v9",
   aliases: ["/api/misc/tts/v9"],
   description: "Tts V9 (sumber: ori-muchim-bluearchivetts.hf.space)",
-  category: "sound",
-  example: "/api/sound/tts/v9?text=halo",
   required: ["text"],
   optional: ["type", "model", "speed", "lang", "game"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v9",
   async execute({ type = "blue", text, model = "Airi", speed = 1.2, lang = "japanese", game = null, req, res }) {
     if (!text)
       return res.status(400).json({

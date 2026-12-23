@@ -315,13 +315,10 @@ export default {
   name: "font-meme",
   aliases: ["/api/search/fontmeme"],
   description: "Fontmeme (sumber: fontmeme.com)",
-  category: "search",
-  example: "/api/search/font-meme?action=search",
   required: ["action"],
   optional: ["query", "type", "text"],
   options: { action: ["search", "assets", "generate", "font_use"] },
   methods: ["GET", "POST"],
-  path: "/api/search/font-meme",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "assets", "generate", "font_use"];
     if (!action) {

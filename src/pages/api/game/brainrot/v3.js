@@ -255,11 +255,8 @@ export default {
   name: "brainrot-v3",
   aliases: [],
   description: "Brainrot V3 (sumber: rotrivals.com)",
-  category: "game",
-  example: "/api/game/brainrot/v3",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/brainrot/v3",
   async execute({ req, res, ...params }) {
     const api = new QuizAPI();
     try {

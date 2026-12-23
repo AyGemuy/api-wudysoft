@@ -177,11 +177,8 @@ export default {
   name: "brainrot-v2",
   aliases: [],
   description: "Brainrot V2 (sumber: quizwiki.jovavibes.com)",
-  category: "game",
-  example: "/api/game/brainrot/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/brainrot/v2",
   async execute({ req, res, ...params }) {
     const api = new QuizAPI();
     try {

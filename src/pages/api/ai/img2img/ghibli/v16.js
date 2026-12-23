@@ -155,13 +155,10 @@ export default {
   name: "img2img-ghibli-v16",
   aliases: [],
   description: "Img2img Ghibli V16 (sumber: liftapp.ai)",
-  category: "ai",
-  example: "/api/ai/img2img/ghibli/v16?action=templates",
   required: ["action"],
   optional: ["imageUrl"],
   options: { action: ["templates", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/ghibli/v16",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

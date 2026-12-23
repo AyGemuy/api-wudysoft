@@ -762,8 +762,7 @@ export default {
   name: "freeconvert",
   aliases: ["fc", "file_converter"],
   description: "FreeConvert Universal File Converter, Compressor & PDF Merger API (sumber: freeconvert.com)",
-  category: "tools",
-  example: "/api/tools/freeconvert?action=convert&url=https://example.com/photo.png&to=jpg",
+  example: "?action=convert&url=https://example.com/photo.png&to=jpg",
   required: ["action"],
   options: {
     action: [
@@ -780,7 +779,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/tools/freeconvert",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "convert",

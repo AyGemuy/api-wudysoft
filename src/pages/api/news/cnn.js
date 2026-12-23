@@ -78,11 +78,8 @@ export default {
   name: "cnn",
   aliases: [],
   description: "Cnn (sumber: cnnindonesia.com)",
-  category: "news",
-  example: "/api/news/cnn",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/cnn",
   async execute({ req, res, ...params }) {
     try {
       const scraper = new CNNIndonesia();

@@ -210,11 +210,8 @@ export default {
   name: "textie",
   aliases: [],
   description: "Textie (sumber: ipwho.is)",
-  category: "ai",
-  example: "/api/ai/textie?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/textie",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

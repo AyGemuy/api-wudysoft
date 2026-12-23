@@ -100,11 +100,8 @@ export default {
   name: "v4",
   aliases: [],
   description: "V4 (sumber: yagami-cell.com)",
-  category: "top-up",
-  example: "/api/top-up/v4",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/top-up/v4",
   async execute({ req, res }) {
     const { action, ...body } = req.method === "POST" ? req.body : req.query;
     const api = new YagamiCellService();

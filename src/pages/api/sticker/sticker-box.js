@@ -94,13 +94,10 @@ export default {
   name: "sticker-box",
   aliases: ["/api/sticker/stickerbox"],
   description: "Stickerbox (sumber: stickerbox.tgsurf.com)",
-  category: "sticker",
-  example: "/api/sticker/sticker-box?action=categories",
   required: ["action"],
   optional: ["title", "tagId"],
   options: { action: ["categories", "recommendations", "search", "cards_tags", "cards"] },
   methods: ["GET", "POST"],
-  path: "/api/sticker/sticker-box",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

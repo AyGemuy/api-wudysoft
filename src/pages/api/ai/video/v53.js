@@ -458,13 +458,10 @@ export default {
   name: "video-v53",
   aliases: [],
   description: "Video V53 (sumber: flix.aritek.app)",
-  category: "ai",
-  example: "/api/ai/video/v53",
   required: [],
   optional: ["action", "prompt", "media"],
   options: { action: ["template", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v53",
   async execute({ action = "generate", req, res, ...params }) {
     const validActions = ["template", "generate"];
     if (!validActions.includes(action)) {

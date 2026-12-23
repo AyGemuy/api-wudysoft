@@ -167,11 +167,8 @@ export default {
   name: "scribd-v4",
   aliases: [],
   description: "Scribd V4 (sumber: api.scribd-downloader.co)",
-  category: "download",
-  example: "/api/download/scribd/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/scribd/v4",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

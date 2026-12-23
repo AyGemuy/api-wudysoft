@@ -61,11 +61,9 @@ export default {
   name: "qr-v7",
   aliases: [],
   description: "Qr V7 (sumber: qrtiger.com)",
-  category: "maker",
-  example: "/api/maker/qr/v7?data=test",
+  example: "?data=test",
   required: ["data"],
   methods: ["GET", "POST"],
-  path: "/api/maker/qr/v7",
   async execute({ req, res, ...params }) {
     const generator = new QRTigerQRCodeGenerator();
     if (!params.data) {

@@ -61,11 +61,8 @@ export default {
   name: "youtube-v37",
   aliases: [],
   description: "Youtube V37 (sumber: api.zeemo.ai)",
-  category: "download",
-  example: "/api/download/youtube/v37",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v37",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

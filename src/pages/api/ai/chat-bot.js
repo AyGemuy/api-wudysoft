@@ -230,11 +230,8 @@ export default {
   name: "chat-bot",
   aliases: [],
   description: "Chat Bot (sumber: backup.asadahsan.com)",
-  category: "ai",
-  example: "/api/ai/chat-bot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-bot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

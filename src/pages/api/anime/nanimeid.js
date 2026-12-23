@@ -813,11 +813,9 @@ export default {
   name: "nanimeid",
   aliases: [],
   description: "Nanimeid (sumber: mainappsv1.nanimeid.xyz)",
-  category: "anime",
-  example: "/api/anime/nanimeid?action=test",
+  example: "?action=test",
   required: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/anime/nanimeid",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

@@ -180,13 +180,10 @@ export default {
   name: "neko-mori",
   aliases: ["/api/ai/nekomori"],
   description: "Nekomori (sumber: nekomori.space)",
-  category: "ai",
-  example: "/api/ai/neko-mori",
   required: [],
   optional: ["action", "query", "useTags", "message", "assistantId", "tagIndex", "byIndex", "link"],
   options: { action: ["search", "chat", "tags", "getId"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/neko-mori",
   async execute({ action, query, useTags, message, assistantId, tagIndex, byIndex, link, req, res }) {
     const neko = new Nekomori();
     try {

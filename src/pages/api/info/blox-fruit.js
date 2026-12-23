@@ -231,13 +231,10 @@ export default {
   name: "blox-fruit",
   aliases: ["/api/info/bloxfruit"],
   description: "Bloxfruit (sumber: fruityblox.com)",
-  category: "info",
-  example: "/api/info/blox-fruit",
   required: [],
   optional: ["type", "item"],
   options: { type: ["stock", "value-list", "details", "trades"] },
   methods: ["GET", "POST"],
-  path: "/api/info/blox-fruit",
   async execute({ type, item, req, res }) {
     const bloxFruit = new BloxFruit();
     try {

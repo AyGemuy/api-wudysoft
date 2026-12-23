@@ -370,11 +370,8 @@ export default {
   name: "upscale-v33",
   aliases: [],
   description: "Upscale V33 (sumber: nightmare-ai.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v33?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v33",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

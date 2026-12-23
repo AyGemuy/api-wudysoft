@@ -229,12 +229,9 @@ export default {
   name: "lipsync",
   aliases: [],
   description: "Lipsync (sumber: lipsync.video)",
-  category: "ai",
-  example: "/api/ai/lipsync?action=create",
   required: ["action"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/lipsync",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -46,11 +46,8 @@ export default {
   name: "waifu-v2",
   aliases: [],
   description: "Waifu V2 (sumber: placewaifu.com)",
-  category: "anime",
-  example: "/api/anime/waifu/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/waifu/v2",
   async execute({ req, res, ...params }) {
     const api = new PlaceWaifu();
     try {

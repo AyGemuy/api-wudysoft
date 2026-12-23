@@ -860,13 +860,10 @@ export default {
   name: "ease-mate",
   aliases: ["/api/ai/easemate"],
   description: "Easemate (sumber: easemate.ai)",
-  category: "ai",
-  example: "/api/ai/ease-mate?action=models",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["models", "chat", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ease-mate",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "chat", "generate"];
     if (!action) {

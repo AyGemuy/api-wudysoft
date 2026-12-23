@@ -142,15 +142,12 @@ export default {
   name: "drakor-v5",
   aliases: [],
   description: "Drakor V5 (sumber: wincamp.web.id)",
-  category: "film",
-  example: "/api/film/drakor/v5?action=new_posts",
   required: ["action"],
   optional: ["query", "id", "channel_id", "category_id"],
   options: {
     action: ["new_posts", "ongoing", "categories", "search", "get_category", "get_post", "update_view", "get_related"],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/drakor/v5",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       const availableActions = {

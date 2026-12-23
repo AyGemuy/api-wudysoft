@@ -599,11 +599,8 @@ export default {
   name: "bansos",
   aliases: [],
   description: "Bansos (sumber: cekbansos.kemensos.go.id)",
-  category: "info",
-  example: "/api/info/bansos",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/info/bansos",
   async execute({ req, res, ...params }) {
     try {
       const crawler = new BansosCrawler();

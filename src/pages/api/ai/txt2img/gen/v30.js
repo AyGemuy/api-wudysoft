@@ -340,11 +340,8 @@ export default {
   name: "txt2img-gen-v30",
   aliases: [],
   description: "Txt2img Gen V30 (sumber: aifreeforever.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v30?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v30",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

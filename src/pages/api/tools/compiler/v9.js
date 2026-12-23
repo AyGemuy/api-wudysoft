@@ -52,11 +52,9 @@ export default {
   name: "compiler-v9",
   aliases: [],
   description: "Compiler V9 (sumber: onepercent.club)",
-  category: "tools",
-  example: "/api/tools/compiler/v9?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/compiler/v9",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

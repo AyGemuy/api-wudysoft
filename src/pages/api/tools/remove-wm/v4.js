@@ -134,11 +134,8 @@ export default {
   name: "remove-wm-v4",
   aliases: [],
   description: "Remove Wm V4 (sumber: ezremove.ai)",
-  category: "tools",
-  example: "/api/tools/remove-wm/v4?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-wm/v4",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

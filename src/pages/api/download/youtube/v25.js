@@ -144,11 +144,8 @@ export default {
   name: "youtube-v25",
   aliases: [],
   description: "Youtube V25 (sumber: ssyoutube.rip)",
-  category: "download",
-  example: "/api/download/youtube/v25",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v25",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

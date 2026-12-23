@@ -339,11 +339,8 @@ export default {
   name: "lumi-pixa",
   aliases: ["/api/ai/lumipixa"],
   description: "Lumipixa (sumber: api-gp.aicloudside.com)",
-  category: "ai",
-  example: "/api/ai/lumi-pixa",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/lumi-pixa",
   async execute({ req, res }) {
     try {
       const queryParams =

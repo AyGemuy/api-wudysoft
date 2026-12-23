@@ -90,11 +90,9 @@ export default {
   name: "breach-v1",
   aliases: [],
   description: "Breach V1 (sumber: databreach.com)",
-  category: "tools",
-  example: "/api/tools/breach/v1?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/breach/v1",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

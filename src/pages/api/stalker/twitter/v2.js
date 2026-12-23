@@ -3,11 +3,9 @@ export default {
   name: "twitter-v2",
   aliases: [],
   description: "Twitter V2 (sumber: taishin-miyamoto.com)",
-  category: "stalker",
-  example: "/api/stalker/twitter/v2?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/twitter/v2",
   async execute({ username, req, res }) {
     if (!username) {
       return res.status(400).json({

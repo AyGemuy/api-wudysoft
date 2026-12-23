@@ -195,14 +195,11 @@ class SavetubeDownloader {
   }
 }
 export default {
-  name: "savetube-v1",
+  name: "save-tube-v1",
   aliases: ["/api/download/savetube/v1"],
-  description: "Savetube V1 (sumber: media.savetube.vip)",
-  category: "download",
-  example: "/api/download/save-tube/v1?url=https%3A%2F%2Fexample.com",
+  description: "Save Tube V1 (sumber: media.savetube.vip)",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/save-tube/v1",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -127,11 +127,8 @@ export default {
   name: "cek-pln-v1",
   aliases: [],
   description: "Cek Pln V1 (sumber: kau-tau-link-ini-dak-ikhlas-aku.my.id)",
-  category: "tools",
-  example: "/api/tools/cek-pln/v1?id=1",
   required: ["id"],
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-pln/v1",
   async execute({ req, res, ...params }) {
     if (!params.id) {
       return res.status(400).json({

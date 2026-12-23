@@ -31,11 +31,8 @@ export default {
   name: "transcript-yt-v4",
   aliases: [],
   description: "Transcript Yt V4 (sumber: submagic-free-tools.fly.dev)",
-  category: "tools",
-  example: "/api/tools/transcript/yt/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcript/yt/v4",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

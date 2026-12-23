@@ -2,11 +2,8 @@ export default {
   name: "all-v3",
   aliases: [],
   description: "All V3 (sumber: fastsavenow.com)",
-  category: "download",
-  example: "/api/download/all/v3?link=https%3A%2F%2Fexample.com",
   required: ["link"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v3",
   async execute({ url: link, req, res }) {
     if (!link) {
       return res.status(400).json({

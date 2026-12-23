@@ -197,14 +197,11 @@ class AIImageAPI {
 }
 const VALID_TYPES = ["inference", "status", "upscale", "lightning", "schnell", "convert", "custom"];
 export default {
-  name: "txt2img-aieasypic",
+  name: "txt2img-ai-easy-pic",
   aliases: ["/api/ai/txt2img/aieasypic"],
-  description: "Txt2img Aieasypic (sumber: api.aieasypic.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/ai-easy-pic",
+  description: "Txt2img Ai Easy Pic (sumber: api.aieasypic.com)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/ai-easy-pic",
   async execute({ req, res }) {
     try {
       const { type, ...params } = req.method === "GET" ? req.query : req.body;

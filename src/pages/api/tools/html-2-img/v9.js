@@ -155,14 +155,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v9",
+  name: "html-2-img-v9",
   aliases: ["/api/tools/html2img/v9"],
-  description: "Html2img V9 (sumber: selectpdf.com)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v9",
+  description: "Html 2 Img V9 (sumber: selectpdf.com)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v9",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

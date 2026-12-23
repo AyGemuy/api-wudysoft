@@ -4,11 +4,8 @@ export default {
   name: "hit-view",
   aliases: [],
   description: "Endpoint Hit View",
-  category: "tools",
-  example: "/api/tools/hit/view",
   required: [],
   methods: ["GET"],
-  path: "/api/tools/hit/view",
   async execute({ req, res }) {
     await $db.open();
     if (req.method === "GET") {

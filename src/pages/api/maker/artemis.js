@@ -118,11 +118,9 @@ export default {
   name: "artemis",
   aliases: [],
   description: "Artemis (sumber: www3.nasa.gov)",
-  category: "maker",
-  example: "/api/maker/artemis?name=Wudysoft",
+  example: "?name=Wudysoft",
   required: ["name"],
   methods: ["GET", "POST"],
-  path: "/api/maker/artemis",
   async execute({ req, res, ...params }) {
     if (!params.name) {
       return res.status(400).json({

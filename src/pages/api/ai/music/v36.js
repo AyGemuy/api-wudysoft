@@ -184,13 +184,10 @@ export default {
   name: "music-v36",
   aliases: [],
   description: "Music V36 (sumber: api.302.ai)",
-  category: "ai",
-  example: "/api/ai/music/v36?action=generate",
   required: ["action"],
   optional: ["prompt", "gpt_description_prompt", "lyrics", "task_id"],
   options: { action: ["generate", "status", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v36",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -68,12 +68,9 @@ export default {
   name: "ccmixter",
   aliases: [],
   description: "Ccmixter (sumber: ccmixter.org)",
-  category: "search",
-  example: "/api/search/ccmixter?action=search",
   required: ["action"],
   options: { action: ["search", "download"] },
   methods: ["GET"],
-  path: "/api/search/ccmixter",
   async execute({ req, res }) {
     const { action, ...params } = req.query;
     if (!action) {

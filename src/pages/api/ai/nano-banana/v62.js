@@ -285,11 +285,8 @@ export default {
   name: "nano-banana-v62",
   aliases: [],
   description: "Nano Banana V62 (sumber: aifaceswap.io)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v62?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v62",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

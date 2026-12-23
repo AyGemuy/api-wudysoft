@@ -102,13 +102,10 @@ export default {
   name: "youtube-v59",
   aliases: [],
   description: "Youtube V59 (sumber: yt1d.app)",
-  category: "download",
-  example: "/api/download/youtube/v59",
   required: [],
   optional: ["action"],
   options: { action: ["download", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v59",
   async execute({ req, res, ...input }) {
     const action = input.action || "download";
     const params = {

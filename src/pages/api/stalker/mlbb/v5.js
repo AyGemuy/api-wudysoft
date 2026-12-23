@@ -782,14 +782,12 @@ export default {
   name: "mlbb",
   aliases: ["ml", "mobilelegends"],
   description: "Mobile Legends: Bang Bang Account Stalker API (game protocol + fallback)",
-  category: "stalker",
-  example: "/api/stalker/mlbb/v5?action=stalk&id=558519744&server=3488",
+  example: "?action=stalk&id=558519744&server=3488",
   required: ["action"],
   options: {
     action: ["stalk", "heroes", "version"],
   },
   methods: ["GET", "POST"],
-  path: "/api/stalker/mlbb/v5",
   async execute({ action, req, res, ...params }) {
     const valid = ["stalk", "heroes", "version"];
     if (!action) {

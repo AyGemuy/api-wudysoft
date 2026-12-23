@@ -62,11 +62,8 @@ export default {
   name: "gptvoc",
   aliases: [],
   description: "Gptvoc (sumber: apps.voc.ai)",
-  category: "gpt",
-  example: "/api/gpt/gptvoc?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/gpt/gptvoc",
   async execute({ req, res }) {
     const { prompt: text } = req.method === "POST" ? req.body : req.query;
     const gptvoc = new GptvocChat();

@@ -301,11 +301,9 @@ export default {
   name: "video-ai-enhancer",
   aliases: ["/api/ai/videoaienhancer"],
   description: "Videoaienhancer (sumber: videoaienhancer.mixapps.site)",
-  category: "ai",
-  example: "/api/ai/video-ai-enhancer?media=test",
+  example: "?media=test",
   required: ["media"],
   methods: ["GET", "POST"],
-  path: "/api/ai/video-ai-enhancer",
   async execute({ req, res, ...params }) {
     if (!params.media) {
       return res.status(400).json({

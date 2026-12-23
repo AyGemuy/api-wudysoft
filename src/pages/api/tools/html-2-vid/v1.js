@@ -356,15 +356,12 @@ class Html5ToVideo {
   }
 }
 export default {
-  name: "html2vid-v1",
+  name: "html-2-vid-v1",
   aliases: ["/api/tools/html2vid/v1"],
-  description: "Html2vid V1 (sumber: html5animationtogif.com)",
-  category: "tools",
-  example: "/api/tools/html-2-vid/v1",
+  description: "Html 2 Vid V1 (sumber: html5animationtogif.com)",
   required: [],
   optional: ["html"],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-vid/v1",
   async execute({ req, res, ...params }) {
     if (!params?.html) {
       return res.status(400).json({

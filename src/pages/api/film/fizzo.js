@@ -418,14 +418,12 @@ export default {
   name: "fizzo",
   aliases: ["/api/novel/fizzo","/api/novel/fizzo_novel","/api/novel/tmtreader"],
   description: "Fizzo Novel Reader & Downloader API (sumber: api.tmtreader.com)",
-  category: "film",
-  example: "/api/film/fizzo?action=search&q=nikah&count=10",
+  example: "?action=search&q=nikah&count=10",
   required: ["action"],
   options: {
     action: ["home", "trending", "suggest", "search", "detail", "read", "read_items"],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/fizzo",
   async execute({ action, req, res, ...params }) {
     const valid = ["home", "trending", "suggest", "search", "detail", "read", "read_items"];
     if (!action) {

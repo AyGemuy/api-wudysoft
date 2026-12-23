@@ -309,13 +309,10 @@ export default {
   name: "wayin",
   aliases: [],
   description: "Wayin (sumber: wayinvideo-api.wayin.ai)",
-  category: "ai",
-  example: "/api/ai/wayin?action=create",
   required: ["action"],
   optional: ["url", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/wayin",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

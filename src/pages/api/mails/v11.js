@@ -137,13 +137,10 @@ export default {
   name: "v11",
   aliases: [],
   description: "V11 (sumber: anonymmail.net)",
-  category: "mails",
-  example: "/api/mails/v11",
   required: [],
   optional: ["action", "email"],
   options: { action: ["list", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v11",
   async execute({ action, req, res, ...params }) {
     const client = new AnonymMailClient();
     try {

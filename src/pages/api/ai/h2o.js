@@ -286,11 +286,8 @@ export default {
   name: "h2o",
   aliases: [],
   description: "H2o (sumber: h2ogpte.genai.h2o.ai)",
-  category: "ai",
-  example: "/api/ai/h2o?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/h2o",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

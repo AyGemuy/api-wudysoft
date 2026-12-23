@@ -602,13 +602,10 @@ export default {
   name: "creen",
   aliases: [],
   description: "Creen (sumber: creen.ai)",
-  category: "ai",
-  example: "/api/ai/creen?action=create",
   required: ["action"],
   optional: ["token"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/creen",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status"];
     if (!action) {

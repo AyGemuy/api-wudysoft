@@ -748,8 +748,6 @@ export default {
   name: "tempo-v1",
   aliases: [],
   description: "Tempo V1 (sumber: api-tm.tempo.co)",
-  category: "news",
-  example: "/api/news/tempo/v1?action=home",
   required: ["action"],
   optional: [
     "q",
@@ -799,7 +797,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/news/tempo/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

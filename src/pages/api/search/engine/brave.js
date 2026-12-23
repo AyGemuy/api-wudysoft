@@ -113,11 +113,8 @@ export default {
   name: "engine-brave",
   aliases: [],
   description: "Engine Brave (sumber: search.brave.com)",
-  category: "search",
-  example: "/api/search/engine/brave?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/engine/brave",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

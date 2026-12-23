@@ -259,11 +259,8 @@ export default {
   name: "brave-chat",
   aliases: [],
   description: "Brave Chat (sumber: search.brave.com)",
-  category: "ai",
-  example: "/api/ai/brave-chat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/brave-chat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

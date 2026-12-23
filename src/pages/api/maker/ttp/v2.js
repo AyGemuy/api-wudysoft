@@ -49,11 +49,8 @@ export default {
   name: "ttp-v2",
   aliases: [],
   description: "Endpoint Ttp V2",
-  category: "maker",
-  example: "/api/maker/ttp/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/ttp/v2",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

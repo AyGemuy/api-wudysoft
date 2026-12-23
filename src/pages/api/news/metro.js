@@ -77,11 +77,8 @@ export default {
   name: "metro",
   aliases: [],
   description: "Metro (sumber: metrotvnews.com)",
-  category: "news",
-  example: "/api/news/metro",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/metro",
   async execute({ req, res, ...params }) {
     try {
       const scraper = new MetroTV();

@@ -65,11 +65,8 @@ export default {
   name: "fake-v1",
   aliases: [],
   description: "Endpoint Fake V1",
-  category: "maker",
-  example: "/api/maker/fake/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/fake/v1",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

@@ -208,13 +208,10 @@ export default {
   name: "telegram-v6",
   aliases: [],
   description: "Telegram V6 (sumber: chpic.su)",
-  category: "sticker",
-  example: "/api/sticker/telegram/v6?action=search",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["search", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/sticker/telegram/v6",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

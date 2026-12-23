@@ -216,13 +216,10 @@ export default {
   name: "tts-v24",
   aliases: ["/api/misc/tts/v24"],
   description: "Tts V24 (sumber: api.joypix.ai)",
-  category: "sound",
-  example: "/api/sound/tts/v24?action=register",
   required: ["action"],
   optional: ["text"],
   options: { action: ["register", "generate", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v24",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

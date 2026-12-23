@@ -137,11 +137,8 @@ export default {
   name: "txt2img-animagine",
   aliases: [],
   description: "Txt2img Animagine (sumber: asahina2k-animagine-xl-3-1.hf.space)",
-  category: "ai",
-  example: "/api/ai/txt2img/animagine",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/animagine",
   async execute({ req, res, ...params }) {
     const animagine = new Animagine();
     try {

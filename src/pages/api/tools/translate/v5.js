@@ -163,11 +163,8 @@ export default {
   name: "translate-v5",
   aliases: [],
   description: "Translate V5 (sumber: translatecat.com)",
-  category: "tools",
-  example: "/api/tools/translate/v5",
   required: [],
   methods: ["GET"],
-  path: "/api/tools/translate/v5",
   async execute({ req, res }) {
     const { action, text, sourceLang, targetLang } = req.query;
     try {

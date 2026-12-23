@@ -209,14 +209,11 @@ class ImageToPrompt {
   }
 }
 export default {
-  name: "img2prompt-v10",
+  name: "img-2-prompt-v10",
   aliases: ["/api/ai/img2prompt/v10"],
-  description: "Img2prompt V10 (sumber: ovi054-image-to-prompt.hf.space)",
-  category: "ai",
-  example: "/api/ai/img-2-prompt/v10?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Img 2 Prompt V10 (sumber: ovi054-image-to-prompt.hf.space)",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-2-prompt/v10",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

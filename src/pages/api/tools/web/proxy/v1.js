@@ -57,11 +57,8 @@ export default {
   name: "web-proxy-v1",
   aliases: [],
   description: "Web Proxy V1 (sumber: thingproxy.freeboard.io)",
-  category: "tools",
-  example: "/api/tools/web/proxy/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET"],
-  path: "/api/tools/web/proxy/v1",
   async execute({ req, res }) {
     const { url, host } = req.query;
     if (!url) {

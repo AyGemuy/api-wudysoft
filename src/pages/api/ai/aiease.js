@@ -587,11 +587,8 @@ export default {
   name: "aiease",
   aliases: [],
   description: "Aiease (sumber: aiease.ai)",
-  category: "ai",
-  example: "/api/ai/aiease",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/aiease",
   async execute({ req, res, ...params }) {
     const api = new AIEase();
     try {

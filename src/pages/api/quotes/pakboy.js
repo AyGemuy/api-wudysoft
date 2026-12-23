@@ -13,11 +13,8 @@ export default {
   name: "pakboy",
   aliases: [],
   description: "Pakboy (sumber: raw.githubusercontent.com)",
-  category: "quotes",
-  example: "/api/quotes/pakboy",
   required: [],
   methods: ["GET"],
-  path: "/api/quotes/pakboy",
   async execute({ req, res }) {
     try {
       const pantun = await pantunpakboy();

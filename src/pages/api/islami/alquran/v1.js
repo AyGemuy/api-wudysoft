@@ -26,12 +26,9 @@ export default {
   name: "alquran-v1",
   aliases: [],
   description: "Alquran V1 (sumber: api.alquran.cloud)",
-  category: "islami",
-  example: "/api/islami/alquran/v1",
   required: [],
   optional: ["ayah", "surah", "edition"],
   methods: ["GET", "POST"],
-  path: "/api/islami/alquran/v1",
   async execute({ ayah, surah, edition = "quran-simple", req, res }) {
     if (!ayah && !surah)
       return res.status(400).json({

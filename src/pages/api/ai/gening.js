@@ -286,13 +286,10 @@ export default {
   name: "gening",
   aliases: [],
   description: "Gening (sumber: gening.ai)",
-  category: "ai",
-  example: "/api/ai/gening",
   required: [],
   optional: ["action"],
   options: { action: ["chat", "text", "image", "character", "approve", "status", "tag"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/gening",
   async execute({ action, req, res, ...params }) {
     const cookieJar = new CookieJar();
     const geningAPI = new GeningAPI(cookieJar);

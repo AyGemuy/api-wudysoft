@@ -491,13 +491,10 @@ export default {
   name: "nano-banana-v21",
   aliases: [],
   description: "Nano Banana V21 (sumber: nanobanana.ai)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v21?action=register",
   required: ["action"],
   optional: ["prompt", "imageUrl", "taskId", "key"],
   options: { action: ["register", "credits", "txt2img", "img2img", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v21",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

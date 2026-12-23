@@ -541,13 +541,10 @@ export default {
   name: "deep-nostalgia",
   aliases: [],
   description: "Deep Nostalgia (sumber: deep-nostalgia-ai.com)",
-  category: "ai",
-  example: "/api/ai/deep-nostalgia?action=register",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id", "model", "type", "key"],
   options: { action: ["register", "txt2video", "img2video", "img2img", "txt2img", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/deep-nostalgia",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

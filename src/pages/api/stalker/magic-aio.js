@@ -888,8 +888,7 @@ export default {
   name: "magic-aio",
   aliases: ["/api/game/magicaio","/api/stalker/magica","/api/stalker/magicaio","/api/stalker/magicka"],
   description: "Magica.io Account & Leaderboard Stalker API (sumber: 674ef.playfabapi.com)",
-  category: "stalker",
-  example: "/api/stalker/magic-aio?action=rank&board=kills&limit=20",
+  example: "?action=rank&board=kills&limit=20",
   required: ["action"],
   options: {
     action: [
@@ -918,7 +917,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/stalker/magic-aio",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "rank",

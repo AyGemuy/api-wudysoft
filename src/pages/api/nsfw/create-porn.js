@@ -318,13 +318,10 @@ export default {
   name: "create-porn",
   aliases: ["/api/nsfw/createporn"],
   description: "Createporn (sumber: createporn.com)",
-  category: "nsfw",
-  example: "/api/nsfw/create-porn?action=home",
   required: ["action"],
   optional: ["query", "q", "id"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/create-porn",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

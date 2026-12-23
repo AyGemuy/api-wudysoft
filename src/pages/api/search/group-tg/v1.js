@@ -152,13 +152,10 @@ export default {
   name: "group-tg-v1",
   aliases: [],
   description: "Group Tg V1 (sumber: en.tgramsearch.com)",
-  category: "search",
-  example: "/api/search/group-tg/v1?action=search",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/group-tg/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

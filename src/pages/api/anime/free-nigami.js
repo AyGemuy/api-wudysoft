@@ -78,13 +78,10 @@ export default {
   name: "free-nigami",
   aliases: ["/api/anime/freenigami"],
   description: "Freenigami (sumber: freenigami.vercel.app)",
-  category: "anime",
-  example: "/api/anime/free-nigami?action=search",
   required: ["action"],
   optional: ["query", "mangaId", "chapterId"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/free-nigami",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

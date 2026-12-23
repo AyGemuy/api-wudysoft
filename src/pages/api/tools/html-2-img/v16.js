@@ -68,14 +68,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v16",
+  name: "html-2-img-v16",
   aliases: ["/api/tools/html2img/v16"],
-  description: "Html2img V16 (sumber: gcp.imagy.app)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v16",
+  description: "Html 2 Img V16 (sumber: gcp.imagy.app)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v16",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

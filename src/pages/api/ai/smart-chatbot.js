@@ -245,11 +245,8 @@ export default {
   name: "smart-chatbot",
   aliases: ["/api/ai/smartchatbot"],
   description: "Smartchatbot (sumber: identitytoolkit.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/smart-chatbot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/smart-chatbot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

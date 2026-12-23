@@ -88,13 +88,10 @@ export default {
   name: "v5",
   aliases: [],
   description: "V5 (sumber: app.sonjj.com)",
-  category: "mails",
-  example: "/api/mails/v5",
   required: [],
   optional: ["action", "email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v5",
   async execute({ action, email, req, res }) {
     const emailService = new EmailService();
     switch (action) {

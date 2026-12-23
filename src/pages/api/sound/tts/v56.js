@@ -750,11 +750,8 @@ export default {
   name: "tts-v56",
   aliases: ["/api/misc/tts/v56"],
   description: "Tts V56 (sumber: naturalreaders.com)",
-  category: "sound",
-  example: "/api/sound/tts/v56",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v56",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

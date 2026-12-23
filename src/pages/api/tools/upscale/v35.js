@@ -119,11 +119,8 @@ export default {
   name: "upscale-v35",
   aliases: [],
   description: "Upscale V35 (sumber: bff.listnr.tech)",
-  category: "tools",
-  example: "/api/tools/upscale/v35?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v35",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

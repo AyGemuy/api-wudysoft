@@ -121,13 +121,10 @@ export default {
   name: "spicy-chat",
   aliases: ["/api/ai/spicychat"],
   description: "Spicychat (sumber: spicychat.ai)",
-  category: "ai",
-  example: "/api/ai/spicy-chat",
   required: [],
   optional: ["action", "prompt", "query"],
   options: { action: ["chat", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/spicy-chat",
   async execute({ action, req, res, ...params }) {
     const spicychat = new Spicychat();
     try {

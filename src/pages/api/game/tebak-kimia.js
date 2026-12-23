@@ -2,11 +2,8 @@ export default {
   name: "tebak-kimia",
   aliases: [],
   description: "Tebak Kimia (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/tebak-kimia",
   required: [],
   methods: ["GET"],
-  path: "/api/game/tebak-kimia",
   async execute({ req, res }) {
     try {
       const src = await (

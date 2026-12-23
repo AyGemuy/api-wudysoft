@@ -438,11 +438,8 @@ export default {
   name: "lefi",
   aliases: [],
   description: "Lefi (sumber: lefi-m.base44.app)",
-  category: "ai",
-  example: "/api/ai/lefi?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/lefi",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

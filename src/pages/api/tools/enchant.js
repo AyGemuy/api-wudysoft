@@ -2,12 +2,9 @@ export default {
   name: "enchant",
   aliases: [],
   description: "Endpoint Enchant",
-  category: "tools",
-  example: "/api/tools/enchant",
   required: [],
   optional: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/enchant",
   async execute({ text, req, res }) {
     if (!text || typeof text !== "string") {
       return res.status(400).json({

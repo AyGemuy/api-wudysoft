@@ -90,11 +90,8 @@ export default {
   name: "live-walls-app",
   aliases: ["/api/general/livewallsapp"],
   description: "Livewallsapp (sumber: cdn.livewallsapp.com)",
-  category: "general",
-  example: "/api/general/live-walls-app",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/general/live-walls-app",
   async execute({ req, res, ...params }) {
     const api = new Wallpapers();
     try {

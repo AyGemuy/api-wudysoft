@@ -77,11 +77,8 @@ export default {
   name: "pro-profs",
   aliases: ["/api/ai/proprofs"],
   description: "Proprofs (sumber: proprofs.com)",
-  category: "ai",
-  example: "/api/ai/pro-profs?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pro-profs",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

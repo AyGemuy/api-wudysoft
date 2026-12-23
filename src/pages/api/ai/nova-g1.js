@@ -43,11 +43,8 @@ export default {
   name: "nova-g1",
   aliases: [],
   description: "Nova G1 (sumber: nova-g1.onrender.com)",
-  category: "ai",
-  example: "/api/ai/nova-g1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nova-g1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

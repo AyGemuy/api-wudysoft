@@ -5,11 +5,8 @@ export default {
   name: "db",
   aliases: [],
   description: "Endpoint Db",
-  category: "tools",
-  example: "/api/tools/db",
   required: [],
   methods: ["GET"],
-  path: "/api/tools/db",
   async execute({ req, res }) {
     await $db.open();
     const {

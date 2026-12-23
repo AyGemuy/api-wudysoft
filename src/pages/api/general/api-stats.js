@@ -34,11 +34,8 @@ export default {
   name: "api-stats",
   aliases: [],
   description: "Endpoint Api Stats",
-  category: "general",
-  example: "/api/general/api-stats",
   required: [],
   methods: ["GET"],
-  path: "/api/general/api-stats",
   async execute({ req, res }) {
     const srv = res.socket?.server;
     if (!srv || typeof srv.on !== "function") {

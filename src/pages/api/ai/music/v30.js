@@ -407,13 +407,10 @@ export default {
   name: "music-v30",
   aliases: [],
   description: "Music V30 (sumber: aimu.1010diy.com)",
-  category: "ai",
-  example: "/api/ai/music/v30?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v30",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

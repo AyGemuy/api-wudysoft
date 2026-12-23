@@ -53,12 +53,9 @@ export default {
   name: "heurist-search",
   aliases: [],
   description: "Heurist Search (sumber: search.heurist.ai)",
-  category: "ai",
-  example: "/api/ai/heurist/search?query=halo",
   required: ["query"],
   optional: ["searchUuid"],
   methods: ["GET", "POST"],
-  path: "/api/ai/heurist/search",
   async execute({ query, searchUuid, req, res }) {
     const heurist = new HeuristSearch("ks5mn1yavasotm5p55cw90j4scbm6cm7");
 

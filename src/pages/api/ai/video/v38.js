@@ -429,13 +429,10 @@ export default {
   name: "video-v38",
   aliases: [],
   description: "Video V38 (sumber: videosora2.com)",
-  category: "ai",
-  example: "/api/ai/video/v38?action=register",
   required: ["action"],
   optional: ["imageUrl", "task_id", "key"],
   options: { action: ["register", "generate", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v38",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

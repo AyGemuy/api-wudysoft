@@ -67,11 +67,9 @@ export default {
   name: "obfuscate-php-v4",
   aliases: [],
   description: "Obfuscate Php V4 (sumber: phphub.net)",
-  category: "tools",
-  example: "/api/tools/obfuscate/php/v4?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/obfuscate/php/v4",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

@@ -112,11 +112,8 @@ export default {
   name: "elway",
   aliases: [],
   description: "Elway (sumber: aibr.elway-mobile.com)",
-  category: "ai",
-  example: "/api/ai/elway?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/elway",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

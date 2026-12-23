@@ -132,13 +132,10 @@ export default {
   name: "app-maker",
   aliases: ["/api/tools/appmaker"],
   description: "Appmaker (sumber: standalone-app-api.appmaker.xyz)",
-  category: "tools",
-  example: "/api/tools/app-maker",
   required: [],
   optional: ["action", "appId"],
   options: { action: ["create", "check"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/app-maker",
   async execute({ action, appId, req, res, ...body }) {
     const appMaker = new AppMaker();
     try {

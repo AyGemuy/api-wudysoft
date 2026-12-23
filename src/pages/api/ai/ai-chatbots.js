@@ -103,12 +103,9 @@ export default {
   name: "ai-chatbots",
   aliases: ["/api/ai/aichatbots"],
   description: "Aichatbots (sumber: aichatbots.one)",
-  category: "ai",
-  example: "/api/ai/ai-chatbots",
   required: [],
   optional: ["prompt", "session_id", "messages"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-chatbots",
   async execute({ prompt, session_id, messages, req, res }) {
     if (!prompt && !messages) {
       return res.status(400).json({

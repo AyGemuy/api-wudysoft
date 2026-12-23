@@ -382,11 +382,8 @@ export default {
   name: "txt2img-magi-1",
   aliases: [],
   description: "Txt2img Magi 1 (sumber: magi-1.video)",
-  category: "ai",
-  example: "/api/ai/txt2img/magi-1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/magi-1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

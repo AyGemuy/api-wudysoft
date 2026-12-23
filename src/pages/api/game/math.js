@@ -46,12 +46,9 @@ export default {
   name: "math",
   aliases: [],
   description: "Endpoint Math",
-  category: "game",
-  example: "/api/game/math",
   required: [],
   optional: ["level"],
   methods: ["GET", "POST"],
-  path: "/api/game/math",
   async execute({ level, req, res }) {
     const levels = Object.keys(modes);
     const randomLevel = level && levels.includes(level) ? level : pickRandom(levels);

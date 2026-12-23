@@ -307,11 +307,9 @@ export default {
   name: "nsfw-check-v1",
   aliases: [],
   description: "Nsfw Check V1 (sumber: nyckel.com)",
-  category: "tools",
-  example: "/api/tools/nsfw-check/v1?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/nsfw-check/v1",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

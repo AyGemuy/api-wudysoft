@@ -332,13 +332,10 @@ export default {
   name: "drama-bay",
   aliases: ["/api/film/dramabay"],
   description: "Dramabay (sumber: api.dramabay.tv)",
-  category: "film",
-  example: "/api/film/drama-bay?action=auth",
   required: ["action"],
   optional: ["query", "srlId", "epId"],
   options: { action: ["auth", "home", "search", "detail", "stream", "mark"] },
   methods: ["GET", "POST"],
-  path: "/api/film/drama-bay",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

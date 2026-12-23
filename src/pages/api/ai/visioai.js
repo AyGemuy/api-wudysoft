@@ -119,11 +119,8 @@ export default {
   name: "visioai",
   aliases: [],
   description: "Visioai (sumber: api.azuraglobal.vn)",
-  category: "ai",
-  example: "/api/ai/visioai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/visioai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

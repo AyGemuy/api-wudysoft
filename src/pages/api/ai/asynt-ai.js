@@ -35,11 +35,8 @@ export default {
   name: "asynt-ai",
   aliases: [],
   description: "Asynt Ai (sumber: asyntai.com)",
-  category: "ai",
-  example: "/api/ai/asynt-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/asynt-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -1197,8 +1197,7 @@ export default {
   name: "frag",
   aliases: ["/api/game/frag","/api/stalker/frag_fps","/api/stalker/ohbibi"],
   description: "FRAG Pro Shooter Account & Club Stalker API (sumber: ingress-prod.obb.cloud)",
-  category: "stalker",
-  example: "/api/stalker/frag?action=rank&count=10",
+  example: "?action=rank&count=10",
   required: ["action"],
   options: {
     action: [
@@ -1221,7 +1220,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/stalker/frag",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "stalk",

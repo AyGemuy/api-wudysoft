@@ -42,11 +42,8 @@ export default {
   name: "lazada",
   aliases: [],
   description: "Lazada (sumber: api.apps.web.id)",
-  category: "download",
-  example: "/api/download/lazada?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/lazada",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -116,11 +116,8 @@ export default {
   name: "chat-deep",
   aliases: [],
   description: "Chat Deep (sumber: chat-deep.ai)",
-  category: "ai",
-  example: "/api/ai/chat-deep?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-deep",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

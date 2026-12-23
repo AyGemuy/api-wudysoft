@@ -188,11 +188,8 @@ export default {
   name: "youtube-v74",
   aliases: [],
   description: "Youtube V74 (sumber: v2.y2jar.cc)",
-  category: "download",
-  example: "/api/download/youtube/v74?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v74",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

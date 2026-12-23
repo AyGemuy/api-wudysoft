@@ -78,11 +78,8 @@ export default {
   name: "exoml-runway",
   aliases: [],
   description: "Exoml Runway (sumber: runway.exomlapi.com)",
-  category: "ai",
-  example: "/api/ai/exoml/runway?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/exoml/runway",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

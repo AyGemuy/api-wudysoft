@@ -97,13 +97,10 @@ export default {
   name: "sokuja",
   aliases: [],
   description: "Sokuja (sumber: x1.sokuja.uk)",
-  category: "anime",
-  example: "/api/anime/sokuja",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["latest", "search", "detail", "episode"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/sokuja",
   async execute({ action, query, url, req, res }) {
     const sokuja = new Sokuja();
     try {

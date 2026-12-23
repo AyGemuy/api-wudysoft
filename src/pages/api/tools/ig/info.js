@@ -28,11 +28,9 @@ export default {
   name: "ig-info",
   aliases: [],
   description: "Ig Info (sumber: ig.informatikamu.id)",
-  category: "tools",
-  example: "/api/tools/ig/info?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ig/info",
   async execute({ username, req, res }) {
     if (!username) {
       return res.status(400).json({

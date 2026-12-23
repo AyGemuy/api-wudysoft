@@ -100,12 +100,9 @@ export default {
   name: "apk4free",
   aliases: [],
   description: "Apk4free (sumber: apk4free.net)",
-  category: "apps",
-  example: "/api/apps/apk4free",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apk4free",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

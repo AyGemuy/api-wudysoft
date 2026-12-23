@@ -22,14 +22,11 @@ class Lalals {
   }
 }
 export default {
-  name: "txt2prompt-random-v1",
+  name: "txt-2-prompt-random-v1",
   aliases: ["/api/ai/txt2prompt/random/v1"],
-  description: "Txt2prompt Random V1 (sumber: devapi.lalals.com)",
-  category: "ai",
-  example: "/api/ai/txt-2-prompt/random/v1",
+  description: "Txt 2 Prompt Random V1 (sumber: devapi.lalals.com)",
   required: [],
   methods: ["GET"],
-  path: "/api/ai/txt-2-prompt/random/v1",
   async execute({ req, res }) {
     try {
       const lalals = new Lalals();

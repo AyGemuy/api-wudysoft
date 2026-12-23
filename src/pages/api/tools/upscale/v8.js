@@ -141,11 +141,8 @@ export default {
   name: "upscale-v8",
   aliases: [],
   description: "Upscale V8 (sumber: sczhou-codeformer.hf.space)",
-  category: "tools",
-  example: "/api/tools/upscale/v8?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v8",
   async execute({ url, req, res, ...params }) {
     if (!url) {
       return res.status(400).json({

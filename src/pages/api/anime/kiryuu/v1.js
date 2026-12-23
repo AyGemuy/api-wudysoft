@@ -69,13 +69,10 @@ export default {
   name: "kiryuu-v1",
   aliases: [],
   description: "Kiryuu V1 (sumber: kiryuu.one)",
-  category: "anime",
-  example: "/api/anime/kiryuu/v1",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/kiryuu/v1",
   async execute({ action, query, url, req, res }) {
     const kiryuu = new KiryuuSearch();
     switch (action) {

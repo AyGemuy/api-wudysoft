@@ -281,13 +281,10 @@ export default {
   name: "perplexity-v1",
   aliases: [],
   description: "Perplexity V1 (sumber: api.perplexity.ai)",
-  category: "ai",
-  example: "/api/ai/perplexity/v1",
   required: [],
   optional: ["action", "prompt", "messages", "model", "temperature", "stream"],
   options: { action: ["chat", "models"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/perplexity/v1",
   async execute({ action, prompt, messages, model = "sonar", temperature = 0.7, stream = false, req, res }) {
     try {
       const perplexity = new Perplexity();

@@ -50,11 +50,8 @@ export default {
   name: "upscale-v10",
   aliases: [],
   description: "Upscale V10 (sumber: api.imggen.ai)",
-  category: "tools",
-  example: "/api/tools/upscale/v10?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v10",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

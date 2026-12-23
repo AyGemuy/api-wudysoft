@@ -275,13 +275,10 @@ export default {
   name: "bandcamp",
   aliases: [],
   description: "Bandcamp (sumber: bandcamp.com)",
-  category: "search",
-  example: "/api/search/bandcamp?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/bandcamp",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "detail"];
     if (!action) {

@@ -991,11 +991,8 @@ export default {
   name: "web2app-v2",
   aliases: [],
   description: "Web2app V2 (sumber: freewebtoapk.com)",
-  category: "tools",
-  example: "/api/tools/web2app/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web2app/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

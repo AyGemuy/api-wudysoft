@@ -36,11 +36,8 @@ export default {
   name: "transcript-yt-v1",
   aliases: [],
   description: "Transcript Yt V1 (sumber: api.kome.ai)",
-  category: "tools",
-  example: "/api/tools/transcript/yt/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcript/yt/v1",
   async execute({ req, res }) {
     try {
       const { url, format = "true" } = req.method === "GET" ? req.query : req.body;

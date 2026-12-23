@@ -110,11 +110,9 @@ export default {
   name: "faceswap-v1",
   aliases: [],
   description: "Faceswap V1 (sumber: aifaceswap.io)",
-  category: "ai",
-  example: "/api/ai/faceswap/v1?source=test&target=test",
+  example: "?source=test&target=test",
   required: ["source", "target"],
   methods: ["GET", "POST"],
-  path: "/api/ai/faceswap/v1",
   async execute({ req, res, ...params }) {
     if (!params.source || !params.target) {
       return res.status(400).json({

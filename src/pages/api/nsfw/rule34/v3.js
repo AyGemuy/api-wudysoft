@@ -211,13 +211,10 @@ export default {
   name: "rule34-v3",
   aliases: [],
   description: "Rule34 V3 (sumber: rule34.xxx)",
-  category: "nsfw",
-  example: "/api/nsfw/rule34/v3?action=home",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/rule34/v3",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

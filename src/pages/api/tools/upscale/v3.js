@@ -201,11 +201,8 @@ export default {
   name: "upscale-v3",
   aliases: [],
   description: "Upscale V3 (sumber: bigjpg.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v3",
   async execute({ url, req, res, ...params }) {
     if (!url) {
       return res.status(400).json({

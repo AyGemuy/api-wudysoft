@@ -55,11 +55,8 @@ export default {
   name: "memegen-v2",
   aliases: [],
   description: "Endpoint Memegen V2",
-  category: "maker",
-  example: "/api/maker/memegen/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/memegen/v2",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

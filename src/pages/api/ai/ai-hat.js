@@ -64,11 +64,8 @@ export default {
   name: "ai-hat",
   aliases: [],
   description: "Ai Hat (sumber: hat.baby)",
-  category: "ai",
-  example: "/api/ai/ai-hat?question=halo",
   required: ["question"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-hat",
   async execute({ question, req, res }) {
     if (!question) {
       return res.status(400).json({

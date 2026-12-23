@@ -3,12 +3,9 @@ export default {
   name: "waifu",
   aliases: [],
   description: "Waifu (sumber: api.waifu.pics)",
-  category: "anime",
-  example: "/api/anime/waifu",
   required: [],
   optional: ["action", "type"],
   methods: ["GET", "POST"],
-  path: "/api/anime/waifu",
   async execute({ action, type = "sfw", req, res }) {
     const sfwActions = [
       "waifu",

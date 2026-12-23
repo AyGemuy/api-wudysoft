@@ -113,11 +113,8 @@ export default {
   name: "tebak-hewan",
   aliases: [],
   description: "Tebak Hewan (sumber: id.wikipedia.org)",
-  category: "game",
-  example: "/api/game/tebak-hewan",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/tebak-hewan",
   async execute({ req, res }) {
     const api = new AnimalQuiz();
     try {

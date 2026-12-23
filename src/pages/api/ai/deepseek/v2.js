@@ -175,11 +175,8 @@ export default {
   name: "deepseek-v2",
   aliases: [],
   description: "Deepseek V2 (sumber: qfjcjtsklspbzxszcwmf.supabase.co)",
-  category: "ai",
-  example: "/api/ai/deepseek/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepseek/v2",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

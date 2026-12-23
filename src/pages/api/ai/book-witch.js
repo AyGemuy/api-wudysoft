@@ -280,11 +280,8 @@ export default {
   name: "book-witch",
   aliases: ["/api/ai/bookwitch"],
   description: "Bookwitch (sumber: bookwitch.io)",
-  category: "ai",
-  example: "/api/ai/book-witch?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/book-witch",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

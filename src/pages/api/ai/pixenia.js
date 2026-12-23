@@ -134,13 +134,10 @@ export default {
   name: "pixenia",
   aliases: [],
   description: "Pixenia (sumber: photo-art.proxglobal.co)",
-  category: "ai",
-  example: "/api/ai/pixenia?action=styles",
   required: ["action"],
   optional: ["image"],
   options: { action: ["styles", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pixenia",
   async execute({ action, req, res, ...params }) {
     const validActions = ["styles", "generate"];
     if (!action) {

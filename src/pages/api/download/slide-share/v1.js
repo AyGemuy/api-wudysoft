@@ -251,16 +251,13 @@ class SlideShare {
   }
 }
 export default {
-  name: "slideshare-v1",
+  name: "slide-share-v1",
   aliases: ["/api/download/slideshare/v1"],
-  description: "Slideshare V1 (sumber: slideshare.net)",
-  category: "download",
-  example: "/api/download/slide-share/v1?action=search",
+  description: "Slide Share V1 (sumber: slideshare.net)",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/download/slide-share/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

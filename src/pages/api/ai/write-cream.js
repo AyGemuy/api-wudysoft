@@ -27,12 +27,9 @@ export default {
   name: "write-cream",
   aliases: ["/api/ai/writecream"],
   description: "Writecream (sumber: 8pe3nv3qha.execute-api.us-east-1.amazonaws.com)",
-  category: "ai",
-  example: "/api/ai/write-cream",
   required: [],
   optional: ["prompt", "system", "messages"],
   methods: ["GET", "POST"],
-  path: "/api/ai/write-cream",
   async execute({ prompt = "Hai", system = "You are a helpful and informative AI assistant.", messages, req, res }) {
     const finalQuery = messages
       ? JSON.parse(messages)

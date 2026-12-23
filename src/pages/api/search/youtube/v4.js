@@ -44,13 +44,10 @@ export default {
   name: "youtube-v4",
   aliases: [],
   description: "Youtube V4 (sumber: line.1010diy.com)",
-  category: "search",
-  example: "/api/search/youtube/v4?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/youtube/v4",
   async execute({ action, query, url, req, res }) {
     if (!action) {
       return res.status(400).json({

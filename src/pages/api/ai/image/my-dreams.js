@@ -381,14 +381,12 @@ class MyDreams {
   }
 }
 export default {
-  name: "image-mydreams",
+  name: "image-my-dreams",
   aliases: ["/api/ai/image/mydreams"],
-  description: "Image Mydreams (sumber: mydreams.studio)",
-  category: "ai",
-  example: "/api/ai/image/my-dreams?image=test",
+  description: "Image My Dreams (sumber: mydreams.studio)",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/my-dreams",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

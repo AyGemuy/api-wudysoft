@@ -71,11 +71,8 @@ export default {
   name: "ask-ai-questions",
   aliases: ["/api/ai/askaiquestions"],
   description: "Askaiquestions (sumber: pjfuothbq9.execute-api.us-east-1.amazonaws.com)",
-  category: "ai",
-  example: "/api/ai/ask-ai-questions?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ask-ai-questions",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

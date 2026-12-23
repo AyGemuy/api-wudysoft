@@ -217,11 +217,9 @@ export default {
   name: "img2img-gen-v20",
   aliases: [],
   description: "Img2img Gen V20 (sumber: ai-image.apihub.today)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v20?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v20",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

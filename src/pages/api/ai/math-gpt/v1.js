@@ -129,11 +129,8 @@ export default {
   name: "math-gpt-v1",
   aliases: [],
   description: "Math Gpt V1 (sumber: math-gpt.pro)",
-  category: "ai",
-  example: "/api/ai/math-gpt/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/math-gpt/v1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -147,11 +147,8 @@ export default {
   name: "aiemoji",
   aliases: [],
   description: "Aiemoji (sumber: aiemoji-backend-production.up.railway.app)",
-  category: "ai",
-  example: "/api/ai/aiemoji",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/aiemoji",
   async execute({ req, res, ...params }) {
     const api = new AIEmoji();
     try {

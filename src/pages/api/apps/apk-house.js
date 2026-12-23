@@ -59,12 +59,9 @@ export default {
   name: "apk-house",
   aliases: ["/api/apps/apkhouse"],
   description: "Apkhouse (sumber: apk.house)",
-  category: "apps",
-  example: "/api/apps/apk-house",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apk-house",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

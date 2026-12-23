@@ -681,11 +681,8 @@ export default {
   name: "kie",
   aliases: [],
   description: "Kie (sumber: api.kie.ai)",
-  category: "ai",
-  example: "/api/ai/kie",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/kie",
   async execute({ req, res, ...params }) {
     const api = new KieAI();
     try {

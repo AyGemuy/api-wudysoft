@@ -127,11 +127,8 @@ export default {
   name: "mangii",
   aliases: [],
   description: "Mangii (sumber: us-central1-mangii-app.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/mangii?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/mangii",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -212,11 +212,8 @@ export default {
   name: "ai-chatter",
   aliases: [],
   description: "Ai Chatter (sumber: us-central1-chatbot-7fcff.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/ai-chatter?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-chatter",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

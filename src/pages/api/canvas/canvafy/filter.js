@@ -72,11 +72,8 @@ export default {
   name: "canvafy-filter",
   aliases: [],
   description: "Endpoint Canvafy Filter",
-  category: "canvas",
-  example: "/api/canvas/canvafy/filter",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/filter",
   async execute({ req, res }) {
     const imageFilter = new ImageFilter();
     try {

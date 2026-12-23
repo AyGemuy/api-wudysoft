@@ -89,12 +89,9 @@ export default {
   name: "cerpen-v1",
   aliases: [],
   description: "Cerpen V1 (sumber: cerpenmu.com)",
-  category: "random",
-  example: "/api/random/cerpen/v1",
   required: [],
   optional: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/random/cerpen/v1",
   async execute({ type, req, res }) {
     try {
       if (type === "hantu") {

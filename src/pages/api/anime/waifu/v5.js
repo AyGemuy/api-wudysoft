@@ -72,11 +72,8 @@ export default {
   name: "waifu-v5",
   aliases: [],
   description: "Waifu V5 (sumber: content.boredhumans.com)",
-  category: "anime",
-  example: "/api/anime/waifu/v5",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/waifu/v5",
   async execute({ req, res, ...params }) {
     const api = new BoredAnime();
     try {

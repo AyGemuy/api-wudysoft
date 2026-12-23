@@ -226,11 +226,8 @@ export default {
   name: "ayesoul",
   aliases: [],
   description: "Ayesoul (sumber: ayesoul.com)",
-  category: "ai",
-  example: "/api/ai/ayesoul?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ayesoul",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

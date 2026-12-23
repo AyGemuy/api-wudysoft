@@ -189,13 +189,10 @@ export default {
   name: "video-v17",
   aliases: [],
   description: "Video V17 (sumber: lightricks-ltx-video-distilled.hf.space)",
-  category: "ai",
-  example: "/api/ai/video/v17?action=txt2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["txt2vid", "img2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v17",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

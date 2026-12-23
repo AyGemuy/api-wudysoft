@@ -74,12 +74,9 @@ export default {
   name: "txt2img-getimg",
   aliases: [],
   description: "Txt2img Getimg (sumber: getimg.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/getimg",
   required: [],
   optional: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/getimg",
   async execute({ action, req, res, ...query }) {
     const getImg = new GetImg();
     try {

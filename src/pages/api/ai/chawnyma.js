@@ -32,11 +32,8 @@ export default {
   name: "chawnyma",
   aliases: [],
   description: "Chawnyma (sumber: api.chatanywhere.com.cn)",
-  category: "ai",
-  example: "/api/ai/chawnyma?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chawnyma",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

@@ -93,11 +93,8 @@ export default {
   name: "aiimage",
   aliases: [],
   description: "Aiimage (sumber: us-central1-ai-image-945d4.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/aiimage?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aiimage",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

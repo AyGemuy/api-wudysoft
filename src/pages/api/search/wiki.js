@@ -331,11 +331,8 @@ export default {
   name: "wiki",
   aliases: [],
   description: "Wiki (sumber: id.wikipedia.org)",
-  category: "search",
-  example: "/api/search/wiki?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/wiki",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

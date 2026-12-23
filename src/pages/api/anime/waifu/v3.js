@@ -91,11 +91,8 @@ export default {
   name: "waifu-v3",
   aliases: [],
   description: "Endpoint Waifu V3",
-  category: "anime",
-  example: "/api/anime/waifu/v3",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/waifu/v3",
   async execute({ req, res, ...params }) {
     const api = new AnimeNotExist();
     try {

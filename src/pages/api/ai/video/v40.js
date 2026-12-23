@@ -126,13 +126,10 @@ export default {
   name: "video-v40",
   aliases: [],
   description: "Video V40 (sumber: acc-swap-ai-production.up.railway.app)",
-  category: "ai",
-  example: "/api/ai/video/v40?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v40",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

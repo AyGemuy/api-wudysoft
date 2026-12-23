@@ -358,11 +358,8 @@ export default {
   name: "aimate",
   aliases: [],
   description: "Aimate (sumber: prod.aimate.online)",
-  category: "ai",
-  example: "/api/ai/aimate?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aimate",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

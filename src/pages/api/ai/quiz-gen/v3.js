@@ -129,11 +129,8 @@ export default {
   name: "quiz-gen-v3",
   aliases: [],
   description: "Quiz Gen V3 (sumber: makeform.ai)",
-  category: "ai",
-  example: "/api/ai/quiz-gen/v3?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/quiz-gen/v3",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

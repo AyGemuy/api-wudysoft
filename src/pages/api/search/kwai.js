@@ -638,13 +638,10 @@ export default {
   name: "kwai",
   aliases: [],
   description: "Kwai (sumber: kwai.com)",
-  category: "search",
-  example: "/api/search/kwai?action=home",
   required: ["action"],
   optional: ["query", "name", "url"],
   options: { action: ["home", "search", "profile", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/kwai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "profile", "detail"];
     if (!action) {

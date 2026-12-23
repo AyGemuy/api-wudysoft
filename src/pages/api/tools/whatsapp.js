@@ -161,11 +161,9 @@ export default {
   name: "whatsapp",
   aliases: [],
   description: "Whatsapp (sumber: graph.whatsapp.com)",
-  category: "tools",
-  example: "/api/tools/whatsapp?tool=test",
+  example: "?tool=test",
   required: ["tool"],
   methods: ["GET", "POST"],
-  path: "/api/tools/whatsapp",
   async execute({ req, res, ...params }) {
     if (!params.tool) {
       return res.status(400).json({

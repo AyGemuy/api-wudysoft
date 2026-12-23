@@ -228,13 +228,10 @@ export default {
   name: "runware",
   aliases: [],
   description: "Runware (sumber: api.runware.ai)",
-  category: "ai",
-  example: "/api/ai/runware?action=models",
   required: ["action"],
   optional: ["key", "api_key", "task_id"],
   options: { action: ["models", "generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/runware",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "generate", "status"];
     if (!action) {

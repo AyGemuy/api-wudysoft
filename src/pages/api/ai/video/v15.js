@@ -117,13 +117,10 @@ export default {
   name: "video-v15",
   aliases: [],
   description: "Video V15 (sumber: veo3api.ai)",
-  category: "ai",
-  example: "/api/ai/video/v15?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v15",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

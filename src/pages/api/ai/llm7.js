@@ -90,13 +90,10 @@ export default {
   name: "llm7",
   aliases: [],
   description: "Llm7 (sumber: api.llm7.io)",
-  category: "ai",
-  example: "/api/ai/llm7?action=models",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["models", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/llm7",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

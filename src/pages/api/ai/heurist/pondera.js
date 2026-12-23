@@ -80,12 +80,9 @@ export default {
   name: "heurist-pondera",
   aliases: [],
   description: "Heurist Pondera (sumber: pondera.heurist.ai)",
-  category: "ai",
-  example: "/api/ai/heurist/pondera",
   required: [],
   optional: ["message", "modelId"],
   methods: ["GET", "POST"],
-  path: "/api/ai/heurist/pondera",
   async execute({ req, res }) {
     const heuristAI = new HeuristAi();
     const { action } = req.query;

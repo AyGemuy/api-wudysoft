@@ -204,11 +204,9 @@ export default {
   name: "upscale-v43",
   aliases: [],
   description: "Upscale V43 (sumber: api.pixelbin.io)",
-  category: "tools",
-  example: "/api/tools/upscale/v43?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v43",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

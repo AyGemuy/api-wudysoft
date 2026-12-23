@@ -85,12 +85,9 @@ export default {
   name: "aibaby",
   aliases: [],
   description: "Aibaby (sumber: ai-baby-generator.net)",
-  category: "ai",
-  example: "/api/ai/aibaby?fatherImageUrl=https%3A%2F%2Fexample.com&motherImageUrl=https%3A%2F%2Fexample.com",
   required: ["fatherImageUrl", "motherImageUrl"],
   optional: ["gender"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aibaby",
   async execute({ ayah: fatherImageUrl, ibu: motherImageUrl, gender = "girl", req, res }) {
     if (!fatherImageUrl || !motherImageUrl) {
       console.log("⛔ Paramenter gambar tidak lengkap.");

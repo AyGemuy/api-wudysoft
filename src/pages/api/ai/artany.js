@@ -788,13 +788,10 @@ export default {
   name: "artany",
   aliases: [],
   description: "Artany (sumber: artany.ai)",
-  category: "ai",
-  example: "/api/ai/artany?action=generate",
   required: ["action"],
   optional: ["prompt", "session", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/artany",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

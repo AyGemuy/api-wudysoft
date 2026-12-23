@@ -333,13 +333,10 @@ export default {
   name: "dongworld",
   aliases: [],
   description: "Dongworld (sumber: dongworld.top)",
-  category: "anime",
-  example: "/api/anime/dongworld?action=home",
   required: ["action"],
   optional: ["slug"],
   options: { action: ["home", "browse", "detail", "watch"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/dongworld",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "browse", "detail", "watch"];
     if (!action) {

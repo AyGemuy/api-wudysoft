@@ -140,13 +140,10 @@ export default {
   name: "v39",
   aliases: [],
   description: "V39 (sumber: api.ragnarop.tech)",
-  category: "mails",
-  example: "/api/mails/v39?action=domain",
   required: ["action"],
   optional: ["email"],
   options: { action: ["domain", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v39",
   async execute({ action, req, res, ...params }) {
     const validActions = ["domain", "create", "message"];
     if (!action) {

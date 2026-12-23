@@ -76,11 +76,8 @@ export default {
   name: "txt2img-ghibli-v4",
   aliases: [],
   description: "Txt2img Ghibli V4 (sumber: ghibliimagegenerator.net)",
-  category: "ai",
-  example: "/api/ai/txt2img/ghibli/v4?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/ghibli/v4",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

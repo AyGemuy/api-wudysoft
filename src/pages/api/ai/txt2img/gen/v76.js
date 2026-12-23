@@ -481,11 +481,8 @@ export default {
   name: "txt2img-gen-v76",
   aliases: [],
   description: "Txt2img Gen V76 (sumber: stuffer.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v76",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v76",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

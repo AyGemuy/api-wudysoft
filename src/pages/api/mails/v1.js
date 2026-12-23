@@ -70,12 +70,9 @@ export default {
   name: "v1",
   aliases: [],
   description: "V1 (sumber: inboxes.com)",
-  category: "mails",
-  example: "/api/mails/v1?action=create",
   required: ["action"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v1",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "POST" ? req.body : req.query;
     if (!action)

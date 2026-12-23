@@ -2,12 +2,9 @@ export default {
   name: "trivia-maker",
   aliases: [],
   description: "Trivia Maker (sumber: play.triviamaker.com)",
-  category: "game",
-  example: "/api/game/trivia-maker",
   required: [],
   optional: ["topic"],
   methods: ["GET", "POST"],
-  path: "/api/game/trivia-maker",
   async execute({ topic, req, res }) {
     const { method } = req;
 

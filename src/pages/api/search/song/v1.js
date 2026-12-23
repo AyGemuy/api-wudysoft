@@ -197,13 +197,10 @@ export default {
   name: "song-v1",
   aliases: [],
   description: "Song V1 (sumber: flac-tg-a67a86d7badb.herokuapp.com)",
-  category: "search",
-  example: "/api/search/song/v1?action=search",
   required: ["action"],
   optional: ["q", "track", "url"],
   options: { action: ["search", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/search/song/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

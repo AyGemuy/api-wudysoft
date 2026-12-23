@@ -68,11 +68,9 @@ export default {
   name: "linktr",
   aliases: [],
   description: "Linktr (sumber: linktr.ee)",
-  category: "info",
-  example: "/api/info/linktr?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/info/linktr",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

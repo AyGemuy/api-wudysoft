@@ -106,12 +106,9 @@ export default {
   name: "apk4all",
   aliases: [],
   description: "Apk4all (sumber: apk4all.com.im)",
-  category: "apps",
-  example: "/api/apps/apk4all",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apk4all",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

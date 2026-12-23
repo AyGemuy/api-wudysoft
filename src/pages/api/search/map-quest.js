@@ -328,13 +328,10 @@ export default {
   name: "map-quest",
   aliases: ["/api/search/mapquest"],
   description: "Mapquest (sumber: graphql.aws.mapquest.com)",
-  category: "search",
-  example: "/api/search/map-quest?action=locate",
   required: ["action"],
   optional: ["q", "lat", "lng", "fromLat", "fromLng", "toLat", "toLng", "id"],
   options: { action: ["locate", "search", "suggest", "reverse", "route", "place", "info"] },
   methods: ["GET", "POST"],
-  path: "/api/search/map-quest",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

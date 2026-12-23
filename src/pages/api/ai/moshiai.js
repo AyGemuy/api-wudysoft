@@ -25,11 +25,8 @@ export default {
   name: "moshiai",
   aliases: [],
   description: "Moshiai (sumber: moshiai.org)",
-  category: "ai",
-  example: "/api/ai/moshiai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/moshiai",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

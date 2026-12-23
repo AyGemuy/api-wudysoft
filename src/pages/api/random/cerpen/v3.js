@@ -115,11 +115,8 @@ export default {
   name: "cerpen-v3",
   aliases: [],
   description: "Cerpen V3 (sumber: cerpen-remaja-default-rtdb.firebaseio.com)",
-  category: "random",
-  example: "/api/random/cerpen/v3",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/random/cerpen/v3",
   async execute({ req, res, ...params }) {
     const api = new CerpenAPI();
     try {

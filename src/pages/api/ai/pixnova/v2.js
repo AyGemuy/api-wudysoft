@@ -306,13 +306,10 @@ export default {
   name: "pixnova-v2",
   aliases: [],
   description: "Pixnova V2 (sumber: oss-global.pixnova.ai)",
-  category: "ai",
-  example: "/api/ai/pixnova/v2?action=txt2img",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["txt2img", "img2img", "expression"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pixnova/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -93,13 +93,10 @@ export default {
   name: "cek-ongkir-v2",
   aliases: [],
   description: "Cek Ongkir V2 (sumber: majoo.id)",
-  category: "tools",
-  example: "/api/tools/cek-ongkir/v2",
   required: [],
   optional: ["action", "input"],
   options: { action: ["city", "region", "check"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-ongkir/v2",
   async execute({ action, req, res, ...params }) {
     const cekOngkir = new CekOngkir();
     try {

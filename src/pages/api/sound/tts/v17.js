@@ -107,13 +107,10 @@ export default {
   name: "tts-v17",
   aliases: ["/api/misc/tts/v17"],
   description: "Tts V17 (sumber: speechma.com)",
-  category: "sound",
-  example: "/api/sound/tts/v17?action=list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["list", "create"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v17",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -209,11 +209,8 @@ export default {
   name: "photiu",
   aliases: [],
   description: "Photiu (sumber: photiu.ai)",
-  category: "ai",
-  example: "/api/ai/photiu",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/photiu",
   async execute({ req, res, ...params }) {
     const api = new PhotoAI();
     try {

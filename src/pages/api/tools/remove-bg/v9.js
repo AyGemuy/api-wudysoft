@@ -264,11 +264,8 @@ export default {
   name: "remove-bg-v9",
   aliases: [],
   description: "Remove Bg V9 (sumber: remove.photos)",
-  category: "tools",
-  example: "/api/tools/remove-bg/v9?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-bg/v9",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

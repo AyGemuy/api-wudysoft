@@ -40,11 +40,8 @@ export default {
   name: "mystical",
   aliases: [],
   description: "Mystical (sumber: api.mhystical.cc)",
-  category: "ai",
-  example: "/api/ai/mystical?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/mystical",
   async execute({ req, res }) {
     const { prompt, model } = req.method === "POST" ? req.body : req.query;
     if (!prompt) {

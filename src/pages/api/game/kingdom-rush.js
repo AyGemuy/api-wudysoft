@@ -1270,8 +1270,7 @@ export default {
   name: "kingdom-rush",
   aliases: ["/api/game/kingdomrush","/api/tools/ironhide","/api/tools/kingdomrush","/api/tools/kr"],
   description: "Kingdom Rush Official News, PromoNews, Support, Wiki & Static Catalog API (sumber: ironhidegames.com)",
-  category: "game",
-  example: "/api/game/kingdom-rush?action=news&category=kingdom-rush",
+  example: "?action=news&category=kingdom-rush",
   required: ["action"],
   options: {
     action: [
@@ -1297,7 +1296,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/game/kingdom-rush",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "news",

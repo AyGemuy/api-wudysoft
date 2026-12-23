@@ -1210,11 +1210,9 @@ export default {
   name: "carbon-v3",
   aliases: [],
   description: "Carbon V3 (sumber: fonts.googleapis.com)",
-  category: "maker",
-  example: "/api/maker/carbon/v3?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/maker/carbon/v3",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

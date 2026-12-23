@@ -51,13 +51,10 @@ export default {
   name: "v3",
   aliases: [],
   description: "V3 (sumber: api2.maildax.com)",
-  category: "mails",
-  example: "/api/mails/v3",
   required: [],
   optional: ["action", "email", "secret"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v3",
   async execute({ action, email, secret, req, res }) {
     const mailDax = new MailDaxApi();
     const availableActions = ["create", "message"];

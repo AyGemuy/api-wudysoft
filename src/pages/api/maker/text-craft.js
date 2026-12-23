@@ -90,12 +90,9 @@ export default {
   name: "text-craft",
   aliases: ["/api/maker/textcraft"],
   description: "Textcraft (sumber: textcraft.net)",
-  category: "maker",
-  example: "/api/maker/text-craft",
   required: [],
   optional: ["text", "text2", "text3"],
   methods: ["GET", "POST"],
-  path: "/api/maker/text-craft",
   async execute({ req, res, ...params }) {
     if (!params.text && !params.text2 && !params.text3) {
       return res.status(400).json({

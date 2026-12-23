@@ -73,11 +73,8 @@ export default {
   name: "fapai",
   aliases: [],
   description: "Fapai (sumber: fapai.app)",
-  category: "ai",
-  example: "/api/ai/fapai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/fapai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

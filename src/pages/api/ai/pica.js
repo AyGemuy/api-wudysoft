@@ -63,13 +63,10 @@ export default {
   name: "pica",
   aliases: [],
   description: "Pica (sumber: api.picaapi.com)",
-  category: "ai",
-  example: "/api/ai/pica",
   required: [],
   optional: ["action", "prompt", "dbId", "style", "aspectRatio", "width", "height", "negativePrompt", "image", "ids"],
   options: { action: ["chat", "styles", "image", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pica",
   async execute({ action, req, res, ...params }) {
     const picaApi = new PicaAPI(req.headers);
 

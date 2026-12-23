@@ -275,11 +275,8 @@ export default {
   name: "image-editor-ai",
   aliases: [],
   description: "Image Editor Ai (sumber: image-editor-ai.com)",
-  category: "ai",
-  example: "/api/ai/image-editor-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image-editor-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

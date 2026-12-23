@@ -13,11 +13,8 @@ export default {
   name: "ilham",
   aliases: [],
   description: "Ilham (sumber: raw.githubusercontent.com)",
-  category: "quotes",
-  example: "/api/quotes/ilham",
   required: [],
   methods: ["GET"],
-  path: "/api/quotes/ilham",
   async execute({ req, res }) {
     try {
       const quotes = await katailham();

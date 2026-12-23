@@ -233,11 +233,8 @@ export default {
   name: "docsbot",
   aliases: [],
   description: "Docsbot (sumber: docsbot.ai)",
-  category: "ai",
-  example: "/api/ai/docsbot",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/docsbot",
   async execute({ req, res, ...params }) {
     const api = new DocsBotAI();
     try {

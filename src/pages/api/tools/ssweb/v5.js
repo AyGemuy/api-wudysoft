@@ -82,11 +82,8 @@ export default {
   name: "ssweb-v5",
   aliases: [],
   description: "Ssweb V5 (sumber: tools.simpletools.nl)",
-  category: "tools",
-  example: "/api/tools/ssweb/v5?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v5",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

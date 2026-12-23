@@ -183,11 +183,8 @@ export default {
   name: "all-v41",
   aliases: [],
   description: "All V41 (sumber: api.v02.savethevideo.com)",
-  category: "download",
-  example: "/api/download/all/v41?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v41",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

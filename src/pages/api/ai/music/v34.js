@@ -1576,11 +1576,9 @@ export default {
   name: "music-v34",
   aliases: [],
   description: "Music V34 (sumber: server.insmelo.com)",
-  category: "ai",
-  example: "/api/ai/music/v34?action=test&actionDef=test",
+  example: "?action=test&actionDef=test",
   required: ["action", "actionDef"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v34",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -1227,8 +1227,6 @@ export default {
   name: "anime-kita",
   aliases: ["/api/anime/animekita"],
   description: "Animekita (sumber: apps.animekita.org)",
-  category: "anime",
-  example: "/api/anime/anime-kita?action=jadwal",
   required: ["action"],
   optional: ["type", "keyword", "series_name", "url", "id", "series_id", "room_id", "post_id", "episode_id", "ref"],
   options: {
@@ -1252,7 +1250,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/anime-kita",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "jadwal",

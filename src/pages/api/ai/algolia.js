@@ -209,11 +209,8 @@ export default {
   name: "algolia",
   aliases: [],
   description: "Algolia (sumber: docsearch.algolia.com)",
-  category: "ai",
-  example: "/api/ai/algolia?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/algolia",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

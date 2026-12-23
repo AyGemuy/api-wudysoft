@@ -174,13 +174,10 @@ export default {
   name: "chatgpt-free",
   aliases: ["/api/ai/chatgptfree"],
   description: "Chatgptfree (sumber: chatgptfree.ai)",
-  category: "ai",
-  example: "/api/ai/chatgpt-free?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "models"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/chatgpt-free",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

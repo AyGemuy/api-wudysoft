@@ -42,13 +42,10 @@ export default {
   name: "txt2img-gen-v4",
   aliases: [],
   description: "Txt2img Gen V4 (sumber: ximagegenerator.art)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v4",
   required: [],
   optional: ["action", "prompt", "model"],
   options: { action: ["create", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v4",
   async execute({ action, prompt, model, req, res }) {
     const xImageGen = new XImageGenerator();
     try {

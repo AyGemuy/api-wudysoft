@@ -70,11 +70,8 @@ export default {
   name: "translate-v2",
   aliases: [],
   description: "Translate V2 (sumber: api.openl.io)",
-  category: "tools",
-  example: "/api/tools/translate/v2?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/translate/v2",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

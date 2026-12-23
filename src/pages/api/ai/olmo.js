@@ -246,12 +246,9 @@ export default {
   name: "olmo",
   aliases: [],
   description: "Olmo (sumber: olmo-api.allen.ai)",
-  category: "ai",
-  example: "/api/ai/olmo?action=chat",
   required: ["action"],
   options: { action: ["chat", "whoami", "models"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/olmo",
   async execute({ req, res }) {
     const { method } = req;
     const { action, ...params } = method === "POST" ? req.body : req.query;

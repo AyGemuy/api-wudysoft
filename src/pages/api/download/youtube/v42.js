@@ -67,11 +67,8 @@ export default {
   name: "youtube-v42",
   aliases: [],
   description: "Youtube V42 (sumber: youtubemp4.to)",
-  category: "download",
-  example: "/api/download/youtube/v42",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v42",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

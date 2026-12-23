@@ -47,11 +47,9 @@ export default {
   name: "code-convert-v2",
   aliases: [],
   description: "Code Convert V2 (sumber: codeconvert.ai)",
-  category: "tools",
-  example: "/api/tools/code-convert/v2?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/code-convert/v2",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

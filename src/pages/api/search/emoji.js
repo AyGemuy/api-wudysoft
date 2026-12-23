@@ -603,11 +603,8 @@ export default {
   name: "emoji",
   aliases: [],
   description: "Emoji (sumber: emojipedia.org)",
-  category: "search",
-  example: "/api/search/emoji",
   required: [],
   methods: ["GET"],
-  path: "/api/search/emoji",
   async execute({ req, res }) {
     const params = req?.method === "GET" ? req?.query || {} : req?.body || {};
     const query = params?.query || params?.emoji;

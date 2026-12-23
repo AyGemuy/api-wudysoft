@@ -53,11 +53,8 @@ export default {
   name: "meer",
   aliases: [],
   description: "Meer (sumber: meertarbani.in)",
-  category: "ai",
-  example: "/api/ai/meer?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/ai/meer",
   async execute({ req, res }) {
     const { prompt: text } = req.method === "POST" ? req.body : req.query;
     const meer = new Meer();

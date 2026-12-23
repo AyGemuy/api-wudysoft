@@ -137,11 +137,8 @@ export default {
   name: "txt2img-artimator",
   aliases: [],
   description: "Txt2img Artimator (sumber: ai-image-generator.artimator.io)",
-  category: "ai",
-  example: "/api/ai/txt2img/artimator",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/artimator",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

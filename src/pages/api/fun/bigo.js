@@ -228,15 +228,12 @@ export default {
   name: "bigo",
   aliases: [],
   description: "Bigo (sumber: ta.bigo.tv)",
-  category: "fun",
-  example: "/api/fun/bigo?action=games",
   required: ["action"],
   optional: ["type", "id", "slugId"],
   options: {
     action: ["games", "rankings", "live", "stalk", "regions", "blogTags", "posts", "userStudio", "gifts", "blogList"],
   },
   methods: ["GET", "POST"],
-  path: "/api/fun/bigo",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

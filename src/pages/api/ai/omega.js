@@ -195,11 +195,8 @@ export default {
   name: "omega",
   aliases: [],
   description: "Omega (sumber: open-ai-chat-omega.vercel.app)",
-  category: "ai",
-  example: "/api/ai/omega?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/omega",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

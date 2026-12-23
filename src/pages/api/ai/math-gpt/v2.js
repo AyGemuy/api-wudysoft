@@ -382,11 +382,9 @@ export default {
   name: "math-gpt-v2",
   aliases: [],
   description: "Math Gpt V2 (sumber: math-gpt.org)",
-  category: "ai",
-  example: "/api/ai/math-gpt/v2?action=test&prompt=halo",
+  example: "?action=test&prompt=halo",
   required: ["action", "prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/math-gpt/v2",
   async execute({ action, req, res, ...params }) {
     const supportedActions = ["chat", "graph", "practice", "study", "video"];
     if (!action) {

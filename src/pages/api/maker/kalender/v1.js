@@ -46,11 +46,8 @@ export default {
   name: "kalender-v1",
   aliases: [],
   description: "Endpoint Kalender V1",
-  category: "maker",
-  example: "/api/maker/kalender/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/kalender/v1",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

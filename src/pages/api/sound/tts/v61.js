@@ -509,12 +509,9 @@ export default {
   name: "tts-v61",
   aliases: ["/api/misc/tts/v61"],
   description: "Tts V61 (sumber: huwmlzkjhjvvifbhpmhr.supabase.co)",
-  category: "sound",
-  example: "/api/sound/tts/v61?action=search",
   required: ["action"],
   options: { action: ["search", "generate", "clone"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v61",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

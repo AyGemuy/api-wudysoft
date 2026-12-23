@@ -116,11 +116,8 @@ export default {
   name: "scinito",
   aliases: [],
   description: "Scinito (sumber: ekb.scinito.ai)",
-  category: "ai",
-  example: "/api/ai/scinito?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/ai/scinito",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

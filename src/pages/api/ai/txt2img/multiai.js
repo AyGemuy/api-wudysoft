@@ -165,12 +165,9 @@ export default {
   name: "txt2img-multiai",
   aliases: [],
   description: "Txt2img Multiai (sumber: multi-ai.pro)",
-  category: "ai",
-  example: "/api/ai/txt2img/multiai?action=model",
   required: ["action"],
   options: { action: ["model", "create"] },
   methods: ["GET"],
-  path: "/api/ai/txt2img/multiai",
   async execute({ req, res }) {
     const { action, ...params } = req.query;
     const ai = new MultiAI();

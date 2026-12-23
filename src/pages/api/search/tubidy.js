@@ -102,13 +102,10 @@ export default {
   name: "tubidy",
   aliases: [],
   description: "Tubidy (sumber: tubidy.cool)",
-  category: "search",
-  example: "/api/search/tubidy",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail", "random"] },
   methods: ["GET", "POST"],
-  path: "/api/search/tubidy",
   async execute({ action, query, url, req, res }) {
     const tubidy = new TubidyScraper();
     try {

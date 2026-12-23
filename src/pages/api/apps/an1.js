@@ -411,13 +411,10 @@ export default {
   name: "an1",
   aliases: [],
   description: "An1 (sumber: an1.to)",
-  category: "apps",
-  example: "/api/apps/an1?action=home",
   required: ["action"],
   optional: ["type", "query", "url"],
   options: { action: ["home", "tags", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/an1",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "tags", "search", "detail"];
     if (!action) {

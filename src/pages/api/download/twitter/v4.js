@@ -182,11 +182,8 @@ export default {
   name: "twitter-v4",
   aliases: [],
   description: "Twitter V4 (sumber: x2twitter.com)",
-  category: "download",
-  example: "/api/download/twitter/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/twitter/v4",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

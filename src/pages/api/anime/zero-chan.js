@@ -284,11 +284,8 @@ export default {
   name: "zero-chan",
   aliases: ["/api/anime/zerochan"],
   description: "Zerochan (sumber: zerochan.net)",
-  category: "anime",
-  example: "/api/anime/zero-chan?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/anime/zero-chan",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

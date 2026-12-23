@@ -961,8 +961,7 @@ export default {
   name: "crash-of-cars",
   aliases: ["/api/game/crashofcars","/api/stalker/coc_stalker","/api/stalker/crash_of_cars","/api/stalker/crashofcars"],
   description: "Crash of Cars Account & Leaderboard Stalker API (sumber: 2fdc.playfabapi.com)",
-  category: "stalker",
-  example: "/api/stalker/crash-of-cars?action=rank&board=standard&region=asia",
+  example: "?action=rank&board=standard&region=asia",
   required: ["action"],
   options: {
     action: [
@@ -986,7 +985,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/stalker/crash-of-cars",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "rank",

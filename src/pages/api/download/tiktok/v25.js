@@ -82,11 +82,8 @@ export default {
   name: "tiktok-v25",
   aliases: [],
   description: "Tiktok V25 (sumber: tiksave.io)",
-  category: "download",
-  example: "/api/download/tiktok/v25?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v25",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

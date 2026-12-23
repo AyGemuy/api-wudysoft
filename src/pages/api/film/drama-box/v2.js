@@ -253,16 +253,13 @@ class DramaScraper {
   }
 }
 export default {
-  name: "dramabox-v2",
+  name: "drama-box-v2",
   aliases: ["/api/film/dramabox/v2"],
-  description: "Dramabox V2 (sumber: dramaboxdb.com)",
-  category: "film",
-  example: "/api/film/drama-box/v2",
+  description: "Drama Box V2 (sumber: dramaboxdb.com)",
   required: [],
   optional: ["action", "query", "bookId", "url"],
   options: { action: ["latest", "trending", "search_v2", "stream", "search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/film/drama-box/v2",
   async execute({ action, req, res, ...params }) {
     const scraper = new DramaScraper();
     try {

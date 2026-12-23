@@ -78,11 +78,8 @@ export default {
   name: "group-wa-v1",
   aliases: [],
   description: "Group Wa V1 (sumber: wagroupjoin.com)",
-  category: "search",
-  example: "/api/search/group-wa/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-wa/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

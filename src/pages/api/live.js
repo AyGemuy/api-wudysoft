@@ -18,9 +18,7 @@ export default {
   aliases: [],
   description: "Inisialisasi live socket",
   category: "system",
-  example: "/api/live",
   required: [],
-  path: "/api/live",
   limit: {
     skip: function () {
       return true;

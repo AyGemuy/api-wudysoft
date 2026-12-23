@@ -300,11 +300,8 @@ export default {
   name: "jowo-tv",
   aliases: [],
   description: "Jowo Tv (sumber: us-drama-api.pixtv.cc)",
-  category: "film",
-  example: "/api/film/jowo-tv",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/film/jowo-tv",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

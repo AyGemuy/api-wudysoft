@@ -357,11 +357,8 @@ export default {
   name: "gpt-solve",
   aliases: [],
   description: "Gpt Solve (sumber: gpt-solve-api.chatartpro.com)",
-  category: "ai",
-  example: "/api/ai/gpt-solve?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gpt-solve",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

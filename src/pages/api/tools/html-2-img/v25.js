@@ -298,14 +298,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v25",
+  name: "html-2-img-v25",
   aliases: ["/api/tools/html2img/v25"],
-  description: "Html2img V25 (sumber: runconvert.com)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v25",
+  description: "Html 2 Img V25 (sumber: runconvert.com)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v25",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

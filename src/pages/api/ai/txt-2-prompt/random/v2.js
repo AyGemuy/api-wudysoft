@@ -21,14 +21,11 @@ class GetimgAI {
   }
 }
 export default {
-  name: "txt2prompt-random-v2",
+  name: "txt-2-prompt-random-v2",
   aliases: ["/api/ai/txt2prompt/random/v2"],
-  description: "Txt2prompt Random V2 (sumber: getimg.ai)",
-  category: "ai",
-  example: "/api/ai/txt-2-prompt/random/v2",
+  description: "Txt 2 Prompt Random V2 (sumber: getimg.ai)",
   required: [],
   methods: ["GET"],
-  path: "/api/ai/txt-2-prompt/random/v2",
   async execute({ req, res }) {
     try {
       const getimgAI = new GetimgAI();

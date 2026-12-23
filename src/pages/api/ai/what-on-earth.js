@@ -34,12 +34,9 @@ export default {
   name: "what-on-earth",
   aliases: [],
   description: "What On Earth (sumber: whatonearth.ai)",
-  category: "ai",
-  example: "/api/ai/what-on-earth?query=halo",
   required: ["query"],
   optional: ["offline", "web"],
   methods: ["GET", "POST"],
-  path: "/api/ai/what-on-earth",
   async execute({ query, offline = true, web = "", req, res }) {
     if (!query)
       return res.status(400).json({

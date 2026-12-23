@@ -166,11 +166,8 @@ export default {
   name: "resep-v2",
   aliases: [],
   description: "Resep V2 (sumber: masakapahariini.com)",
-  category: "search",
-  example: "/api/search/resep/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/resep/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

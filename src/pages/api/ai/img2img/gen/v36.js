@@ -250,11 +250,9 @@ export default {
   name: "img2img-gen-v36",
   aliases: [],
   description: "Img2img Gen V36 (sumber: api.luckiss.ai)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v36?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v36",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

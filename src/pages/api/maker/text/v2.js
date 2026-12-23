@@ -257,13 +257,10 @@ export default {
   name: "text-v2",
   aliases: [],
   description: "Text V2 (sumber: textpro.me)",
-  category: "maker",
-  example: "/api/maker/text/v2?action=search",
   required: ["action"],
   optional: ["query", "type", "url", "text"],
   options: { action: ["search", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/maker/text/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

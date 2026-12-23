@@ -143,11 +143,8 @@ export default {
   name: "qwen",
   aliases: [],
   description: "Qwen (sumber: chat.qwen.ai)",
-  category: "ai",
-  example: "/api/ai/qwen?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/qwen",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -34,11 +34,8 @@ export default {
   name: "khodam",
   aliases: [],
   description: "Khodam (sumber: nexra.aryahcr.cc)",
-  category: "ai",
-  example: "/api/ai/khodam?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/khodam",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

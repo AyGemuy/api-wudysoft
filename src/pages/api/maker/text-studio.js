@@ -65,12 +65,9 @@ export default {
   name: "text-studio",
   aliases: ["/api/maker/textstudio"],
   description: "Textstudio (sumber: textstudio.com)",
-  category: "maker",
-  example: "/api/maker/text-studio",
   required: [],
   optional: ["action", "query", "url", "text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/text-studio",
   async execute({ action, query = "", url = "", text = "", req, res }) {
     const textStudio = new TextStudio();
     if (action === "search" && query) {

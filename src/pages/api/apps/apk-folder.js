@@ -79,13 +79,10 @@ export default {
   name: "apk-folder",
   aliases: ["/api/apps/apkfolder"],
   description: "Apkfolder (sumber: apkfolder.io)",
-  category: "apps",
-  example: "/api/apps/apk-folder?action=search",
   required: ["action"],
   optional: ["query", "url", "limit"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/apk-folder",
   async execute({ action, query, url, limit, req, res }) {
     const apk = new SearchScraper();
     if (!action) {

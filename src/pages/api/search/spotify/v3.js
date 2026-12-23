@@ -294,12 +294,10 @@ export default {
   name: "spotify-v3",
   aliases: [],
   description: "Spotify V3 (sumber: api.spotify.com)",
-  category: "search",
-  example: "/api/search/spotify/v3?action=test",
+  example: "?action=test",
   required: ["action"],
   optional: ["key", "api_key"],
   methods: ["GET", "POST"],
-  path: "/api/search/spotify/v3",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "track", "album", "artist", "playlist", "recommendations", "status"];
     if (!action) {

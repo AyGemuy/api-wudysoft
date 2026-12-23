@@ -285,11 +285,8 @@ export default {
   name: "segmind",
   aliases: [],
   description: "Segmind (sumber: api.segmind.com)",
-  category: "ai",
-  example: "/api/ai/segmind",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/segmind",
   async execute({ req, res, ...params }) {
     const api = new SegmindAI();
     try {

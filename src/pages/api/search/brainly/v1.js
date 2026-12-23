@@ -39,11 +39,8 @@ export default {
   name: "brainly-v1",
   aliases: [],
   description: "Brainly V1 (sumber: brainly.com)",
-  category: "search",
-  example: "/api/search/brainly/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/brainly/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

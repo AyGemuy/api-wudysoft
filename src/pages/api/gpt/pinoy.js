@@ -3,12 +3,9 @@ export default {
   name: "pinoy",
   aliases: [],
   description: "Pinoy (sumber: pinoygpt.com)",
-  category: "gpt",
-  example: "/api/gpt/pinoy?prompt=halo",
   required: ["prompt"],
   optional: ["assistant"],
   methods: ["GET", "POST"],
-  path: "/api/gpt/pinoy",
   async execute({ prompt, assistant, req, res }) {
     if (!prompt) {
       return res.status(400).json({

@@ -48,11 +48,8 @@ export default {
   name: "texta",
   aliases: [],
   description: "Texta (sumber: generatefreetool-4mxg7rj7ya-uc.a.run.app)",
-  category: "ai",
-  example: "/api/ai/texta?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/texta",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

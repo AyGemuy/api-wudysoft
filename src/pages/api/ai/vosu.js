@@ -1194,11 +1194,8 @@ export default {
   name: "vosu",
   aliases: [],
   description: "Vosu (sumber: vosu.ai)",
-  category: "ai",
-  example: "/api/ai/vosu?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/vosu",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -69,9 +69,7 @@ export default {
   aliases: [],
   description: "Pratinjau tautan (metadata halaman)",
   category: "tools",
-  example: "/api/preview",
   required: [],
-  path: "/api/preview",
   async execute({ req, res }) {
     const origin = (function () {
       const host = req.headers["x-forwarded-host"] || req.headers.host;

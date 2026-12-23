@@ -24,11 +24,8 @@ export default {
   name: "instagram-v2",
   aliases: [],
   description: "Instagram V2 (sumber: webstagram.org)",
-  category: "stalker",
-  example: "/api/stalker/instagram/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/instagram/v2",
   async execute({ req, res }) {
     const { query } = req.method === "POST" ? req.body : req.query;
     if (!query) {

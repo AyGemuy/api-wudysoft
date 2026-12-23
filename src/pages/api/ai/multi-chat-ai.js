@@ -80,11 +80,8 @@ export default {
   name: "multi-chat-ai",
   aliases: ["/api/ai/multichatai"],
   description: "Multichatai (sumber: multichatai.com)",
-  category: "ai",
-  example: "/api/ai/multi-chat-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/multi-chat-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

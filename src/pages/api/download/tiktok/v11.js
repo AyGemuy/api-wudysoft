@@ -29,11 +29,8 @@ export default {
   name: "tiktok-v11",
   aliases: [],
   description: "Tiktok V11 (sumber: tiktok-downloader-download-tiktok-videos-without-watermark.p.rapidapi.com)",
-  category: "download",
-  example: "/api/download/tiktok/v11?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v11",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

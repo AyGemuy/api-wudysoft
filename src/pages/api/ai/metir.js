@@ -211,11 +211,8 @@ export default {
   name: "metir",
   aliases: [],
   description: "Metir (sumber: supabase.metirai.com)",
-  category: "ai",
-  example: "/api/ai/metir?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/metir",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

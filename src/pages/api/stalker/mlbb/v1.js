@@ -34,11 +34,9 @@ export default {
   name: "mlbb-v1",
   aliases: [],
   description: "Endpoint Mlbb V1",
-  category: "stalker",
-  example: "/api/stalker/mlbb/v1?uid=test&zone=test",
+  example: "?uid=test&zone=test",
   required: ["uid", "zone"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/mlbb/v1",
   async execute({ req, res, ...params }) {
     if (!params.uid || !params.zone) {
       return res.status(400).json({

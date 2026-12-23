@@ -117,11 +117,8 @@ export default {
   name: "beago",
   aliases: [],
   description: "Beago (sumber: api.beago.ai)",
-  category: "ai",
-  example: "/api/ai/beago?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/beago",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

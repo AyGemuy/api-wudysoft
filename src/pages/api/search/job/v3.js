@@ -164,11 +164,8 @@ export default {
   name: "job-v3",
   aliases: [],
   description: "Job V3 (sumber: toploker.com)",
-  category: "search",
-  example: "/api/search/job/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/job/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

@@ -123,11 +123,8 @@ export default {
   name: "newoask",
   aliases: [],
   description: "Newoask (sumber: newoaks.ai)",
-  category: "ai",
-  example: "/api/ai/newoask?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/newoask",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

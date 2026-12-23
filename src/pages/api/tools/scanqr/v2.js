@@ -24,11 +24,8 @@ export default {
   name: "scanqr-v2",
   aliases: [],
   description: "Scanqr V2 (sumber: zxing.org)",
-  category: "tools",
-  example: "/api/tools/scanqr/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/scanqr/v2",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

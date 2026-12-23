@@ -145,15 +145,12 @@ class ImageProcessor {
   }
 }
 export default {
-  name: "image-imglarger",
+  name: "image-img-larger",
   aliases: ["/api/ai/image/imglarger"],
-  description: "Image Imglarger (sumber: photoai.imglarger.com)",
-  category: "ai",
-  example: "/api/ai/image/img-larger?action=colorizer",
+  description: "Image Img Larger (sumber: photoai.imglarger.com)",
   required: ["action"],
   options: { action: ["colorizer", "caricature"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/image/img-larger",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

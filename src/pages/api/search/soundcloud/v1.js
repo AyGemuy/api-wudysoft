@@ -84,13 +84,10 @@ export default {
   name: "soundcloud-v1",
   aliases: [],
   description: "Soundcloud V1 (sumber: m.soundcloud.com)",
-  category: "search",
-  example: "/api/search/soundcloud/v1?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/soundcloud/v1",
   async execute({ action, query, url, req, res }) {
     if (!action)
       return res.status(400).json({

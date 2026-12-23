@@ -135,12 +135,9 @@ export default {
   name: "ocr-v10",
   aliases: [],
   description: "Ocr V10 (sumber: api.decopy.ai)",
-  category: "tools",
-  example: "/api/tools/ocr/v10",
   required: [],
   optional: ["image", "contentType", "filename"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v10",
   async execute({ image, contentType, filename, req, res }) {
     !image &&
       res.status(400).json({

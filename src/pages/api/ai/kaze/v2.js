@@ -421,12 +421,9 @@ export default {
   name: "kaze-v2",
   aliases: [],
   description: "Kaze V2 (sumber: identitytoolkit.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/kaze/v2",
   required: [],
   optional: ["imageUrl", "mode", "refreshToken"],
   methods: ["GET", "POST"],
-  path: "/api/ai/kaze/v2",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl && (params.mode === "remove" || params.mode === "upscale" || params.mode === "restore")) {
       return res.status(400).json({

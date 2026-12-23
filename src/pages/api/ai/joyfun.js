@@ -516,11 +516,8 @@ export default {
   name: "joyfun",
   aliases: [],
   description: "Joyfun (sumber: backend.joyfun.ai)",
-  category: "ai",
-  example: "/api/ai/joyfun?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/joyfun",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

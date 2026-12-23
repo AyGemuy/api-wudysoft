@@ -137,12 +137,9 @@ export default {
   name: "zona-film",
   aliases: ["/api/film/zonafilm"],
   description: "Zonafilm (sumber: zonafilm.fit)",
-  category: "film",
-  example: "/api/film/zona-film?action=detail",
   required: ["action"],
   options: { action: ["detail", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/film/zona-film",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

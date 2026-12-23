@@ -6,10 +6,8 @@ export default {
   aliases: [],
   description: "Endpoint Comments",
   category: "general",
-  example: "/api/comments",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/comments",
   async execute({ req, res }) {
     await $db.open();
     const me = req.method === "GET" ? null : await sess.need(req, res);

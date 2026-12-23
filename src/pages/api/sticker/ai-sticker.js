@@ -240,8 +240,6 @@ export default {
   name: "ai-sticker",
   aliases: [],
   description: "Ai Sticker (sumber: stickercommunity.com)",
-  category: "sticker",
-  example: "/api/sticker/ai-sticker?action=tags",
   required: ["action"],
   optional: ["search", "id", "prompt", "img"],
   options: {
@@ -260,7 +258,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/sticker/ai-sticker",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -208,11 +208,8 @@ export default {
   name: "prelulu",
   aliases: [],
   description: "Prelulu (sumber: prelulu.ai)",
-  category: "ai",
-  example: "/api/ai/prelulu",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/prelulu",
   async execute({ req, res }) {
     try {
       const queryParams = req.method === "GET" ? req.query : req.body;

@@ -50,12 +50,9 @@ export default {
   name: "zoro",
   aliases: [],
   description: "Zoro (sumber: zoro.to)",
-  category: "anime",
-  example: "/api/anime/zoro",
   required: [],
   optional: ["action", "episodeId", "id"],
   methods: ["GET", "POST"],
-  path: "/api/anime/zoro",
   async execute({ action, episodeId, id, req, res }) {
     const zoro = new Zoro();
     try {

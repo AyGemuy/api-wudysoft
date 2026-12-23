@@ -83,12 +83,10 @@ export default {
   name: "music-finder",
   aliases: [],
   description: "Music Finder (sumber: backendace.1010diy.com)",
-  category: "search",
-  example: "/api/search/music-finder?service=test",
+  example: "?service=test",
   required: ["service"],
   optional: ["query", "url", "quality", "extension", "title"],
   methods: ["GET", "POST"],
-  path: "/api/search/music-finder",
   async execute({ req, res, ...params }) {
     if (!params.service)
       return res.status(400).json({

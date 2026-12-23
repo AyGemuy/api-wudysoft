@@ -352,11 +352,9 @@ export default {
   name: "video-v49",
   aliases: [],
   description: "Video V49 (sumber: t2p.aritek.app)",
-  category: "ai",
-  example: "/api/ai/video/v49?mode=test",
+  example: "?mode=test",
   required: ["mode"],
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v49",
   async execute({ req, res, ...params }) {
     const { mode } = params;
     if (!mode) {

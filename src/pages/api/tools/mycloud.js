@@ -643,12 +643,9 @@ export default {
   name: "mycloud",
   aliases: [],
   description: "Mycloud (sumber: identitytoolkit.googleapis.com)",
-  category: "tools",
-  example: "/api/tools/mycloud?action=reg_dev",
   required: ["action"],
   options: { action: ["reg_dev", "refresh", "list_files", "list_folders", "upload", "download", "remove"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/mycloud",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

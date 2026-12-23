@@ -37,11 +37,8 @@ export default {
   name: "youtube-meta-v1",
   aliases: [],
   description: "Youtube Meta V1 (sumber: app.zapcap.ai)",
-  category: "download",
-  example: "/api/download/youtube/meta/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/meta/v1",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

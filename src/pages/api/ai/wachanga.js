@@ -372,11 +372,8 @@ export default {
   name: "wachanga",
   aliases: [],
   description: "Wachanga (sumber: rnd-api.wachanga.app)",
-  category: "ai",
-  example: "/api/ai/wachanga?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/wachanga",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

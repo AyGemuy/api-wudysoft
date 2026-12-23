@@ -173,13 +173,10 @@ export default {
   name: "apk-mirror",
   aliases: ["/api/apps/apkmirror"],
   description: "Apkmirror (sumber: apkmirror.com)",
-  category: "apps",
-  example: "/api/apps/apk-mirror?action=search",
   required: ["action"],
   optional: ["query", "url", "limit"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/apk-mirror",
   async execute({ action, query, url, limit, req, res, ...custom }) {
     const apk = new ApkMirrorAPI();
     if (!action) {

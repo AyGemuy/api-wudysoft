@@ -75,13 +75,10 @@ export default {
   name: "pahe",
   aliases: [],
   description: "Pahe (sumber: pahe.ink)",
-  category: "anime",
-  example: "/api/anime/pahe",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/pahe",
   async execute({ action, query, url, req, res }) {
     try {
       let result;

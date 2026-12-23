@@ -67,11 +67,8 @@ export default {
   name: "ai-bg",
   aliases: [],
   description: "Ai Bg (sumber: us-central1-ai-bg-remover-android.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/ai-bg?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-bg",
   async execute({ req, res, ...params }) {
     const { prompt, mode = "chat" } = params;
     if (!prompt) {

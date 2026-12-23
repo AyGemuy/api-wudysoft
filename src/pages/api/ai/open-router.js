@@ -258,13 +258,10 @@ export default {
   name: "open-router",
   aliases: ["/api/ai/openrouter"],
   description: "Openrouter (sumber: openrouter.ai)",
-  category: "ai",
-  example: "/api/ai/open-router?action=chat",
   required: ["action"],
   optional: ["prompt", "input", "model"],
   options: { action: ["chat", "image_gen", "embeddings", "status", "check_key", "models", "credits", "completions"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/open-router",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

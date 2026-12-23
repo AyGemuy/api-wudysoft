@@ -80,8 +80,6 @@ export default {
   name: "anime-kill",
   aliases: ["/api/anime/animekill"],
   description: "Animekill (sumber: apis.animekill.com)",
-  category: "anime",
-  example: "/api/anime/anime-kill?action=home",
   required: ["action"],
   optional: ["query", "name", "anime_id", "ep_num", "genre"],
   options: {
@@ -99,7 +97,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/anime-kill",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

@@ -59,12 +59,9 @@ export default {
   name: "all-v8",
   aliases: [],
   description: "All V8 (sumber: steptodown.com)",
-  category: "download",
-  example: "/api/download/all/v8?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["host"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v8",
   async execute({ url, host, req, res }) {
     if (!url) {
       return res.status(400).json({

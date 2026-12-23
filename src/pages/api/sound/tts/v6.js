@@ -2,12 +2,9 @@ export default {
   name: "tts-v6",
   aliases: ["/api/misc/tts/v6"],
   description: "Tts V6 (sumber: api.streamelements.com)",
-  category: "sound",
-  example: "/api/sound/tts/v6?text=halo",
   required: ["text"],
   optional: ["voice"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v6",
   async execute({ voice = 1, text, req, res }) {
     if (!text) {
       return res.status(400).json({

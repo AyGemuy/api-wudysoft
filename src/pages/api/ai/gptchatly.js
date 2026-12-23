@@ -287,11 +287,8 @@ export default {
   name: "gptchatly",
   aliases: [],
   description: "Gptchatly (sumber: gemini.gptchatly.com)",
-  category: "ai",
-  example: "/api/ai/gptchatly?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gptchatly",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

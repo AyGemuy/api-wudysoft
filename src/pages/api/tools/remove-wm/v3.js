@@ -273,11 +273,8 @@ export default {
   name: "remove-wm-v3",
   aliases: [],
   description: "Remove Wm V3 (sumber: lightpdf.com)",
-  category: "tools",
-  example: "/api/tools/remove-wm/v3?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-wm/v3",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

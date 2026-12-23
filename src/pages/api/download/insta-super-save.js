@@ -108,11 +108,8 @@ export default {
   name: "insta-super-save",
   aliases: ["/api/download/instasupersave"],
   description: "Instasupersave (sumber: instasupersave.com)",
-  category: "download",
-  example: "/api/download/insta-super-save?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/insta-super-save",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -755,14 +755,11 @@ class BokeptodScraper {
 }
 export { BokeptodScraper };
 export default {
-  name: "bokeptod-v1",
+  name: "bokep-tod-v1",
   aliases: ["/api/nsfw/bokeptod/v1"],
-  description: "Bokeptod V1 (sumber: bokeptod.pro)",
-  category: "nsfw",
-  example: "/api/nsfw/bokep-tod/v1",
+  description: "Bokep Tod V1 (sumber: bokeptod.pro)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/nsfw/bokep-tod/v1",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body || {};

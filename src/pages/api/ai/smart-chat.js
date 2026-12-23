@@ -55,11 +55,8 @@ export default {
   name: "smart-chat",
   aliases: [],
   description: "Smart Chat (sumber: iz8asbyu66.execute-api.us-east-1.amazonaws.com)",
-  category: "ai",
-  example: "/api/ai/smart-chat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/smart-chat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

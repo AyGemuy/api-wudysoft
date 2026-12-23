@@ -164,8 +164,6 @@ export default {
   name: "drama-queen",
   aliases: ["/api/film/dramaqueen"],
   description: "Dramaqueen (sumber: service-drama.apistpdrama.my.id)",
-  category: "film",
-  example: "/api/film/drama-queen?action=upcoming",
   required: ["action"],
   optional: ["genre", "id", "user_id", "query", "ep"],
   options: {
@@ -192,7 +190,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/drama-queen",
   async execute({ action, req, res, ...params }) {
     const valid_actions = [
       "upcoming",

@@ -37,12 +37,10 @@ export default {
   aliases: [],
   description: "Endpoint Hooks",
   category: "general",
-  example: "/api/hooks",
   required: [],
   optional: ["slug"],
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/hooks",
   async execute({ req, res }) {
     res.setHeader("Cache-Control", "no-store");
     const session = await getServerSession(req, res, authOptions);

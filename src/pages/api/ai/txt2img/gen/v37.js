@@ -180,11 +180,8 @@ export default {
   name: "txt2img-gen-v37",
   aliases: [],
   description: "Txt2img Gen V37 (sumber: vidraft-stable-diffusion-3-5-large-turbox.hf.space)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v37?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v37",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

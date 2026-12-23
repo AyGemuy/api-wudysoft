@@ -58,11 +58,8 @@ export default {
   name: "lyrics-v1",
   aliases: [],
   description: "Lyrics V1 (sumber: musicai-v2.kzy.app)",
-  category: "ai",
-  example: "/api/ai/lyrics/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/lyrics/v1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

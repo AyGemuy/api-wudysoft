@@ -7,10 +7,8 @@ export default {
   aliases: [],
   description: "Endpoint Health",
   category: "general",
-  example: "/api/health",
   required: [],
   methods: ["GET"],
-  path: "/api/health",
   async execute({ req, res }) {
     res.status(200).json({
       status: "online",

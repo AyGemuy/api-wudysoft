@@ -166,11 +166,8 @@ export default {
   name: "modyolo",
   aliases: [],
   description: "Modyolo (sumber: modyolo.com)",
-  category: "apps",
-  example: "/api/apps/modyolo?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/modyolo",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

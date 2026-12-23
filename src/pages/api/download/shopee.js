@@ -42,11 +42,8 @@ export default {
   name: "shopee",
   aliases: [],
   description: "Endpoint Shopee",
-  category: "download",
-  example: "/api/download/shopee?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/shopee",
   async execute({ req, res }) {
     const params = req.method === "GET" ? req.query.url : req.body.url;
     if (!params.url) {

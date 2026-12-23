@@ -66,11 +66,8 @@ export default {
   name: "tts-v22",
   aliases: ["/api/misc/tts/v22"],
   description: "Tts V22 (sumber: deddy-tts-rvc-tokoh-indonesia.hf.space)",
-  category: "sound",
-  example: "/api/sound/tts/v22?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v22",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

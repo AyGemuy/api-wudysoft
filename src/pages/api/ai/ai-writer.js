@@ -160,13 +160,10 @@ export default {
   name: "ai-writer",
   aliases: [],
   description: "Ai Writer (sumber: api-aiwriter.revoto.ai)",
-  category: "ai",
-  example: "/api/ai/ai-writer?action=model",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["model", "chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-writer",
   async execute({ action, req, res, ...params }) {
     const validActions = ["model", "chat", "image"];
     if (!action) {

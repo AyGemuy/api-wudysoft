@@ -269,13 +269,10 @@ export default {
   name: "crot-pedia",
   aliases: ["/api/nsfw/crotpedia"],
   description: "Crotpedia (sumber: crotpedia.net)",
-  category: "nsfw",
-  example: "/api/nsfw/crot-pedia?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/crot-pedia",
   async execute({ action, query, url, req, res }) {
     if (!action)
       return res.status(400).json({

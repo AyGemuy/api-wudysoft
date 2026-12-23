@@ -137,11 +137,9 @@ export default {
   name: "youtube-v1",
   aliases: [],
   description: "Youtube V1 (sumber: dd-n01.yt2api.com)",
-  category: "download",
-  example: "/api/download/youtube/v1?url=https%3A%2F%2Fexample.com&format=test&quality=test",
+  example: "?url=https%3A%2F%2Fexample.com&format=test&quality=test",
   required: ["url", "format", "quality"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v1",
   async execute({ url, format, quality, req, res }) {
     const { method } = req;
 

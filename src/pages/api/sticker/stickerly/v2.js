@@ -2,11 +2,8 @@ export default {
   name: "stickerly-v2",
   aliases: [],
   description: "Stickerly V2 (sumber: weeb-api.vercel.app)",
-  category: "sticker",
-  example: "/api/sticker/stickerly/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/stickerly/v2",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

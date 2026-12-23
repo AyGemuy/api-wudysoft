@@ -62,11 +62,8 @@ export default {
   name: "brand",
   aliases: [],
   description: "Brand (sumber: dynamic.brandcrowd.com)",
-  category: "maker",
-  example: "/api/maker/brand",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/brand",
   async execute({ req, res }) {
     if (req.method === "GET") {
       let { id, text } = req.method === "GET" ? req.query : req.body;

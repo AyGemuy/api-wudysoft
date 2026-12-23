@@ -187,13 +187,10 @@ export default {
   name: "pixel-chat",
   aliases: ["/api/ai/pixelchat"],
   description: "Pixelchat (sumber: prod.nd-api.com)",
-  category: "ai",
-  example: "/api/ai/pixel-chat?action=search",
   required: ["action"],
   optional: ["prompt", "id"],
   options: { action: ["search", "chat", "character"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pixel-chat",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

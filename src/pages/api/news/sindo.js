@@ -79,11 +79,8 @@ export default {
   name: "sindo",
   aliases: [],
   description: "Sindo (sumber: nasional.sindonews.com)",
-  category: "news",
-  example: "/api/news/sindo",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/sindo",
   async execute({ req, res, ...params }) {
     const scraper = new Sindonews();
     try {

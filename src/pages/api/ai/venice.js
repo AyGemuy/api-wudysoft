@@ -296,13 +296,10 @@ export default {
   name: "venice",
   aliases: [],
   description: "Venice (sumber: outerface.venice.ai)",
-  category: "ai",
-  example: "/api/ai/venice?action=chat",
   required: ["action"],
   optional: ["prompt", "messages"],
   options: { action: ["chat", "image", "prompt_enhance"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/venice",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

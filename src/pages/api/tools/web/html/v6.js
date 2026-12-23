@@ -46,11 +46,8 @@ export default {
   name: "web-html-v6",
   aliases: [],
   description: "Web Html V6 (sumber: validator.nu)",
-  category: "tools",
-  example: "/api/tools/web/html/v6?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/html/v6",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

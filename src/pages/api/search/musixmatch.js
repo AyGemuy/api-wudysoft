@@ -376,11 +376,9 @@ export default {
   name: "musixmatch",
   aliases: [],
   description: "Musixmatch (sumber: api.musixmatch.com)",
-  category: "search",
-  example: "/api/search/musixmatch?action=test",
+  example: "?action=test",
   required: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/search/musixmatch",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

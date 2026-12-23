@@ -43,11 +43,8 @@ export default {
   name: "image-cococlip",
   aliases: [],
   description: "Image Cococlip (sumber: cococlip.ai)",
-  category: "ai",
-  example: "/api/ai/image/cococlip?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/cococlip",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

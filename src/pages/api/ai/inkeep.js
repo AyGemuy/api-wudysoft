@@ -223,11 +223,8 @@ export default {
   name: "inkeep",
   aliases: [],
   description: "Inkeep (sumber: api.inkeep.com)",
-  category: "ai",
-  example: "/api/ai/inkeep?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/inkeep",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

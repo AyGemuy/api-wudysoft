@@ -38,11 +38,8 @@ export default {
   name: "tts-v23",
   aliases: ["/api/misc/tts/v23"],
   description: "Endpoint Tts V23",
-  category: "sound",
-  example: "/api/sound/tts/v23?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v23",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

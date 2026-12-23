@@ -1039,12 +1039,9 @@ export default {
   name: "paluma",
   aliases: [],
   description: "Paluma (sumber: api.palumachat.com)",
-  category: "ai",
-  example: "/api/ai/paluma?action=init",
   required: ["action"],
   options: { action: ["init", "feed", "search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/paluma",
   async execute({ req, res }) {
     const raw_input =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

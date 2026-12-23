@@ -291,14 +291,11 @@ export default {
   name: "botify",
   aliases: [],
   description: "Botify (sumber: botify.ai)",
-  category: "ai",
-  example: "/api/ai/botify?action=chat",
   required: ["action"],
   optional: ["prompt", "query"],
   options: { action: ["chat", "search"] },
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/ai/botify",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -409,15 +409,12 @@ export default {
   name: "nude-gals",
   aliases: [],
   description: "Nude Gals (sumber: nude-gals.com)",
-  category: "nsfw",
-  example: "/api/nsfw/nude-gals?action=latest",
   required: ["action"],
   optional: ["id", "word", "page", "letter", "country", "order"],
   options: {
     action: ["latest", "photoshoot", "search", "model", "archive", "videos", "models", "topten", "magazines"],
   },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/nude-gals",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "latest",

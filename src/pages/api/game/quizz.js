@@ -2,12 +2,9 @@ export default {
   name: "quizz",
   aliases: [],
   description: "Quizz (sumber: quizapi.io)",
-  category: "game",
-  example: "/api/game/quizz",
   required: [],
   optional: ["difficulty"],
   methods: ["GET", "POST"],
-  path: "/api/game/quizz",
   async execute({ difficulty = "easy", req, res }) {
     const { method } = req;
 

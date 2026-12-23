@@ -269,11 +269,8 @@ export default {
   name: "subtitle-v1",
   aliases: [],
   description: "Subtitle V1 (sumber: get.downsub.com)",
-  category: "download",
-  example: "/api/download/subtitle/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/subtitle/v1",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

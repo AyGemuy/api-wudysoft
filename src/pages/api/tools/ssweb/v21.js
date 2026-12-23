@@ -138,11 +138,8 @@ export default {
   name: "ssweb-v21",
   aliases: [],
   description: "Ssweb V21 (sumber: editmyscreenshot.com)",
-  category: "tools",
-  example: "/api/tools/ssweb/v21?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v21",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

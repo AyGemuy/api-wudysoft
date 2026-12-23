@@ -3,12 +3,9 @@ export default {
   name: "gpt4oso",
   aliases: [],
   description: "Gpt4oso (sumber: gpt4o.so)",
-  category: "ai",
-  example: "/api/ai/gpt4oso",
   required: [],
   optional: ["type", "prompt", "conversationId", "sessionId", "fileContent"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gpt4oso",
   async execute({
     type = "gpt3",
     prompt,

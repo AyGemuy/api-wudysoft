@@ -104,11 +104,8 @@ export default {
   name: "upscale-v34",
   aliases: [],
   description: "Upscale V34 (sumber: aiupscaler.app)",
-  category: "tools",
-  example: "/api/tools/upscale/v34?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v34",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

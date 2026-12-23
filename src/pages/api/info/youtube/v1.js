@@ -546,13 +546,10 @@ export default {
   name: "youtube-v1",
   aliases: [],
   description: "Youtube V1 (sumber: youtube.com)",
-  category: "info",
-  example: "/api/info/youtube/v1?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/info/youtube/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "download"];
     if (!action) {

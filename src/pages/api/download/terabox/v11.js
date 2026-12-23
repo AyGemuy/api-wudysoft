@@ -61,11 +61,8 @@ export default {
   name: "terabox-v11",
   aliases: [],
   description: "Terabox V11 (sumber: terabox-downloader.pro)",
-  category: "download",
-  example: "/api/download/terabox/v11?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/terabox/v11",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

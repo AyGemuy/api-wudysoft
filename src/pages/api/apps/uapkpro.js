@@ -43,12 +43,9 @@ export default {
   name: "uapkpro",
   aliases: [],
   description: "Uapkpro (sumber: uapk.pro)",
-  category: "apps",
-  example: "/api/apps/uapkpro",
   required: [],
   optional: ["action", "query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/uapkpro",
   async execute({ action, query, req, res }) {
     const { method } = req;
 

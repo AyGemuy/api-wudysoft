@@ -45,11 +45,8 @@ export default {
   name: "youtube-v21",
   aliases: [],
   description: "Youtube V21 (sumber: uniloader.pro)",
-  category: "download",
-  example: "/api/download/youtube/v21?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v21",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

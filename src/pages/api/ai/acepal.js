@@ -122,11 +122,8 @@ export default {
   name: "acepal",
   aliases: [],
   description: "Acepal (sumber: acepal-chat.vercel.app)",
-  category: "ai",
-  example: "/api/ai/acepal?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/acepal",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

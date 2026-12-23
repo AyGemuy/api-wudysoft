@@ -103,11 +103,8 @@ export default {
   name: "save-from-x",
   aliases: ["/api/download/savefromx"],
   description: "Savefromx (sumber: savefromx.to)",
-  category: "download",
-  example: "/api/download/save-from-x?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/save-from-x",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -325,13 +325,10 @@ export default {
   name: "honey",
   aliases: [],
   description: "Endpoint Honey",
-  category: "ai",
-  example: "/api/ai/honey?action=search",
   required: ["action"],
   optional: ["host", "keyword", "prompt"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/honey",
   async execute({ action, host, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

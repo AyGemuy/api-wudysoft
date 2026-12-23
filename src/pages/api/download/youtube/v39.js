@@ -38,11 +38,8 @@ export default {
   name: "youtube-v39",
   aliases: [],
   description: "Youtube V39 (sumber: yt-cw.fabdl.com)",
-  category: "download",
-  example: "/api/download/youtube/v39",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v39",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

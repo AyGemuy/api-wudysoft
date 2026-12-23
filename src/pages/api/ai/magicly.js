@@ -152,13 +152,10 @@ export default {
   name: "magicly",
   aliases: [],
   description: "Magicly (sumber: core.magicly.ai)",
-  category: "ai",
-  example: "/api/ai/magicly?action=generate",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["generate", "trending"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/magicly",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

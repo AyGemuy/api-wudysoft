@@ -640,13 +640,10 @@ export default {
   name: "novaapp",
   aliases: [],
   description: "Novaapp (sumber: googleapis.com)",
-  category: "ai",
-  example: "/api/ai/novaapp?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/novaapp",
   async execute({ action, req, res, ...params }) {
     const validActions = ["chat", "generate"];
     if (!action) {

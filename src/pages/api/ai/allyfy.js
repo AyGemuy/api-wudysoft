@@ -68,11 +68,8 @@ export default {
   name: "allyfy",
   aliases: [],
   description: "Allyfy (sumber: chatbot.allyfy.chat)",
-  category: "ai",
-  example: "/api/ai/allyfy?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/allyfy",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

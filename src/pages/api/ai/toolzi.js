@@ -521,13 +521,10 @@ export default {
   name: "toolzi",
   aliases: [],
   description: "Toolzi (sumber: tooliz.pro)",
-  category: "ai",
-  example: "/api/ai/toolzi",
   required: [],
   optional: ["action", "lyrics", "taskId", "prompt"],
   options: { action: ["suno", "status", "lyrics", "txt2img"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/toolzi",
   async execute({ action, req, res, ...params }) {
     const gen = new MusicGen();
     try {

@@ -37,11 +37,8 @@ export default {
   name: "txt2img-flux-v6",
   aliases: [],
   description: "Txt2img Flux V6 (sumber: fooocus.one)",
-  category: "ai",
-  example: "/api/ai/txt2img/flux/v6?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/flux/v6",
   async execute({ req, res, ...data }) {
     const { prompt, steps } = data;
     if (!prompt) {

@@ -54,11 +54,9 @@ export default {
   name: "emojimix-v3",
   aliases: ["/api/misc/emojimix/v3"],
   description: "Emojimix V3 (sumber: gstatic.com)",
-  category: "maker",
-  example: "/api/maker/emojimix/v3?emoji=test",
+  example: "?emoji=test",
   required: ["emoji"],
   methods: ["GET", "POST"],
-  path: "/api/maker/emojimix/v3",
   async execute({ emoji, req, res }) {
     const emojimix = new Emojimix();
     if (!emoji) {

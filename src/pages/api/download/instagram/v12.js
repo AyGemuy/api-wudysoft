@@ -109,11 +109,8 @@ export default {
   name: "instagram-v12",
   aliases: [],
   description: "Instagram V12 (sumber: fsave.io)",
-  category: "download",
-  example: "/api/download/instagram/v12",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v12",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

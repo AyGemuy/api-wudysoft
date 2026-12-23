@@ -585,11 +585,8 @@ export default {
   name: "ai-facefy",
   aliases: ["/api/ai/aifacefy"],
   description: "Aifacefy (sumber: aifacefy.com)",
-  category: "ai",
-  example: "/api/ai/ai-facefy",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-facefy",
   async execute({ req, res, ...params }) {
     const api = new AifacefyClient();
     try {

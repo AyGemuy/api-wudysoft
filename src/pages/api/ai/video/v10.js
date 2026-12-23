@@ -220,13 +220,10 @@ export default {
   name: "video-v10",
   aliases: [],
   description: "Video V10 (sumber: text2video.aritek.app)",
-  category: "ai",
-  example: "/api/ai/video/v10?action=txt2img",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["txt2img", "txt2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v10",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

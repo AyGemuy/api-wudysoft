@@ -357,8 +357,6 @@ export default {
   name: "wallpaper-unsplash-v1",
   aliases: [],
   description: "Wallpaper Unsplash V1 (sumber: api.unsplash.com)",
-  category: "search",
-  example: "/api/search/wallpaper/unsplash/v1?action=me",
   required: ["action"],
   optional: ["username", "id", "query", "title"],
   options: {
@@ -381,7 +379,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/unsplash/v1",
   async execute({ action, req, res, ...params }) {
     const available_actions = [
       "me",

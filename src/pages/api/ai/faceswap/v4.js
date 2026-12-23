@@ -261,11 +261,9 @@ export default {
   name: "faceswap-v4",
   aliases: [],
   description: "Faceswap V4 (sumber: swapynode.starlor.ai)",
-  category: "ai",
-  example: "/api/ai/faceswap/v4?source=test&target=test",
+  example: "?source=test&target=test",
   required: ["source", "target"],
   methods: ["GET", "POST"],
-  path: "/api/ai/faceswap/v4",
   async execute({ req, res, ...params }) {
     if (!params.source || !params.target) {
       return res.status(400).json({

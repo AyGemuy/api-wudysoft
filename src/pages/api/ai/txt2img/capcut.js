@@ -500,11 +500,8 @@ export default {
   name: "txt2img-capcut",
   aliases: [],
   description: "Txt2img Capcut (sumber: capcut.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/capcut?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/capcut",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -53,11 +53,8 @@ export default {
   name: "deepseek-v9",
   aliases: [],
   description: "Deepseek V9 (sumber: ark.cn-beijing.volces.com)",
-  category: "ai",
-  example: "/api/ai/deepseek/v9?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepseek/v9",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

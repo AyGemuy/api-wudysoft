@@ -593,12 +593,9 @@ export default {
   name: "anichin-v2",
   aliases: [],
   description: "Anichin V2 (sumber: anichin.co)",
-  category: "anime",
-  example: "/api/anime/anichin/v2?action=home",
   required: ["action"],
   options: { action: ["home", "latest", "popular", "search", "detail", "episode", "schedule"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/anichin/v2",
   async execute({ req, res }) {
     const params = req.method === "GET" ? req.query : req.body || {};
     const { action, ...rest } = params;

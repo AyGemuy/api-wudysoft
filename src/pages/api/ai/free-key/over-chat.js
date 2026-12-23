@@ -17,14 +17,11 @@ class Scanner {
   }
 }
 export default {
-  name: "free-key-overchat",
+  name: "free-key-over-chat",
   aliases: ["/api/ai/free-key/overchat"],
-  description: "Free Key Overchat (sumber: overchat.ai)",
-  category: "ai",
-  example: "/api/ai/free-key/over-chat",
+  description: "Free Key Over Chat (sumber: overchat.ai)",
   required: [],
   methods: ["GET"],
-  path: "/api/ai/free-key/over-chat",
   async execute({ req, res }) {
     try {
       const api = new Scanner();

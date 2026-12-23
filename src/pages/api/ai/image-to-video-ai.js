@@ -370,13 +370,10 @@ export default {
   name: "image-to-video-ai",
   aliases: ["/api/ai/imagetovideoai"],
   description: "Imagetovideoai (sumber: imagetovideoai.io)",
-  category: "ai",
-  example: "/api/ai/image-to-video-ai?action=img2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["img2vid", "txt2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/image-to-video-ai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -145,11 +145,9 @@ export default {
   name: "upscale-v40",
   aliases: [],
   description: "Upscale V40 (sumber: aiphoto.abcfreemusic.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v40?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v40",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

@@ -253,11 +253,8 @@ export default {
   name: "spotify-v3",
   aliases: [],
   description: "Spotify V3 (sumber: spotisoft.com)",
-  category: "download",
-  example: "/api/download/spotify/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/spotify/v3",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

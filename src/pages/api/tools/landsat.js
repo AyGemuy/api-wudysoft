@@ -485,11 +485,8 @@ export default {
   name: "landsat",
   aliases: [],
   description: "Landsat (sumber: science.nasa.gov)",
-  category: "tools",
-  example: "/api/tools/landsat?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/landsat",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

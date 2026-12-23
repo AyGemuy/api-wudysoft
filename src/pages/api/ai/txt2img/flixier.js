@@ -158,11 +158,8 @@ export default {
   name: "txt2img-flixier",
   aliases: [],
   description: "Txt2img Flixier (sumber: flixier.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/flixier?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/flixier",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

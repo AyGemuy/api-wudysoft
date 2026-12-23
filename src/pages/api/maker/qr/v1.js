@@ -37,11 +37,8 @@ export default {
   name: "qr-v1",
   aliases: [],
   description: "Qr V1 (sumber: public-api.qr-code-generator.com)",
-  category: "maker",
-  example: "/api/maker/qr/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/qr/v1",
   async execute({ req, res }) {
     try {
       const {

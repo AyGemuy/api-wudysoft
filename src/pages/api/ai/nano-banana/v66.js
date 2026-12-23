@@ -163,11 +163,8 @@ export default {
   name: "nano-banana-v66",
   aliases: [],
   description: "Nano Banana V66 (sumber: api.pixq.top)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v66?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v66",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

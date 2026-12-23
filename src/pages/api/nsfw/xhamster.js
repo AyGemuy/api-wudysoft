@@ -110,13 +110,10 @@ export default {
   name: "xhamster",
   aliases: [],
   description: "Xhamster (sumber: id.xhamster.com)",
-  category: "nsfw",
-  example: "/api/nsfw/xhamster?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/xhamster",
   async execute({ action, query, url, req, res }) {
     if (!action)
       return res.status(400).json({

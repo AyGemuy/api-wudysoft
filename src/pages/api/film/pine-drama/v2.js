@@ -417,11 +417,9 @@ export default {
   name: "pine-drama",
   aliases: ["/api/film/pinedrama","/api/film/pinedrama/v2"],
   description: "Pinedrama (sumber: pinedrama.com)",
-  category: "film",
-  example: "/api/film/pine-drama/v2?action=test",
+  example: "?action=test",
   required: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/film/pine-drama/v2",
   async execute({ req, res, ...payload }) {
     const { action, ...params } = payload;
     const scraper = new PineDrama();

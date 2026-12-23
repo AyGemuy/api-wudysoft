@@ -375,13 +375,10 @@ export default {
   name: "uiuc",
   aliases: [],
   description: "Uiuc (sumber: uiuc.chat)",
-  category: "ai",
-  example: "/api/ai/uiuc?action=chat",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["chat", "describe"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/uiuc",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

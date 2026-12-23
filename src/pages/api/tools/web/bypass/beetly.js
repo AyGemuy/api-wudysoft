@@ -393,11 +393,9 @@ export default {
   name: "web-bypass-beetly",
   aliases: [],
   description: "Web Bypass Beetly (sumber: beetly.link)",
-  category: "tools",
-  example: "/api/tools/web/bypass/beetly?targetAction=test&targetUrl=https%3A%2F%2Fexample.com",
+  example: "?targetAction=test&targetUrl=https%3A%2F%2Fexample.com",
   required: ["targetAction", "targetUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/bypass/beetly",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

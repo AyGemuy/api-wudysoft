@@ -103,11 +103,8 @@ export default {
   name: "snap-insta",
   aliases: ["/api/download/snapinsta"],
   description: "Snapinsta (sumber: snapinsta.guru)",
-  category: "download",
-  example: "/api/download/snap-insta?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/snap-insta",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

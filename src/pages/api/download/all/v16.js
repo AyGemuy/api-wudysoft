@@ -220,11 +220,8 @@ export default {
   name: "all-v16",
   aliases: [],
   description: "All V16 (sumber: bravedown.com)",
-  category: "download",
-  example: "/api/download/all/v16",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v16",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

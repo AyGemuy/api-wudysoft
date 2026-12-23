@@ -156,13 +156,10 @@ export default {
   name: "img2img-gen-v6",
   aliases: [],
   description: "Img2img Gen V6 (sumber: riverz-icedit.hf.space)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v6?action=create",
   required: ["action"],
   optional: ["imageUrl", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v6",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

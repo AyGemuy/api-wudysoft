@@ -55,14 +55,11 @@ class AIDescribe {
   }
 }
 export default {
-  name: "img2prompt-v5",
+  name: "img-2-prompt-v5",
   aliases: ["/api/ai/img2prompt/v5"],
-  description: "Img2prompt V5 (sumber: aidescribe.org)",
-  category: "ai",
-  example: "/api/ai/img-2-prompt/v5?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Img 2 Prompt V5 (sumber: aidescribe.org)",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-2-prompt/v5",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

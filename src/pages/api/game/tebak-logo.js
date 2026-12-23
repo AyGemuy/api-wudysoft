@@ -88,11 +88,8 @@ export default {
   name: "tebak-logo",
   aliases: [],
   description: "Tebak Logo (sumber: itunes.apple.com)",
-  category: "game",
-  example: "/api/game/tebak-logo",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/tebak-logo",
   async execute({ req, res }) {
     const api = new AppQuiz();
     try {

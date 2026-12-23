@@ -75,11 +75,8 @@ export default {
   name: "upscale-v26",
   aliases: [],
   description: "Upscale V26 (sumber: webability.io)",
-  category: "tools",
-  example: "/api/tools/upscale/v26?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v26",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

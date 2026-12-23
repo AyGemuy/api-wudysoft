@@ -217,14 +217,12 @@ class Pixelfox {
   }
 }
 export default {
-  name: "image-pixelfox",
+  name: "image-pixel-fox",
   aliases: ["/api/ai/image/pixelfox"],
-  description: "Image Pixelfox (sumber: api.pixelfox.ai)",
-  category: "ai",
-  example: "/api/ai/image/pixel-fox?image=test",
+  description: "Image Pixel Fox (sumber: api.pixelfox.ai)",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/pixel-fox",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

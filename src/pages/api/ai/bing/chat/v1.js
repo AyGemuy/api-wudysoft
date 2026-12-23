@@ -2,11 +2,8 @@ export default {
   name: "bing-chat-v1",
   aliases: [],
   description: "Bing Chat V1 (sumber: loco.web.id)",
-  category: "ai",
-  example: "/api/ai/bing/chat/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/bing/chat/v1",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

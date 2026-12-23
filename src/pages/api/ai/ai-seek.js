@@ -237,11 +237,8 @@ export default {
   name: "ai-seek",
   aliases: [],
   description: "Ai Seek (sumber: ai-seek.thebetter.ai)",
-  category: "ai",
-  example: "/api/ai/ai-seek?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-seek",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

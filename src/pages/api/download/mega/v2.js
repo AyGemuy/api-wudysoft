@@ -123,11 +123,8 @@ export default {
   name: "mega-v2",
   aliases: [],
   description: "Mega V2 (sumber: g.api.mega.co.nz)",
-  category: "download",
-  example: "/api/download/mega/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/mega/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

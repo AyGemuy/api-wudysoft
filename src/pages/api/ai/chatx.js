@@ -350,11 +350,8 @@ export default {
   name: "chatx",
   aliases: [],
   description: "Chatx (sumber: chatx.ai)",
-  category: "ai",
-  example: "/api/ai/chatx?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatx",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

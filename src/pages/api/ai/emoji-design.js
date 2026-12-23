@@ -292,11 +292,9 @@ export default {
   name: "emoji-design",
   aliases: [],
   description: "Emoji Design (sumber: emoji.design)",
-  category: "ai",
-  example: "/api/ai/emoji-design?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/emoji-design",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

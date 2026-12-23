@@ -208,13 +208,10 @@ export default {
   name: "v31",
   aliases: [],
   description: "V31 (sumber: guerrillamail.com)",
-  category: "mails",
-  example: "/api/mails/v31?action=create",
   required: ["action"],
   optional: ["state"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v31",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

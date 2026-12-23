@@ -157,11 +157,8 @@ export default {
   name: "chatbot-ai",
   aliases: ["/api/ai/chatbotai"],
   description: "Chatbotai (sumber: genie-production-yfvxbm4e6q-uc.a.run.app)",
-  category: "ai",
-  example: "/api/ai/chatbot-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatbot-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

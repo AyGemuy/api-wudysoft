@@ -13,12 +13,9 @@ export default {
   name: "slug",
   aliases: [],
   description: "Endpoint Slug",
-  category: "hook",
-  example: "/api/hook/{slug}",
   required: [],
   optional: ["slug"],
   methods: ["GET", "POST"],
-  path: "/api/hook/{slug}",
   async execute({ req, res }) {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Headers", "*");

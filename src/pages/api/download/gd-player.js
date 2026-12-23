@@ -192,11 +192,8 @@ export default {
   name: "gd-player",
   aliases: ["/api/download/gdplayer"],
   description: "Gdplayer (sumber: gdplayer.to)",
-  category: "download",
-  example: "/api/download/gd-player?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/gd-player",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

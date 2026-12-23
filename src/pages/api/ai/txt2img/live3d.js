@@ -271,11 +271,8 @@ export default {
   name: "txt2img-live3d",
   aliases: [],
   description: "Txt2img Live3d (sumber: app-v1.live3d.io)",
-  category: "ai",
-  example: "/api/ai/txt2img/live3d?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/live3d",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

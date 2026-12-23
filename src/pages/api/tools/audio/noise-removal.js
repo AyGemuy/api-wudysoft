@@ -257,12 +257,9 @@ export default {
   name: "audio-noise-removal",
   aliases: [],
   description: "Audio Noise Removal (sumber: noiseremoval.net)",
-  category: "tools",
-  example: "/api/tools/audio/noise-removal?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["mode"],
   methods: ["GET", "POST"],
-  path: "/api/tools/audio/noise-removal",
   async execute({ url, mode, req, res }) {
     if (!url) {
       return res.status(400).json({

@@ -154,11 +154,8 @@ export default {
   name: "truth-seek",
   aliases: ["/api/ai/truthseek"],
   description: "Truthseek (sumber: api.searchanyone.dev)",
-  category: "ai",
-  example: "/api/ai/truth-seek?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/truth-seek",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

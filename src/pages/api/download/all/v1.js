@@ -5,11 +5,9 @@ export default {
   name: "all-v1",
   aliases: [],
   description: "Endpoint All V1",
-  category: "download",
-  example: "/api/download/all/v1?urlMedia=https%3A%2F%2Fexample.com",
+  example: "?urlMedia=https%3A%2F%2Fexample.com",
   required: ["urlMedia"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v1",
   async execute({ url: urlMedia, req, res }) {
     if (!urlMedia) {
       return res.status(400).json({

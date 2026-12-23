@@ -57,17 +57,16 @@ export default {
   name: "iask-v1",
   aliases: [], // alamat tambahan → rewrite otomatis: "x" = /api/<kategori>/x, "/path" apa adanya
   description: "Tanya jawab iask.ai",
-  category: "ai",
-  example: "/api/ai/iask/v1?query=halo",
+  // example tidak perlu ditulis: dibuat otomatis dari path + parameter `required`/`options` (opsional: example: "?query=halo" untuk menimpa)
   required: ["query"],
   optional: [], // opsional: options: { action: ["a", "b"] }, methods: ["GET"], limit: { limit: 10, windowMs: 60000 }
-  path: "/api/ai/iask/v1",
   async execute({ query, req, res }) {
     return { result: await tanya(query) }; // atau res.status(..).json(..)
   },
 };
 ```
 
+- `path` dan `category` **tidak ditulis**: diturunkan dari lokasi file (`ai/iask/v1.js` → `/api/ai/iask/v1`, kategori `ai`), jadi memindah/mengganti nama file otomatis memperbarui semuanya. `example` juga dibuat otomatis saat build (path + query dari `required`/`options`); tulis `example: "?..."` hanya bila ingin menimpa.
 - Parameter: GET → query, selain itu → body, dikirim sebagai properti `execute({ ... })` bersama `req` dan `res`.
 - OpenAPI otomatis dari metadata di atas, tanpa generate manual: `/api/openapi`, `?category=ai`, `?categories=1`.
   Detail tambahan (skema respons, contoh body) ada di `src/lib/openapi/registry.js`.

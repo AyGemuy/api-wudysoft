@@ -274,12 +274,9 @@ export default {
   name: "dallie",
   aliases: [],
   description: "Dallie (sumber: loadbalancer.dalliegenerator.app)",
-  category: "ai",
-  example: "/api/ai/dallie",
   required: [],
   optional: ["mode"],
   methods: ["GET", "POST"],
-  path: "/api/ai/dallie",
   async execute({ req, res, ...params }) {
     if (!params?.mode) {
       return res.status(400).json({

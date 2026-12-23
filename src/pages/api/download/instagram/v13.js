@@ -63,11 +63,8 @@ export default {
   name: "instagram-v13",
   aliases: [],
   description: "Instagram V13 (sumber: snapvid.net)",
-  category: "download",
-  example: "/api/download/instagram/v13?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v13",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

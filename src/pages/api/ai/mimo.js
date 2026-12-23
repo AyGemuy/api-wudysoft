@@ -502,13 +502,10 @@ export default {
   name: "mimo",
   aliases: [],
   description: "Mimo (sumber: aiv1.clemy.top)",
-  category: "ai",
-  example: "/api/ai/mimo?action=models",
   required: ["action"],
   optional: ["mode", "prompt", "messages", "model", "image", "systemPrompt"],
   options: { action: ["models", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/mimo",
   async execute({ action, req, res, ...params }) {
     const validActions = ["chat", "models"];
     if (!action) {

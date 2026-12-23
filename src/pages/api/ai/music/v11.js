@@ -327,13 +327,10 @@ export default {
   name: "music-v11",
   aliases: [],
   description: "Music V11 (sumber: account-api.litmedia.ai)",
-  category: "ai",
-  example: "/api/ai/music/v11",
   required: [],
   optional: ["action", "lyrics", "ids", "prompt"],
   options: { action: ["create", "status", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v11",
   async execute({ action, req, res, ...params }) {
     const litMediaAPI = new LitMediaAPI();
     try {

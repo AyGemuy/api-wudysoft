@@ -71,11 +71,8 @@ export default {
   name: "font-v7",
   aliases: [],
   description: "Font V7 (sumber: 1001freefonts.com)",
-  category: "search",
-  example: "/api/search/font/v7?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/font/v7",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

@@ -45,11 +45,8 @@ export default {
   name: "paint",
   aliases: [],
   description: "Paint (sumber: paintbytext.chat)",
-  category: "fun",
-  example: "/api/fun/paint?imageUrl=https%3A%2F%2Fexample.com&prompt=halo",
   required: ["imageUrl", "prompt"],
   methods: ["GET", "POST"],
-  path: "/api/fun/paint",
   async execute({ imageUrl, prompt, req, res }) {
     if (!imageUrl || !prompt) {
       return res.status(400).json({

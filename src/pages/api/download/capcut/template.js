@@ -50,11 +50,8 @@ export default {
   name: "capcut-template",
   aliases: [],
   description: "Capcut Template (sumber: 3bic.com)",
-  category: "download",
-  example: "/api/download/capcut/template?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/capcut/template",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

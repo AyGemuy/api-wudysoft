@@ -86,11 +86,9 @@ export default {
   name: "compiler-v7",
   aliases: [],
   description: "Compiler V7 (sumber: codechef.com)",
-  category: "tools",
-  example: "/api/tools/compiler/v7?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/compiler/v7",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

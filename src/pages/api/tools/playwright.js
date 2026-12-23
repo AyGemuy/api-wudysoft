@@ -64,11 +64,9 @@ export default {
   name: "playwright",
   aliases: [],
   description: "Endpoint Playwright",
-  category: "tools",
-  example: "/api/tools/playwright?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/playwright",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.code) {

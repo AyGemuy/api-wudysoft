@@ -343,13 +343,10 @@ export default {
   name: "ruang-komiku",
   aliases: ["/api/anime/ruangkomiku"],
   description: "Ruangkomiku (sumber: ruangkomiku.com)",
-  category: "anime",
-  example: "/api/anime/ruang-komiku?action=home",
   required: ["action"],
   optional: ["query", "q", "title", "slug", "id", "chapterSlug"],
   options: { action: ["home", "trending", "latestUpdates", "search", "detail", "chapter"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/ruang-komiku",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "chapter", "trending", "latestUpdates"];
     if (!action) {

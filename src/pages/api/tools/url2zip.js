@@ -4,12 +4,9 @@ export default {
   name: "url2zip",
   aliases: [],
   description: "Endpoint Url2zip",
-  category: "tools",
-  example: "/api/tools/url2zip",
   required: [],
   optional: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/url2zip",
   async execute({ req, res }) {
     let urls;
     if (req.method === "GET") {

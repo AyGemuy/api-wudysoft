@@ -145,11 +145,8 @@ export default {
   name: "wise-talker",
   aliases: ["/api/ai/wisetalker"],
   description: "Wisetalker (sumber: wisetalker.tech)",
-  category: "ai",
-  example: "/api/ai/wise-talker?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/wise-talker",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

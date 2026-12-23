@@ -230,13 +230,10 @@ export default {
   name: "tts-v44",
   aliases: ["/api/misc/tts/v44"],
   description: "Tts V44 (sumber: voiceaiprod.azurewebsites.net)",
-  category: "sound",
-  example: "/api/sound/tts/v44?action=voices",
   required: ["action"],
   optional: ["prompt", "url"],
   options: { action: ["voices", "voice_models", "tts", "tts_v2", "tts_onboard", "covers", "cover_models", "cover"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v44",
   async execute({ action, req, res, ...params }) {
     const validActions = ["voices", "voice_models", "tts", "tts_v2", "tts_onboard", "covers", "cover_models", "cover"];
     if (!action) {

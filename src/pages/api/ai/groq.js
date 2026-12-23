@@ -10,11 +10,8 @@ export default {
   name: "groq",
   aliases: [],
   description: "Groq (sumber: api-zenn.vercel.app)",
-  category: "ai",
-  example: "/api/ai/groq?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/groq",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

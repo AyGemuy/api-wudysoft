@@ -190,13 +190,10 @@ export default {
   name: "vondy",
   aliases: [],
   description: "Vondy (sumber: vondyapi-proxy.com)",
-  category: "ai",
-  example: "/api/ai/vondy?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/vondy",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

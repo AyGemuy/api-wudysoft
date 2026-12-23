@@ -255,13 +255,10 @@ export default {
   name: "video-v47",
   aliases: [],
   description: "Video V47 (sumber: vidgenprod-production.up.railway.app)",
-  category: "ai",
-  example: "/api/ai/video/v47?action=generate",
   required: ["action"],
   optional: ["prompt", "token", "taskId"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v47",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "status"];
     if (!action) {

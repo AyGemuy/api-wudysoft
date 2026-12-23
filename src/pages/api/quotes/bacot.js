@@ -13,11 +13,8 @@ export default {
   name: "bacot",
   aliases: [],
   description: "Bacot (sumber: raw.githubusercontent.com)",
-  category: "quotes",
-  example: "/api/quotes/bacot",
   required: [],
   methods: ["GET"],
-  path: "/api/quotes/bacot",
   async execute({ req, res }) {
     try {
       const bacotQuotes = await quotesbacot();

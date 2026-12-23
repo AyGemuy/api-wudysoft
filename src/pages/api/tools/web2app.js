@@ -218,12 +218,9 @@ export default {
   name: "web2app",
   aliases: [],
   description: "Web2app (sumber: googleapis.com)",
-  category: "tools",
-  example: "/api/tools/web2app?action=generate",
   required: ["action"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/web2app",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "POST" ? req.body : req.query;
     if (!action) {

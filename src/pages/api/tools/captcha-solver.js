@@ -272,11 +272,9 @@ export default {
   name: "captcha-solver",
   aliases: [],
   description: "Captcha Solver (sumber: captcha.solvium.io)",
-  category: "tools",
-  example: "/api/tools/captcha-solver?url=https%3A%2F%2Fexample.com&sitekey=test",
+  example: "?url=https%3A%2F%2Fexample.com&sitekey=test",
   required: ["url", "sitekey"],
   methods: ["GET", "POST"],
-  path: "/api/tools/captcha-solver",
   async execute({ req, res, ...params }) {
     if (!params.url || !params.sitekey) {
       return res.status(400).json({

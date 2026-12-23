@@ -263,13 +263,10 @@ export default {
   name: "jawapos",
   aliases: [],
   description: "Jawapos (sumber: api.jawapos.com)",
-  category: "news",
-  example: "/api/news/jawapos?action=menu",
   required: ["action"],
   optional: ["query", "id", "slug"],
   options: { action: ["menu", "search", "latest", "detail", "category", "author"] },
   methods: ["GET", "POST"],
-  path: "/api/news/jawapos",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "latest", "detail", "category", "author", "menu"];
     if (!action) {

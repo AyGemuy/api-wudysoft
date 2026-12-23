@@ -411,11 +411,8 @@ export default {
   name: "images-art",
   aliases: ["/api/ai/imagesart"],
   description: "Imagesart (sumber: imagesart.ai)",
-  category: "ai",
-  example: "/api/ai/images-art?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/images-art",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

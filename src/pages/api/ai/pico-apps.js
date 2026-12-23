@@ -93,11 +93,8 @@ export default {
   name: "pico-apps",
   aliases: ["/api/ai/picoapps"],
   description: "Picoapps (sumber: a.picoapps.xyz)",
-  category: "ai",
-  example: "/api/ai/pico-apps?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pico-apps",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

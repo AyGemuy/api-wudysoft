@@ -168,13 +168,10 @@ export default {
   name: "v33",
   aliases: [],
   description: "V33 (sumber: mailsac.com)",
-  category: "mails",
-  example: "/api/mails/v33?action=create",
   required: ["action"],
   optional: ["state"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v33",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

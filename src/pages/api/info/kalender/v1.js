@@ -68,11 +68,8 @@ export default {
   name: "kalender-v1",
   aliases: [],
   description: "Kalender V1 (sumber: timeanddate.com)",
-  category: "info",
-  example: "/api/info/kalender/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/info/kalender/v1",
   async execute({ req, res, ...inputParams }) {
     if (!["GET", "POST"].includes(req.method))
       return res.status(405).json({

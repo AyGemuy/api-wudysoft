@@ -372,13 +372,10 @@ export default {
   name: "genape",
   aliases: [],
   description: "Genape (sumber: api.genape.ai)",
-  category: "ai",
-  example: "/api/ai/genape?action=txt2img",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["txt2img", "img2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/genape",
   async execute({ req, res, ...params }) {
     const { action } = params;
     if (!action) {

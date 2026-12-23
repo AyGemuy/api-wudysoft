@@ -97,13 +97,10 @@ export default {
   name: "paste-v9",
   aliases: [],
   description: "Paste V9 (sumber: katb.in)",
-  category: "tools",
-  example: "/api/tools/paste/v9?action=create",
   required: ["action"],
   optional: ["content", "id"],
   options: { action: ["create", "raw"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v9",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

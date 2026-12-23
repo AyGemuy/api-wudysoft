@@ -39,12 +39,10 @@ export default {
   name: "google-bridge",
   aliases: [],
   description: "Google Bridge (sumber: googlebridge.com)",
-  category: "ai",
-  example: "/api/ai/google-bridge?input=test",
+  example: "?input=test",
   required: ["input"],
   optional: ["book_id", "conversation_id"],
   methods: ["GET", "POST"],
-  path: "/api/ai/google-bridge",
   async execute({ prompt: input, book_id, conversation_id, req, res }) {
     if (!input)
       return res.status(400).json({

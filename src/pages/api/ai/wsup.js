@@ -341,13 +341,10 @@ export default {
   name: "wsup",
   aliases: [],
   description: "Wsup (sumber: google.com)",
-  category: "ai",
-  example: "/api/ai/wsup?action=chat",
   required: ["action"],
   optional: ["prompt", "query"],
   options: { action: ["chat", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/wsup",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

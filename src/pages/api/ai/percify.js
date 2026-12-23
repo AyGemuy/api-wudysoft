@@ -141,11 +141,8 @@ export default {
   name: "percify",
   aliases: [],
   description: "Percify (sumber: percify.io)",
-  category: "ai",
-  example: "/api/ai/percify?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/percify",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

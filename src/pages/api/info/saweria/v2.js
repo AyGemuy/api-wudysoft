@@ -330,11 +330,8 @@ export default {
   name: "saweria-v2",
   aliases: [],
   description: "Saweria V2 (sumber: saweria.co)",
-  category: "info",
-  example: "/api/info/saweria/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/info/saweria/v2",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

@@ -128,13 +128,10 @@ export default {
   name: "tts-v50",
   aliases: ["/api/misc/tts/v50"],
   description: "Tts V50 (sumber: aiconvert.online)",
-  category: "sound",
-  example: "/api/sound/tts/v50?action=create",
   required: ["action"],
   optional: ["text"],
   options: { action: ["create", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v50",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "voice_list"];
     if (!action) {

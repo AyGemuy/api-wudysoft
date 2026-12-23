@@ -237,12 +237,9 @@ export default {
   name: "ssweb",
   aliases: [],
   description: "Ssweb (sumber: webss.yasirweb.eu.org)",
-  category: "tools",
-  example: "/api/tools/ssweb?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["v"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb",
   async execute({ url, type: v = 2, req, res }) {
     if (!url) {
       return res.status(400).json({

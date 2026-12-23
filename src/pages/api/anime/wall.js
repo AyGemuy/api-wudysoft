@@ -111,11 +111,8 @@ export default {
   name: "wall",
   aliases: [],
   description: "Wall (sumber: e621.net)",
-  category: "anime",
-  example: "/api/anime/wall",
   required: [],
   methods: ["GET"],
-  path: "/api/anime/wall",
   async execute({ req, res }) {
     const { method, query } = req;
     const { action, site, query: searchQuery, limit } = query;

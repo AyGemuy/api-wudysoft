@@ -110,13 +110,10 @@ export default {
   name: "image-zoom-out",
   aliases: [],
   description: "Image Zoom Out (sumber: aiearthzoomout.space)",
-  category: "ai",
-  example: "/api/ai/image/zoom-out?action=create",
   required: ["action"],
   optional: ["imageUrl", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/image/zoom-out",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

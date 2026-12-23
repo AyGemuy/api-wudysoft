@@ -220,11 +220,8 @@ export default {
   name: "v1",
   aliases: [],
   description: "Endpoint V1",
-  category: "maker",
-  example: "/api/maker/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/v1",
   async execute({ req, res, ...params }) {
     const { tools } = params;
     const brat = new BratAPI();

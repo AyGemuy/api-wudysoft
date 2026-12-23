@@ -2,11 +2,8 @@ export default {
   name: "family-100",
   aliases: ["/api/game/family100"],
   description: "Family100 (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/family-100",
   required: [],
   methods: ["GET"],
-  path: "/api/game/family-100",
   async execute({ req, res }) {
     try {
       const src = await (

@@ -160,15 +160,12 @@ class ImageGenerator {
   }
 }
 export default {
-  name: "img2img-neuralframes",
+  name: "img2img-neural-frames",
   aliases: ["/api/ai/img2img/neuralframes"],
-  description: "Img2img Neuralframes (sumber: be.neuralframes.com)",
-  category: "ai",
-  example: "/api/ai/img2img/neural-frames",
+  description: "Img2img Neural Frames (sumber: be.neuralframes.com)",
   required: [],
   optional: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/neural-frames",
   async execute({ req, res, ...params }) {
     try {
       if (!params.imageUrl) {

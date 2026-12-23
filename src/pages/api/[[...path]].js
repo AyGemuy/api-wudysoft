@@ -3,11 +3,9 @@ export default {
   aliases: [],
   description: "Endpoint Path",
   category: "general",
-  example: "/api/[[...path]]",
   required: [],
   optional: ["path"],
   methods: ["GET"],
-  path: "/api/[[...path]]",
   async execute({ req, res }) {
     const pathSegments = req.query.path || [];
     const requestedPath = pathSegments.join("/");

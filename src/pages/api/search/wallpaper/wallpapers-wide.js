@@ -259,16 +259,13 @@ class WallpapersWide {
   }
 }
 export default {
-  name: "wallpaper-wallpaperswide",
+  name: "wallpaper-wallpapers-wide",
   aliases: ["/api/search/wallpaper/wallpaperswide"],
-  description: "Wallpaper Wallpaperswide (sumber: wallpaperswide.com)",
-  category: "search",
-  example: "/api/search/wallpaper/wallpapers-wide?action=search",
+  description: "Wallpaper Wallpapers Wide (sumber: wallpaperswide.com)",
   required: ["action"],
   optional: ["query", "url", "category"],
   options: { action: ["search", "detail", "download", "direct", "by-category"] },
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/wallpapers-wide",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

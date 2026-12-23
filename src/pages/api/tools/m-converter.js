@@ -408,11 +408,9 @@ export default {
   name: "m-converter",
   aliases: ["/api/tools/mconverter"],
   description: "Mconverter (sumber: mconverter.eu)",
-  category: "tools",
-  example: "/api/tools/m-converter?media=test",
+  example: "?media=test",
   required: ["media"],
   methods: ["GET", "POST"],
-  path: "/api/tools/m-converter",
   async execute({ req, res, ...params }) {
     if (!params.media) {
       return res.status(400).json({

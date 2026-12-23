@@ -503,11 +503,8 @@ export default {
   name: "cosmicup",
   aliases: [],
   description: "Cosmicup (sumber: app.cosmicup.me)",
-  category: "ai",
-  example: "/api/ai/cosmicup?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/cosmicup",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

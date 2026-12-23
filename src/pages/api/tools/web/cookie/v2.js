@@ -44,11 +44,8 @@ export default {
   name: "web-cookie-v2",
   aliases: [],
   description: "Endpoint Web Cookie V2",
-  category: "tools",
-  example: "/api/tools/web/cookie/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/cookie/v2",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

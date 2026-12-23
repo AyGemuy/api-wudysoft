@@ -621,12 +621,10 @@ export default {
   name: "video-v35",
   aliases: [],
   description: "Video V35 (sumber: pollo.ai)",
-  category: "ai",
-  example: "/api/ai/video/v35?action=test&apiMethodName=Wudysoft",
+  example: "?action=test&apiMethodName=Wudysoft",
   required: ["action", "apiMethodName"],
   optional: ["apiKey"],
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v35",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

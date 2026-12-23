@@ -140,11 +140,8 @@ export default {
   name: "correkt",
   aliases: [],
   description: "Correkt (sumber: correkt.ai)",
-  category: "ai",
-  example: "/api/ai/correkt",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/correkt",
   async execute({ req, res, ...requestData }) {
     const korrekt = new Correkt();
 

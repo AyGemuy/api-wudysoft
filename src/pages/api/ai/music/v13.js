@@ -114,13 +114,10 @@ export default {
   name: "music-v13",
   aliases: [],
   description: "Music V13 (sumber: songgenerator.io)",
-  category: "ai",
-  example: "/api/ai/music/v13?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v13",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -82,11 +82,8 @@ export default {
   name: "deep-bolt",
   aliases: ["/api/ai/deepbolt"],
   description: "Deepbolt (sumber: deepbolt.xyz)",
-  category: "ai",
-  example: "/api/ai/deep-bolt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deep-bolt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

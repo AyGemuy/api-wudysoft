@@ -318,11 +318,8 @@ export default {
   name: "libert",
   aliases: [],
   description: "Libert (sumber: chat.libertai.io)",
-  category: "ai",
-  example: "/api/ai/libert?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/libert",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

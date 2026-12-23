@@ -141,11 +141,9 @@ export default {
   name: "wabeta",
   aliases: [],
   description: "Wabeta (sumber: wabetainfo.com)",
-  category: "info",
-  example: "/api/info/wabeta?action=test",
+  example: "?action=test",
   required: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/info/wabeta",
   async execute({ req, res }) {
     const { method } = req;
     const { action = "home", url, q } = method === "GET" ? req.query : req.body;

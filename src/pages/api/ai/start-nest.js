@@ -184,13 +184,10 @@ export default {
   name: "start-nest",
   aliases: ["/api/ai/startnest"],
   description: "Startnest (sumber: api.startnest.uk)",
-  category: "ai",
-  example: "/api/ai/start-nest?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/start-nest",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

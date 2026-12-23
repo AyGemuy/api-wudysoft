@@ -130,11 +130,8 @@ export default {
   name: "ark",
   aliases: [],
   description: "Ark (sumber: appcommon.coocent.com)",
-  category: "ai",
-  example: "/api/ai/ark?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ark",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

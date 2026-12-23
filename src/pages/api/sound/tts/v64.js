@@ -592,11 +592,8 @@ export default {
   name: "tts-v64",
   aliases: ["/api/misc/tts/v64"],
   description: "Tts V64 (sumber: voice.naturalvoice.org)",
-  category: "sound",
-  example: "/api/sound/tts/v64",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v64",
   async execute({ req, res }) {
     try {
       const rawData = req.method === "GET" ? req.query : req.body || {};

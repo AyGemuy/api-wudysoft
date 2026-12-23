@@ -44,11 +44,8 @@ export default {
   name: "gemini-v4",
   aliases: [],
   description: "Gemini V4 (sumber: geminiai-sz51.onrender.com)",
-  category: "ai",
-  example: "/api/ai/gemini/v4?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/v4",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

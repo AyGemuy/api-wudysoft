@@ -241,11 +241,8 @@ export default {
   name: "zombie-v1",
   aliases: [],
   description: "Zombie V1 (sumber: makemeazombie.com)",
-  category: "maker",
-  example: "/api/maker/zombie/v1?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/maker/zombie/v1",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

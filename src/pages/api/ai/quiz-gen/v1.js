@@ -76,11 +76,8 @@ export default {
   name: "quiz-gen-v1",
   aliases: [],
   description: "Quiz Gen V1 (sumber: explainx.ai)",
-  category: "ai",
-  example: "/api/ai/quiz-gen/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/quiz-gen/v1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

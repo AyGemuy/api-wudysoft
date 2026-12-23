@@ -88,13 +88,10 @@ export default {
   name: "memegen-v1",
   aliases: [],
   description: "Memegen V1 (sumber: api.memegen.link)",
-  category: "maker",
-  example: "/api/maker/memegen/v1",
   required: [],
   optional: ["action", "link", "url", "image", "top", "bottom", "font", "template", "output"],
   options: { action: ["fonts", "templates", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/maker/memegen/v1",
   async execute({ req, res, ...params }) {
     const memeGen = new MemeGenerator();
 

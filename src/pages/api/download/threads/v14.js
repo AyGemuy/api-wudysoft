@@ -144,11 +144,8 @@ export default {
   name: "threads-v14",
   aliases: [],
   description: "Threads V14 (sumber: threadsv.com)",
-  category: "download",
-  example: "/api/download/threads/v14?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/threads/v14",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

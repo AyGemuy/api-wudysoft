@@ -18,12 +18,9 @@ export default {
   name: "gali-chat",
   aliases: ["/api/ai/galichat"],
   description: "Galichat (sumber: widget.galichat.com)",
-  category: "ai",
-  example: "/api/ai/gali-chat",
   required: [],
   optional: ["message", "prompt", "threadId"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gali-chat",
   async execute({ req, res }) {
     const body =
       req.method === "POST"

@@ -85,13 +85,10 @@ export default {
   name: "tts-v37",
   aliases: ["/api/misc/tts/v37"],
   description: "Tts V37 (sumber: us-central1-play-voice-ai.cloudfunctions.net)",
-  category: "sound",
-  example: "/api/sound/tts/v37?action=voice_list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["voice_list", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v37",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

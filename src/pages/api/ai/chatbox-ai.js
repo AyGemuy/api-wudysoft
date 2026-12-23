@@ -21,12 +21,9 @@ export default {
   name: "chatbox-ai",
   aliases: ["/api/ai/chatboxai"],
   description: "Chatboxai (sumber: ai-continues.onrender.com)",
-  category: "ai",
-  example: "/api/ai/chatbox-ai",
   required: [],
   optional: ["prompt", "uid"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatbox-ai",
   async execute({ prompt, uid, req, res }) {
     if (!(prompt || uid))
       return res.status(400).json({

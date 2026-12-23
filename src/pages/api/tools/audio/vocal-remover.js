@@ -186,11 +186,8 @@ export default {
   name: "audio-vocal-remover",
   aliases: [],
   description: "Audio Vocal Remover (sumber: multimedia.easeus.com)",
-  category: "tools",
-  example: "/api/tools/audio/vocal-remover?audioUrl=https%3A%2F%2Fexample.com",
   required: ["audioUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/audio/vocal-remover",
   async execute({ req, res, ...params }) {
     if (!params.audioUrl) {
       return res.status(400).json({

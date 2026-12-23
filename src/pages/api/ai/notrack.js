@@ -337,11 +337,8 @@ export default {
   name: "notrack",
   aliases: [],
   description: "Notrack (sumber: notrack.ai)",
-  category: "ai",
-  example: "/api/ai/notrack?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/notrack",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

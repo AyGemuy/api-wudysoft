@@ -226,13 +226,10 @@ export default {
   name: "nano-banana-v2",
   aliases: [],
   description: "Nano Banana V2 (sumber: nanobanana.ai)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v2?action=img2img",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["img2img", "txt2img", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

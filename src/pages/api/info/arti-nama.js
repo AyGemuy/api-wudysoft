@@ -52,11 +52,9 @@ export default {
   name: "arti-nama",
   aliases: ["/api/other/artinama"],
   description: "Artinama (sumber: cekartinama.com)",
-  category: "info",
-  example: "/api/info/arti-nama?nama=test",
+  example: "?nama=test",
   required: ["nama"],
   methods: ["GET", "POST"],
-  path: "/api/info/arti-nama",
   async execute({ nama, req, res }) {
     if (!nama)
       return res.status(400).json({

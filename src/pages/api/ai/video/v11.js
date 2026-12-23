@@ -231,13 +231,10 @@ export default {
   name: "video-v11",
   aliases: [],
   description: "Video V11 (sumber: text2pet.zdex.top)",
-  category: "ai",
-  example: "/api/ai/video/v11?action=txt2img",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["txt2img", "txt2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v11",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

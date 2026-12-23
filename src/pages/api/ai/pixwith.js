@@ -509,11 +509,8 @@ export default {
   name: "pixwith",
   aliases: [],
   description: "Pixwith (sumber: api.pixwith.ai)",
-  category: "ai",
-  example: "/api/ai/pixwith?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pixwith",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

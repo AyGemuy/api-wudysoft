@@ -58,11 +58,8 @@ export default {
   name: "pinterest-v3",
   aliases: [],
   description: "Pinterest V3 (sumber: pinterestdownloader.io)",
-  category: "download",
-  example: "/api/download/pinterest/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/pinterest/v3",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

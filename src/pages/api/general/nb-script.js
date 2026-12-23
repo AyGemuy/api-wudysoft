@@ -85,13 +85,10 @@ export default {
   name: "nb-script",
   aliases: [],
   description: "Nb Script (sumber: nbscript.dpdns.org)",
-  category: "general",
-  example: "/api/general/nb-script?action=submit",
   required: ["action"],
   optional: ["name", "email", "website", "description"],
   options: { action: ["submit", "folder"] },
   methods: ["GET", "POST"],
-  path: "/api/general/nb-script",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

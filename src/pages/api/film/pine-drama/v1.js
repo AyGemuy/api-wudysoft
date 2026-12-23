@@ -563,8 +563,7 @@ export default {
   name: "pine-drama",
   aliases: ["/api/drama/minidrama","/api/drama/pinedrama","/api/drama/tiktok_drama","/api/film/pinedrama/v1"],
   description: "TikTok Drama / PineDrama Mini Drama API (sumber: api.tiktokv.com)",
-  category: "film",
-  example: "/api/film/pine-drama/v1?action=home&count=10",
+  example: "?action=home&count=10",
   required: ["action"],
   options: {
     action: [
@@ -582,7 +581,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/pine-drama/v1",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "home",

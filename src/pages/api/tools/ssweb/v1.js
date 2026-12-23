@@ -69,11 +69,8 @@ export default {
   name: "ssweb-v1",
   aliases: [],
   description: "Endpoint Ssweb V1",
-  category: "tools",
-  example: "/api/tools/ssweb/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v1",
   async execute({ req, res }) {
     const { method } = req;
     const params = method === "GET" ? req.query : req.body;

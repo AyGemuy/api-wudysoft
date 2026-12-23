@@ -370,15 +370,12 @@ export default {
   name: "music-audiox",
   aliases: [],
   description: "Music Audiox (sumber: jkdptytqsihuiawmeqsw.supabase.co)",
-  category: "ai",
-  example: "/api/ai/music/audiox?action=text-to-music",
   required: ["action"],
   optional: ["prompt", "duration", "voice", "responseFormat"],
   options: {
     action: ["text-to-music", "sound-effects", "text-to-audio", "rewrite-mmaudio", "text-to-speech", "get-user-audios"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/audiox",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

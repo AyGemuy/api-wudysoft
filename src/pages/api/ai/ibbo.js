@@ -561,11 +561,8 @@ export default {
   name: "ibbo",
   aliases: [],
   description: "Ibbo (sumber: ibbo.ai)",
-  category: "ai",
-  example: "/api/ai/ibbo?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ibbo",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

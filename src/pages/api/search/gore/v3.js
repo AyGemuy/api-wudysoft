@@ -268,13 +268,10 @@ export default {
   name: "gore-v3",
   aliases: [],
   description: "Gore V3 (sumber: gorecenter.com)",
-  category: "search",
-  example: "/api/search/gore/v3?action=home",
   required: ["action"],
   optional: ["page", "query", "keyword", "q", "url", "slug"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/gore/v3",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

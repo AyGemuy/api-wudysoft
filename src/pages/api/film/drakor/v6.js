@@ -192,8 +192,6 @@ export default {
   name: "drakor-v6",
   aliases: [],
   description: "Drakor V6 (sumber: new.nontondrakorid.xyz)",
-  category: "film",
-  example: "/api/film/drakor/v6?action=home",
   required: ["action"],
   optional: ["id", "query", "email", "password", "no_hp", "nama_lengkap", "onesignal_id", "user_id"],
   options: {
@@ -217,7 +215,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/drakor/v6",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       const availableActions = {

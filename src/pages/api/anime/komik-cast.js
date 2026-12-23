@@ -287,13 +287,10 @@ export default {
   name: "komik-cast",
   aliases: ["/api/anime/komikcast"],
   description: "Komikcast (sumber: komikcast.bz)",
-  category: "anime",
-  example: "/api/anime/komik-cast",
   required: [],
   optional: ["action", "query", "page", "url"],
   options: { action: ["getHotUpdate", "getProjectList", "getKomik", "getSearch", "getDetails", "getChapter"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/komik-cast",
   async execute({ action, query, page, url, req, res }) {
     const komikcast = new Komikcast();
     try {

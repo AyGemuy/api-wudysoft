@@ -55,12 +55,9 @@ export default {
   name: "cuaca-v3",
   aliases: [],
   description: "Cuaca V3 (sumber: files.xianqiao.wang)",
-  category: "info",
-  example: "/api/info/cuaca/v3?query=halo",
   required: ["query"],
   optional: ["language", "tempUnit"],
   methods: ["GET", "POST"],
-  path: "/api/info/cuaca/v3",
   async execute({ query, language = "id", tempUnit = "C", req, res }) {
     if (!query)
       return res.status(400).json({

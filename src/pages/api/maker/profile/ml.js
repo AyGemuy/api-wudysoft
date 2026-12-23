@@ -151,11 +151,8 @@ export default {
   name: "profile-ml",
   aliases: [],
   description: "Profile Ml (sumber: files.catbox.moe)",
-  category: "maker",
-  example: "/api/maker/profile/ml",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/profile/ml",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

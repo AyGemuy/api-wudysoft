@@ -64,11 +64,8 @@ export default {
   name: "caraqu",
   aliases: [],
   description: "Caraqu (sumber: caraqu.com)",
-  category: "search",
-  example: "/api/search/caraqu",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/caraqu",
   async execute({ req, res }) {
     const { method } = req;
     if (method === "GET") {

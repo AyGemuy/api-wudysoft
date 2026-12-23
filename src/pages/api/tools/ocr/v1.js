@@ -99,11 +99,9 @@ export default {
   name: "ocr-v1",
   aliases: [],
   description: "Ocr V1 (sumber: api.ocr.space)",
-  category: "tools",
-  example: "/api/tools/ocr/v1?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v1",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

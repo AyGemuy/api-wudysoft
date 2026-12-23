@@ -54,13 +54,10 @@ export default {
   name: "music-gateway",
   aliases: ["/api/search/musicgateway"],
   description: "Musicgateway (sumber: musicgateway.com)",
-  category: "search",
-  example: "/api/search/music-gateway?action=search",
   required: ["action"],
   optional: ["query", "slug"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/music-gateway",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "detail"];
     if (!action) {

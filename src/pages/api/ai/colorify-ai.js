@@ -118,12 +118,9 @@ export default {
   name: "colorify-ai",
   aliases: ["/api/ai/colorifyai"],
   description: "Colorifyai (sumber: i.pinimg.com)",
-  category: "ai",
-  example: "/api/ai/colorify-ai",
   required: [],
   optional: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/ai/colorify-ai",
   async execute({ req, res, ...params }) {
     const validTypes = ["img2color", "txt2img", "img2img"];
     if (!params.type || !validTypes.includes(params.type.toLowerCase())) {

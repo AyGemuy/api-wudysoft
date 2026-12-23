@@ -443,11 +443,8 @@ export default {
   name: "deep-arena",
   aliases: ["/api/ai/deeparena"],
   description: "Deeparena (sumber: prod.deeparena.ai)",
-  category: "ai",
-  example: "/api/ai/deep-arena?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deep-arena",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

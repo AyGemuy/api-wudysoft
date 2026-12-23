@@ -223,11 +223,8 @@ export default {
   name: "alquran-v5",
   aliases: [],
   description: "Alquran V5 (sumber: konten.nu.or.id)",
-  category: "islami",
-  example: "/api/islami/alquran/v5",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/islami/alquran/v5",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;

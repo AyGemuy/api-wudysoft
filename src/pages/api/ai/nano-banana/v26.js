@@ -133,11 +133,8 @@ export default {
   name: "nano-banana-v26",
   aliases: [],
   description: "Nano Banana V26 (sumber: us-central1-nano-banana-editor.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v26?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v26",
   async execute({ req, res, ...params }) {
     const { prompt, imageUrl, ...rest } = params;
     if (!prompt) {

@@ -89,13 +89,10 @@ export default {
   name: "paste-v8",
   aliases: [],
   description: "Paste V8 (sumber: pastes.fmhy.net)",
-  category: "tools",
-  example: "/api/tools/paste/v8?action=create",
   required: ["action"],
   optional: ["content", "id"],
   options: { action: ["create", "raw"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v8",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

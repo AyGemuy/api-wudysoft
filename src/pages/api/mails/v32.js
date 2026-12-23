@@ -150,13 +150,10 @@ export default {
   name: "v32",
   aliases: [],
   description: "V32 (sumber: 10minutemail.com)",
-  category: "mails",
-  example: "/api/mails/v32?action=create",
   required: ["action"],
   optional: ["state"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v32",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

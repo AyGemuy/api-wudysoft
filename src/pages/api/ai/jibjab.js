@@ -263,13 +263,10 @@ export default {
   name: "jibjab",
   aliases: [],
   description: "Jibjab (sumber: origin-prod-phoenix.jibjab.com)",
-  category: "ai",
-  example: "/api/ai/jibjab?action=search",
   required: ["action"],
   optional: ["query", "image", "slug"],
   options: { action: ["search", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/jibjab",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

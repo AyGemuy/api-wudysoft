@@ -45,11 +45,8 @@ export default {
   name: "web-html-v18",
   aliases: [],
   description: "Web Html V18 (sumber: dotriz.com)",
-  category: "tools",
-  example: "/api/tools/web/html/v18?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/html/v18",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

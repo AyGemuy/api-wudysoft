@@ -166,11 +166,8 @@ export default {
   name: "mediafire-trend",
   aliases: ["/api/search/mediafiretrend"],
   description: "Mediafiretrend (sumber: mediafiretrend.com)",
-  category: "search",
-  example: "/api/search/mediafire-trend?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/mediafire-trend",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

@@ -215,13 +215,10 @@ export default {
   name: "konachan",
   aliases: [],
   description: "Konachan (sumber: konachan.net)",
-  category: "anime",
-  example: "/api/anime/konachan?action=list",
   required: ["action"],
   optional: ["tags"],
   options: { action: ["list", "random", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/konachan",
   async execute({ action, req, res, ...params }) {
     const validActions = ["list", "random", "search"];
     if (!action) {

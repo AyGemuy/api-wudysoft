@@ -86,11 +86,8 @@ export default {
   name: "llm",
   aliases: [],
   description: "Llm (sumber: veo-3-ai.org)",
-  category: "ai",
-  example: "/api/ai/llm?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/llm",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

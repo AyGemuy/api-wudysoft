@@ -453,11 +453,9 @@ export default {
   name: "bored-humans",
   aliases: ["/api/ai/boredhumans"],
   description: "Boredhumans (sumber: boredhumans.com)",
-  category: "ai",
-  example: "/api/ai/bored-humans?action=test",
+  example: "?action=test",
   required: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/ai/bored-humans",
   async execute({ action, req, res, ...options }) {
     if (!action) {
       return res.status(400).json({

@@ -95,11 +95,8 @@ export default {
   name: "youtube-v23",
   aliases: [],
   description: "Youtube V23 (sumber: vidswatch.com)",
-  category: "download",
-  example: "/api/download/youtube/v23",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v23",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

@@ -60,11 +60,8 @@ export default {
   name: "memecam",
   aliases: [],
   description: "Memecam (sumber: memecam.io)",
-  category: "ai",
-  example: "/api/ai/memecam",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/memecam",
   async execute({ req, res, ...params }) {
     try {
       const chatbot = new MemeGenerator();

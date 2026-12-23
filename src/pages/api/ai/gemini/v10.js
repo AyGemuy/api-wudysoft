@@ -333,13 +333,10 @@ export default {
   name: "gemini-v10",
   aliases: [],
   description: "Gemini V10 (sumber: generativelanguage.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/gemini/v10?action=chat",
   required: ["action"],
   optional: ["prompt", "messages", "conversation"],
   options: { action: ["chat", "image", "audio"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/v10",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

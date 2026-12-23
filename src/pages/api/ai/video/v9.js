@@ -206,13 +206,10 @@ export default {
   name: "video-v9",
   aliases: [],
   description: "Video V9 (sumber: rtlit-copy.hf.space)",
-  category: "ai",
-  example: "/api/ai/video/v9?action=txt2vid",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["txt2vid", "img2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v9",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

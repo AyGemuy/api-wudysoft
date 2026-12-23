@@ -70,11 +70,8 @@ export default {
   name: "get-voila",
   aliases: ["/api/ai/getvoila"],
   description: "Getvoila (sumber: getvoila.ai)",
-  category: "ai",
-  example: "/api/ai/get-voila?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/get-voila",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

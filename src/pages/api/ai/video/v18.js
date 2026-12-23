@@ -396,13 +396,10 @@ export default {
   name: "video-v18",
   aliases: [],
   description: "Video V18 (sumber: aivideomaker.ai)",
-  category: "ai",
-  example: "/api/ai/video/v18?action=register",
   required: ["action"],
   optional: ["prompt", "imageUrl", "key", "task_id"],
   options: { action: ["register", "txt2vid", "img2vid", "list_key", "del_key", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v18",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

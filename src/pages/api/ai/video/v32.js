@@ -580,11 +580,9 @@ export default {
   name: "video-v32",
   aliases: [],
   description: "Video V32 (sumber: api.302.ai)",
-  category: "ai",
-  example: "/api/ai/video/v32?action=test&apiMethodName=Wudysoft",
+  example: "?action=test&apiMethodName=Wudysoft",
   required: ["action", "apiMethodName"],
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v32",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

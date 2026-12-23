@@ -56,11 +56,9 @@ export default {
   name: "enc-html-v1",
   aliases: [],
   description: "Enc Html V1 (sumber: smartgb.com)",
-  category: "tools",
-  example: "/api/tools/enc/html/v1?html=test",
+  example: "?html=test",
   required: ["html"],
   methods: ["GET", "POST"],
-  path: "/api/tools/enc/html/v1",
   async execute({ req, res, ...params }) {
     if (!params.html) {
       return res.status(400).json({

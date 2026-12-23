@@ -613,8 +613,6 @@ export default {
   name: "anibiplay",
   aliases: [],
   description: "Anibiplay (sumber: anibiplay.net)",
-  category: "anime",
-  example: "/api/anime/anibiplay?action=quick_search",
   required: ["action"],
   options: {
     action: [
@@ -631,7 +629,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/anibiplay",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "quick_search",

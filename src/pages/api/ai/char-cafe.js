@@ -118,13 +118,10 @@ export default {
   name: "char-cafe",
   aliases: [],
   description: "Char Cafe (sumber: ugniwrzkmybhjpfsffqa.supabase.co)",
-  category: "ai",
-  example: "/api/ai/char-cafe?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/char-cafe",
   async execute({ action, req, res, ...params }) {
     const validActions = ["chat", "search"];
     if (!action) {

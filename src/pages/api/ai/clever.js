@@ -388,13 +388,10 @@ export default {
   name: "clever",
   aliases: [],
   description: "Clever (sumber: public.trafficmanager.net)",
-  category: "ai",
-  example: "/api/ai/clever?action=generate",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["generate", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/clever",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -65,11 +65,9 @@ export default {
   name: "gen-prompt",
   aliases: ["/api/ai/genprompt"],
   description: "Genprompt (sumber: jftechzone.com)",
-  category: "ai",
-  example: "/api/ai/gen-prompt?title=test",
+  example: "?title=test",
   required: ["title"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gen-prompt",
   async execute({ req, res, ...params }) {
     if (!params.title) {
       return res.status(400).json({

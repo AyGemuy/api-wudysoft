@@ -333,13 +333,10 @@ export default {
   name: "chord-v1",
   aliases: [],
   description: "Chord V1 (sumber: chordtela.com)",
-  category: "search",
-  example: "/api/search/chord/v1?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/chord/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

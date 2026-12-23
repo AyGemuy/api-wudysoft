@@ -38,11 +38,8 @@ export default {
   name: "music-lyrics-v5",
   aliases: [],
   description: "Music Lyrics V5 (sumber: aisonggenerator.vercel.app)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v5?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v5",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt) {

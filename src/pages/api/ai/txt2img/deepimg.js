@@ -56,11 +56,8 @@ export default {
   name: "txt2img-deepimg",
   aliases: [],
   description: "Txt2img Deepimg (sumber: api-preview.apirouter.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/deepimg?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/deepimg",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

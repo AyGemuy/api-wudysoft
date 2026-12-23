@@ -141,11 +141,8 @@ export default {
   name: "blackbox-chat",
   aliases: [],
   description: "Blackbox Chat (sumber: blackbox.ai)",
-  category: "ai",
-  example: "/api/ai/blackbox/chat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/blackbox/chat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

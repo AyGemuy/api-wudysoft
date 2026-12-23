@@ -2,12 +2,9 @@ export default {
   name: "postcode",
   aliases: [],
   description: "Postcode (sumber: api.postcodes.io)",
-  category: "tools",
-  example: "/api/tools/postcode",
   required: [],
   optional: ["lat", "lon"],
   methods: ["GET", "POST"],
-  path: "/api/tools/postcode",
   async execute({ lat, lon, req, res }) {
     if (!(lat || lon)) {
       return res.status(400).json({

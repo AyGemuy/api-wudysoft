@@ -2,11 +2,8 @@ export default {
   name: "contract",
   aliases: [],
   description: "Contract (sumber: smart-contract-gpt.vercel.app)",
-  category: "gpt",
-  example: "/api/gpt/contract",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/gpt/contract",
   async execute({ req, res }) {
     try {
       const { prompt } = req.method === "GET" ? req.query : req.body;

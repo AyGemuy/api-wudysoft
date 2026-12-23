@@ -154,13 +154,10 @@ export default {
   name: "lk21-v2",
   aliases: [],
   description: "Lk21 V2 (sumber: tv4.lk21official.life)",
-  category: "film",
-  example: "/api/film/lk21/v2?action=search",
   required: ["action"],
   optional: ["url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/film/lk21/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "detail", "download"];
     if (!action) {

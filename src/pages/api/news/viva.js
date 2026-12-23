@@ -80,11 +80,8 @@ export default {
   name: "viva",
   aliases: [],
   description: "Viva (sumber: viva.co.id)",
-  category: "news",
-  example: "/api/news/viva",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/viva",
   async execute({ req, res, ...params }) {
     const viva = new VivaNews();
     try {

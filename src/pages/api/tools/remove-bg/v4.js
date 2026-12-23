@@ -84,11 +84,8 @@ export default {
   name: "remove-bg-v4",
   aliases: [],
   description: "Remove Bg V4 (sumber: api.backgroundremoverai.com)",
-  category: "tools",
-  example: "/api/tools/remove-bg/v4?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-bg/v4",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

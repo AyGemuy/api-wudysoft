@@ -261,13 +261,10 @@ export default {
   name: "apkmodct",
   aliases: [],
   description: "Apkmodct (sumber: apkmodct.com)",
-  category: "apps",
-  example: "/api/apps/apkmodct?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/apkmodct",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "download"];
     if (!action) {

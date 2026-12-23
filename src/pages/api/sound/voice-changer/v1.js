@@ -389,11 +389,9 @@ export default {
   name: "voice-changer-v1",
   aliases: ["/api/misc/voice-changer/v1"],
   description: "Voice Changer V1 (sumber: voice.ai)",
-  category: "sound",
-  example: "/api/sound/voice-changer/v1?audio=test",
+  example: "?audio=test",
   required: ["audio"],
   methods: ["GET", "POST"],
-  path: "/api/sound/voice-changer/v1",
   async execute({ req, res, ...params }) {
     if (!params.audio) {
       return res.status(400).json({

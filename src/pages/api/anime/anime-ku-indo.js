@@ -586,15 +586,12 @@ export default {
   name: "anime-ku-indo",
   aliases: ["/api/anime/animekuindo"],
   description: "Animekuindo (sumber: animekuindo.live)",
-  category: "anime",
-  example: "/api/anime/anime-ku-indo?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: {
     action: ["home", "search", "detail", "download", "anime_list", "ongoing", "top_rating", "movie", "schedule"],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/anime-ku-indo",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

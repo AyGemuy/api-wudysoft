@@ -70,9 +70,7 @@ export default {
   aliases: [],
   description: "Inisialisasi Socket.IO telemetri",
   category: "system",
-  example: "/api/socket",
   required: [],
-  path: "/api/socket",
   limit: {
     skip: function () {
       return true;

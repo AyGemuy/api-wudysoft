@@ -72,13 +72,10 @@ export default {
   name: "music-v46",
   aliases: [],
   description: "Music V46 (sumber: api.acedata.cloud)",
-  category: "ai",
-  example: "/api/ai/music/v46?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v46",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status"];
     if (!action) {

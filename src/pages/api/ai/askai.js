@@ -212,11 +212,8 @@ export default {
   name: "askai",
   aliases: [],
   description: "Endpoint Askai",
-  category: "ai",
-  example: "/api/ai/askai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/askai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -116,11 +116,9 @@ export default {
   name: "jarak-v2",
   aliases: [],
   description: "Jarak V2 (sumber: nominatim.openstreetmap.org)",
-  category: "tools",
-  example: "/api/tools/jarak/v2?from=test&to=test",
+  example: "?from=test&to=test",
   required: ["from", "to"],
   methods: ["GET", "POST"],
-  path: "/api/tools/jarak/v2",
   async execute({ from, to, req, res }) {
     if (!from || !to)
       return res.status(400).json({

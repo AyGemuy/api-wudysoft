@@ -376,13 +376,10 @@ export default {
   name: "tmdb",
   aliases: [],
   description: "Tmdb (sumber: api.themoviedb.org)",
-  category: "anime",
-  example: "/api/anime/tmdb?action=search",
   required: ["action"],
   optional: ["detail", "stream", "limit", "query", "id"],
   options: { action: ["search", "home", "discover", "trending", "detail", "stream"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/tmdb",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "home", "discover", "trending", "detail", "stream"];
     if (!action) {

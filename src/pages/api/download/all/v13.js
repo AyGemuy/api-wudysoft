@@ -27,11 +27,8 @@ export default {
   name: "all-v13",
   aliases: [],
   description: "All V13 (sumber: infomama.xyz)",
-  category: "download",
-  example: "/api/download/all/v13",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v13",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

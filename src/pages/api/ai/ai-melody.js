@@ -281,11 +281,8 @@ export default {
   name: "ai-melody",
   aliases: ["/api/ai/aimelody"],
   description: "Aimelody (sumber: api-melodyai.3bproductai.com)",
-  category: "ai",
-  example: "/api/ai/ai-melody",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-melody",
   async execute({ req, res, ...params }) {
     const api = new AiMelody();
     try {

@@ -3,12 +3,9 @@ export default {
   name: "chat100",
   aliases: [],
   description: "Chat100 (sumber: chat100.erweima.ai)",
-  category: "ai",
-  example: "/api/ai/chat100",
   required: [],
   optional: ["prompt", "sessionId", "location"],
   methods: ["GET"],
-  path: "/api/ai/chat100",
   async execute({ req, res }) {
     const url = "https://chat100.erweima.ai/api/v1/chat/gpt4o/chat";
     const headers = {

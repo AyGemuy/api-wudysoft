@@ -76,13 +76,10 @@ export default {
   name: "image-labubu",
   aliases: [],
   description: "Image Labubu (sumber: labubuai.net)",
-  category: "ai",
-  example: "/api/ai/image/labubu?action=create",
   required: ["action"],
   optional: ["imageUrl", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/image/labubu",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

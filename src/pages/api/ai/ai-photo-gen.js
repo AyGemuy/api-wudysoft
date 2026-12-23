@@ -618,11 +618,9 @@ export default {
   name: "ai-photo-gen",
   aliases: ["/api/ai/aiphotogen"],
   description: "Endpoint Aiphotogen",
-  category: "ai",
-  example: "/api/ai/ai-photo-gen?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-photo-gen",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

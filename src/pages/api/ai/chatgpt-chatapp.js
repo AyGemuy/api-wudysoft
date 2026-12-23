@@ -181,11 +181,8 @@ export default {
   name: "chatgpt-chatapp",
   aliases: [],
   description: "Chatgpt Chatapp (sumber: chatgptchatapp.com)",
-  category: "ai",
-  example: "/api/ai/chatgpt-chatapp?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatgpt-chatapp",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

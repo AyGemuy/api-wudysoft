@@ -31,11 +31,8 @@ export default {
   name: "txt2img-gen-v6",
   aliases: [],
   description: "Txt2img Gen V6 (sumber: nb3corsproxyfunction2.azurewebsites.net)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v6?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v6",
   async execute({ prompt, req, res }) {
     const { method } = req;
 

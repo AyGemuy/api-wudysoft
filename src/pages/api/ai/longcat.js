@@ -72,11 +72,8 @@ export default {
   name: "longcat",
   aliases: [],
   description: "Longcat (sumber: api.longcat.chat)",
-  category: "ai",
-  example: "/api/ai/longcat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/longcat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

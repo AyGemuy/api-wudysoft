@@ -247,11 +247,8 @@ export default {
   name: "img2img-gen-v22",
   aliases: [],
   description: "Img2img Gen V22 (sumber: api.headshotmaster.io)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v22",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v22",
   async execute({ req, res, ...params }) {
     const api = new HeadshotMaster();
     try {

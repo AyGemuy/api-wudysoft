@@ -113,12 +113,9 @@ export default {
   name: "upscale-v11",
   aliases: [],
   description: "Upscale V11 (sumber: pixnova.ai)",
-  category: "tools",
-  example: "/api/tools/upscale/v11?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["scale", "request_from"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v11",
   async execute({ url, req, res, ...params }) {
     if (!url)
       return res.status(400).json({

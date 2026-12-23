@@ -75,11 +75,8 @@ export default {
   name: "ooai",
   aliases: [],
   description: "Ooai (sumber: oo.ai)",
-  category: "ai",
-  example: "/api/ai/ooai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ooai",
   async execute({ req, res, ...params }) {
     if (!params.prompt)
       return res.status(400).json({

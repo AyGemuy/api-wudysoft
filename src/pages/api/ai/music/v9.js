@@ -107,13 +107,10 @@ export default {
   name: "music-v9",
   aliases: [],
   description: "Music V9 (sumber: cuzi.ai)",
-  category: "ai",
-  example: "/api/ai/music/v9",
   required: [],
   optional: ["action"],
   options: { action: ["lyrics", "create", "status", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v9",
   async execute({ action, req, res, ...params }) {
     const cuzi = new LyricsToSong();
     try {

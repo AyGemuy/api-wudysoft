@@ -64,11 +64,8 @@ export default {
   name: "quotly-v2",
   aliases: [],
   description: "Endpoint Quotly V2",
-  category: "maker",
-  example: "/api/maker/quotly/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/quotly/v2",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

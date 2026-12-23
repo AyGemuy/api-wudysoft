@@ -41,13 +41,10 @@ export default {
   name: "morse",
   aliases: [],
   description: "Morse (sumber: api.funtranslations.com)",
-  category: "tools",
-  example: "/api/tools/morse?text=halo",
   required: ["text"],
   optional: ["action", "speed", "tone"],
   options: { action: ["enc", "dec", "sound"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/morse",
   async execute({ action, text, speed, tone, req, res }) {
     if (!text) {
       return res.status(400).json({

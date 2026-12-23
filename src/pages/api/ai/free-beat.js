@@ -865,11 +865,8 @@ export default {
   name: "free-beat",
   aliases: ["/api/ai/freebeat"],
   description: "Freebeat (sumber: freebeat.ai)",
-  category: "ai",
-  example: "/api/ai/free-beat",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/free-beat",
   async execute({ req, res, ...params }) {
     const api = new FreeBeat();
     try {

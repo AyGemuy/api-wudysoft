@@ -136,11 +136,8 @@ export default {
   name: "terabox-v22",
   aliases: [],
   description: "Terabox V22 (sumber: apiwala.teradownloader.pro)",
-  category: "download",
-  example: "/api/download/terabox/v22?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/terabox/v22",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

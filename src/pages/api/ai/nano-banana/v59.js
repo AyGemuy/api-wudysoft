@@ -161,13 +161,10 @@ export default {
   name: "nano-banana-v59",
   aliases: [],
   description: "Nano Banana V59 (sumber: api.bananoai.store)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v59?action=generate",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["generate", "template"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v59",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "template"];
     if (!action) {

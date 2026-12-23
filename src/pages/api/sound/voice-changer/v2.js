@@ -486,13 +486,10 @@ export default {
   name: "voice-changer-v2",
   aliases: ["/api/misc/voice-changer/v2"],
   description: "Voice Changer V2 (sumber: voicechanger.easeus.com)",
-  category: "sound",
-  example: "/api/sound/voice-changer/v2?action=list",
   required: ["action"],
   optional: ["page", "voice", "voice_id", "tone_id", "audio", "url", "file"],
   options: { action: ["list", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/voice-changer/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["list", "generate"];
     if (!action) {

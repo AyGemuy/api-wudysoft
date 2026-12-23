@@ -32,12 +32,9 @@ export default {
   name: "cribl",
   aliases: [],
   description: "Cribl (sumber: ai.cribl.cloud)",
-  category: "ai",
-  example: "/api/ai/cribl",
   required: [],
   optional: ["prompt", "messages", "apiKey", "type"],
   methods: ["GET", "POST"],
-  path: "/api/ai/cribl",
   async execute({
     prompt = "halo",
     messages,

@@ -141,13 +141,10 @@ export default {
   name: "music-v7",
   aliases: [],
   description: "Music V7 (sumber: cdn.remusic.ai)",
-  category: "ai",
-  example: "/api/ai/music/v7",
   required: [],
   optional: ["action", "prompt", "taskId"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v7",
   async execute({ action, req, res, ...params }) {
     const reMusic = new RemusicAI();
     switch (action) {

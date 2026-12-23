@@ -49,12 +49,9 @@ export default {
   name: "wallpaper-uhd",
   aliases: [],
   description: "Wallpaper Uhd (sumber: uhdpaper.com)",
-  category: "random",
-  example: "/api/random/wallpaper/uhd",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/random/wallpaper/uhd",
   async execute({ action = "search", query = "cars", url, req, res }) {
     const uhdPaper = new UhdPaper();
     if (

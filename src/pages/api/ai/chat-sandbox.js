@@ -3,12 +3,9 @@ export default {
   name: "chat-sandbox",
   aliases: ["/api/ai/chatsandbox"],
   description: "Chatsandbox (sumber: chatsandbox.com)",
-  category: "ai",
-  example: "/api/ai/chat-sandbox",
   required: [],
   optional: ["action", "model", "prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-sandbox",
   async execute({ action = "chatbot", model, prompt, req, res }) {
     const validModels = ["openai", "llama", "mistral", "mistral-large"];
     const selectedModel = model ? model : "openai";

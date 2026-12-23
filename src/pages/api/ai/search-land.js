@@ -107,11 +107,9 @@ export default {
   name: "search-land",
   aliases: ["/api/ai/searchland"],
   description: "Searchland (sumber: searchengineland.com)",
-  category: "ai",
-  example: "/api/ai/search-land?prompt=halo&action=test",
+  example: "?prompt=halo&action=test",
   required: ["prompt", "action"],
   methods: ["GET", "POST"],
-  path: "/api/ai/search-land",
   async execute({ prompt = "hai", action = "chat", req, res, ...params }) {
     if (!prompt || !action) {
       return res.status(400).json({

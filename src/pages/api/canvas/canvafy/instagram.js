@@ -100,11 +100,8 @@ export default {
   name: "canvafy-instagram",
   aliases: [],
   description: "Endpoint Canvafy Instagram",
-  category: "canvas",
-  example: "/api/canvas/canvafy/instagram",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/instagram",
   async execute({ req, res }) {
     const instagramGenerator = new InstagramImageGenerator();
     try {

@@ -115,13 +115,10 @@ export default {
   name: "terabox-v1",
   aliases: [],
   description: "Terabox V1 (sumber: teraboxsearch.xyz)",
-  category: "search",
-  example: "/api/search/terabox/v1?action=search",
   required: ["action"],
   optional: ["query", "limit", "detail", "id", "lastPostTime"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/terabox/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

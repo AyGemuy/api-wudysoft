@@ -337,11 +337,8 @@ export default {
   name: "ai-with-no-restrictions",
   aliases: ["/api/ai/aiwithnorestrictions"],
   description: "Aiwithnorestrictions (sumber: aiwithnorestrictions.com)",
-  category: "ai",
-  example: "/api/ai/ai-with-no-restrictions?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-with-no-restrictions",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

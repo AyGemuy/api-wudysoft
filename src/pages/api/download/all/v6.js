@@ -126,12 +126,9 @@ export default {
   name: "all-v6",
   aliases: [],
   description: "All V6 (sumber: aiodown.com)",
-  category: "download",
-  example: "/api/download/all/v6",
   required: [],
   optional: ["url", "quality"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v6",
   async execute({ url, quality, req, res }) {
     if (!(url || quality))
       return res.status(400).json({

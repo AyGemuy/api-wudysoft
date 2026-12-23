@@ -201,13 +201,10 @@ export default {
   name: "youtube-v63",
   aliases: [],
   description: "Youtube V63 (sumber: v1.yt1s.biz)",
-  category: "download",
-  example: "/api/download/youtube/v63",
   required: [],
   optional: ["action"],
   options: { action: ["download", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v63",
   async execute({ req, res, ...input }) {
     const action = input.action || "download";
     const params = {

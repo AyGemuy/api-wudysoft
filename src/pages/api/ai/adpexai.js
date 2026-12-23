@@ -477,13 +477,10 @@ export default {
   name: "adpexai",
   aliases: [],
   description: "Adpexai (sumber: api.adpexai.com)",
-  category: "ai",
-  example: "/api/ai/adpexai?action=img2vid",
   required: ["action"],
   optional: ["imageUrl", "prompt", "task_id"],
   options: { action: ["img2vid", "img2img", "txt2img", "prompt_enhance", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/adpexai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

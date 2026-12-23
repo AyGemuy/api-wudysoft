@@ -390,12 +390,9 @@ export default {
   name: "playground-ai",
   aliases: [],
   description: "Endpoint Playground Ai",
-  category: "ai",
-  example: "/api/ai/playground-ai?action=models",
   required: ["action"],
   options: { action: ["models", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/playground-ai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "generate"];
     if (!action) {

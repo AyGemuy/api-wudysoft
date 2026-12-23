@@ -377,14 +377,12 @@ export default {
   name: "enhanzo",
   aliases: ["/api/ai/enhancer","/api/ai/upscale","/api/tools/enhanzo"],
   description: "Enhanzo AI Photo Enhancer, Upscaler & Remove Background (sumber: replicate-proxy.itechcoderdev.workers.dev)",
-  category: "ai",
-  example: "/api/ai/enhanzo?action=enhance&url=https://example.com/foto.jpg&scale=2",
+  example: "?action=enhance&url=https://example.com/foto.jpg&scale=2",
   required: ["action"],
   options: {
     action: ["enhance", "upscale", "removebg", "upload", "predict", "status", "cancel"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/enhanzo",
   async execute({ action, req, res, ...params }) {
     const valid = ["enhance", "upscale", "removebg", "upload", "predict", "status", "cancel"];
     if (!action) {

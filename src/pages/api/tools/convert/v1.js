@@ -230,11 +230,9 @@ export default {
   name: "convert-v1",
   aliases: [],
   description: "Convert V1 (sumber: api.imageresizer.com)",
-  category: "tools",
-  example: "/api/tools/convert/v1?media=test",
+  example: "?media=test",
   required: ["media"],
   methods: ["GET", "POST"],
-  path: "/api/tools/convert/v1",
   async execute({ req, res, ...params }) {
     if (!params.media) {
       return res.status(400).json({

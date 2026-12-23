@@ -112,13 +112,10 @@ export default {
   name: "dicrotin",
   aliases: [],
   description: "Dicrotin (sumber: dicrotin.space)",
-  category: "nsfw",
-  example: "/api/nsfw/dicrotin?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/dicrotin",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

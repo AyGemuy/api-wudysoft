@@ -273,11 +273,8 @@ export default {
   name: "live-sport-v2",
   aliases: [],
   description: "Live Sport V2 (sumber: connect-id.beinsports.com)",
-  category: "info",
-  example: "/api/info/live-sport/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/info/live-sport/v2",
   async execute({ req, res, ...params }) {
     const api = new SportsApi();
     try {

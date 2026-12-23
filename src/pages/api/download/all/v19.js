@@ -152,13 +152,10 @@ export default {
   name: "all-v19",
   aliases: [],
   description: "All V19 (sumber: socialdldr.com)",
-  category: "download",
-  example: "/api/download/all/v19?action=download",
   required: ["action"],
   optional: ["url", "quality", "consent", "task_id"],
   options: { action: ["download", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/download/all/v19",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

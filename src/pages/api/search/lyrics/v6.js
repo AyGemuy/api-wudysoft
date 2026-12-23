@@ -69,13 +69,10 @@ export default {
   name: "lyrics-v6",
   aliases: [],
   description: "Lyrics V6 (sumber: api.allorigins.win)",
-  category: "search",
-  example: "/api/search/lyrics/v6",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v6",
   async execute({ action, query, url, req, res }) {
     const lirik = new Songfact();
     try {

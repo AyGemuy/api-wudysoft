@@ -82,11 +82,8 @@ export default {
   name: "nulis-v2",
   aliases: [],
   description: "Endpoint Nulis V2",
-  category: "maker",
-  example: "/api/maker/nulis/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/nulis/v2",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

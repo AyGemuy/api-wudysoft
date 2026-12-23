@@ -330,13 +330,10 @@ export default {
   name: "kuro-gaze",
   aliases: ["/api/anime/kurogaze"],
   description: "Kurogaze (sumber: k.kurogaze.moe)",
-  category: "anime",
-  example: "/api/anime/kuro-gaze",
   required: [],
   optional: ["action", "query", "url", "page"],
   options: { action: ["search", "details", "download", "schedule", "ongoing"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/kuro-gaze",
   async execute({ action, query, url, page, req, res }) {
     const kuroGrave = new KuroGraveAPI();
     try {

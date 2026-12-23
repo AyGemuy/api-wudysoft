@@ -44,11 +44,8 @@ export default {
   name: "txt2img-nastia",
   aliases: [],
   description: "Txt2img Nastia (sumber: nastia.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/nastia?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/nastia",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

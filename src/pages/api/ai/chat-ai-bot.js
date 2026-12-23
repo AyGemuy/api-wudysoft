@@ -45,11 +45,8 @@ export default {
   name: "chat-ai-bot",
   aliases: ["/api/ai/chataibot"],
   description: "Chataibot (sumber: chataibot.ru)",
-  category: "ai",
-  example: "/api/ai/chat-ai-bot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-ai-bot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

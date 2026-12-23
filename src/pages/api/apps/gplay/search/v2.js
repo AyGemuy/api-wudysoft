@@ -39,11 +39,8 @@ export default {
   name: "gplay-search-v2",
   aliases: [],
   description: "Gplay Search V2 (sumber: apkdl.dietdroid.com)",
-  category: "apps",
-  example: "/api/apps/gplay/search/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/gplay/search/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

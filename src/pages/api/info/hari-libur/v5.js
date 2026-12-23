@@ -32,12 +32,9 @@ export default {
   name: "hari-libur-v5",
   aliases: [],
   description: "Hari Libur V5 (sumber: qppstudio.net)",
-  category: "info",
-  example: "/api/info/hari-libur/v5",
   required: [],
   optional: ["year"],
   methods: ["GET", "POST"],
-  path: "/api/info/hari-libur/v5",
   async execute({ year, req, res }) {
     if (year && isNaN(year)) {
       return res.status(400).json({

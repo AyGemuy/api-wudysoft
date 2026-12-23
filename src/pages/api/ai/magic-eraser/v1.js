@@ -428,14 +428,11 @@ class MagicEraser {
   }
 }
 export default {
-  name: "magiceraser-v1",
+  name: "magic-eraser-v1",
   aliases: ["/api/ai/magiceraser/v1"],
-  description: "Magiceraser V1 (sumber: apifilter.magiceraser.fyi)",
-  category: "ai",
-  example: "/api/ai/magic-eraser/v1",
+  description: "Magic Eraser V1 (sumber: apifilter.magiceraser.fyi)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/magic-eraser/v1",
   async execute({ req, res, ...params }) {
     const api = new MagicEraser();
     try {

@@ -109,12 +109,9 @@ export default {
   name: "transcript-tiktok-v1",
   aliases: [],
   description: "Transcript Tiktok V1 (sumber: scriptadmin.toktools.online)",
-  category: "tools",
-  example: "/api/tools/transcript/tiktok/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["transcript"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcript/tiktok/v1",
   async execute({ url, transcript, req, res }) {
     if (!url)
       return res.status(400).json({

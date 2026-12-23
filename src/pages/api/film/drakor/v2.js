@@ -211,13 +211,10 @@ export default {
   name: "drakor-v2",
   aliases: [],
   description: "Drakor V2 (sumber: drakorkita.in)",
-  category: "film",
-  example: "/api/film/drakor/v2",
   required: [],
   optional: ["action", "query", "url", "movie_id", "tag"],
   options: { action: ["home", "search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/film/drakor/v2",
   async execute({ action, query, url, movie_id, tag, req, res }) {
     const drakorkita = new DrakorKita();
     try {

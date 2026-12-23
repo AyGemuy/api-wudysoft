@@ -108,13 +108,10 @@ export default {
   name: "anime-xin",
   aliases: ["/api/anime/animexin"],
   description: "Animexin (sumber: animexin.dev)",
-  category: "anime",
-  example: "/api/anime/anime-xin",
   required: [],
   optional: ["action", "keyword", "url"],
   options: { action: ["search", "detail", "update"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/anime-xin",
   async execute({ action, keyword, url, req, res }) {
     const animeXIn = new AnimeXIn();
     try {

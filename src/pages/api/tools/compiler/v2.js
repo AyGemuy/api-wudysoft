@@ -35,11 +35,9 @@ export default {
   name: "compiler-v2",
   aliases: [],
   description: "Compiler V2 (sumber: api.jdoodle.com)",
-  category: "tools",
-  example: "/api/tools/compiler/v2?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/compiler/v2",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

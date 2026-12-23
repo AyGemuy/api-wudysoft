@@ -97,11 +97,8 @@ export default {
   name: "non-stick",
   aliases: ["/api/sound/nonstick"],
   description: "Nonstick (sumber: nonstick.com)",
-  category: "sound",
-  example: "/api/sound/non-stick",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/non-stick",
   async execute({ req, res, ...params }) {
     try {
       const api = new NonStick();

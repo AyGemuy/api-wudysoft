@@ -74,13 +74,10 @@ export default {
   name: "uptodown",
   aliases: [],
   description: "Uptodown (sumber: id.uptodown.com)",
-  category: "apps",
-  example: "/api/apps/uptodown?action=search",
   required: ["action"],
   optional: ["query", "slug"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/uptodown",
   async execute({ query, action, slug, req, res }) {
     const uptodown = new Uptodown();
     if (!action) {

@@ -107,11 +107,8 @@ export default {
   name: "logo-maker-v1",
   aliases: [],
   description: "Logo Maker V1 (sumber: aicreate.com)",
-  category: "ai",
-  example: "/api/ai/logo-maker/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/logo-maker/v1",
   async execute({ req, res, ...params }) {
     const aiCreate = new AICreate();
     try {

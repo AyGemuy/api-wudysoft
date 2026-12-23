@@ -235,12 +235,10 @@ export default {
   name: "photo-kit",
   aliases: ["/api/tools/photokit"],
   description: "Photokit (sumber: photokit.com)",
-  category: "tools",
-  example: "/api/tools/photo-kit?image=test&prompt=halo",
+  example: "?image=test&prompt=halo",
   required: ["image", "prompt"],
   optional: ["imageUrl", "strength", "use_cutout", "seed"],
   methods: ["GET", "POST"],
-  path: "/api/tools/photo-kit",
   async execute({ req, res, ...params }) {
     const image = params.image || params.imageUrl;
     const prompt = params.prompt;

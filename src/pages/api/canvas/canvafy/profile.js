@@ -69,11 +69,8 @@ export default {
   name: "canvafy-profile",
   aliases: [],
   description: "Endpoint Canvafy Profile",
-  category: "canvas",
-  example: "/api/canvas/canvafy/profile",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/profile",
   async execute({ req, res }) {
     const profileGenerator = new ProfileImageGenerator();
     try {

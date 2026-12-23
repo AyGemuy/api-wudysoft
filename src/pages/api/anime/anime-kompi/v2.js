@@ -354,16 +354,13 @@ class AnimeKompi {
   }
 }
 export default {
-  name: "animekompi-v2",
+  name: "anime-kompi-v2",
   aliases: ["/api/anime/animekompi/v2"],
-  description: "Animekompi V2 (sumber: v3.animekompi.fun)",
-  category: "anime",
-  example: "/api/anime/anime-kompi/v2?action=home",
+  description: "Anime Kompi V2 (sumber: v3.animekompi.fun)",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/anime-kompi/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "download"];
     if (!action) {

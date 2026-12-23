@@ -156,11 +156,8 @@ export default {
   name: "facebook-v5",
   aliases: [],
   description: "Facebook V5 (sumber: fvdownloader.net)",
-  category: "download",
-  example: "/api/download/facebook/v5?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/facebook/v5",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

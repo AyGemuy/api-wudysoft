@@ -53,11 +53,8 @@ export default {
   name: "islamicity",
   aliases: [],
   description: "Islamicity (sumber: chatilmv2-ehfaf4dxccg4dde2.eastus2-01.azurewebsites.net)",
-  category: "ai",
-  example: "/api/ai/islamicity?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/islamicity",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

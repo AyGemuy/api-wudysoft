@@ -119,15 +119,12 @@ class Animagine {
   }
 }
 export default {
-  name: "txt2img-nsfwalex",
+  name: "txt2img-nsfw-alex",
   aliases: ["/api/ai/txt2img/nsfwalex"],
-  description: "Txt2img Nsfwalex (sumber: nsfwalex-realism-pony-card.hf.space)",
-  category: "ai",
-  example: "/api/ai/txt2img/nsfw-alex",
+  description: "Txt2img Nsfw Alex (sumber: nsfwalex-realism-pony-card.hf.space)",
   required: [],
   optional: ["_"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/nsfw-alex",
   async execute({ _, req, res, ...params }) {
     const animagine = new Animagine();
     try {

@@ -347,11 +347,8 @@ export default {
   name: "ai-chatbot-assistant",
   aliases: ["/api/ai/aichatbotassistant"],
   description: "Aichatbotassistant (sumber: api.aichatbotassistant.top)",
-  category: "ai",
-  example: "/api/ai/ai-chatbot-assistant",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-chatbot-assistant",
   async execute({ req, res, ...params }) {
     const api = new ChatAssistantAPI();
     try {

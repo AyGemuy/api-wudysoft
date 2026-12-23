@@ -345,13 +345,10 @@ export default {
   name: "nsfw-ai-chat",
   aliases: ["/api/ai/nsfwaichat"],
   description: "Nsfwaichat (sumber: sp.nsfwaichat.com)",
-  category: "ai",
-  example: "/api/ai/nsfw-ai-chat?action=search",
   required: ["action"],
   optional: ["id", "prompt", "messages"],
   options: { action: ["search", "detail", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nsfw-ai-chat",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "detail", "chat"];
     if (!action) {

@@ -205,11 +205,8 @@ export default {
   name: "img2img-ghibli-v17",
   aliases: [],
   description: "Img2img Ghibli V17 (sumber: photosstyle.com)",
-  category: "ai",
-  example: "/api/ai/img2img/ghibli/v17?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/ghibli/v17",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

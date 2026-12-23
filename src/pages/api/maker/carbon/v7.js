@@ -147,11 +147,9 @@ export default {
   name: "carbon-v7",
   aliases: [],
   description: "Carbon V7 (sumber: ray.so)",
-  category: "maker",
-  example: "/api/maker/carbon/v7?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/maker/carbon/v7",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

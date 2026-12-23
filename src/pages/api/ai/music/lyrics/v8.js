@@ -78,11 +78,8 @@ export default {
   name: "music-lyrics-v8",
   aliases: [],
   description: "Music Lyrics V8 (sumber: elevenmusicai.app)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v8?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v8",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt) {

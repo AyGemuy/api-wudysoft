@@ -107,13 +107,10 @@ export default {
   name: "jadve",
   aliases: [],
   description: "Jadve (sumber: ai-api.jadve.com)",
-  category: "ai",
-  example: "/api/ai/jadve?action=models",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["models", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/jadve",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "chat"];
     if (!action) {

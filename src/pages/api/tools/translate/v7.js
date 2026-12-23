@@ -35,11 +35,8 @@ export default {
   name: "translate-v7",
   aliases: [],
   description: "Translate V7 (sumber: libretranslate.com)",
-  category: "tools",
-  example: "/api/tools/translate/v7?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/translate/v7",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

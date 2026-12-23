@@ -87,11 +87,8 @@ export default {
   name: "tebak-hero-genshin",
   aliases: [],
   description: "Tebak Hero Genshin (sumber: genshin.jmp.blue)",
-  category: "game",
-  example: "/api/game/tebak-hero-genshin",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/tebak-hero-genshin",
   async execute({ req, res }) {
     const api = new HeroQuiz();
     try {

@@ -206,13 +206,10 @@ export default {
   name: "job-v2",
   aliases: [],
   description: "Job V2 (sumber: id.indeed.com)",
-  category: "search",
-  example: "/api/search/job/v2?action=search",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/job/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

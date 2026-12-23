@@ -57,12 +57,9 @@ export default {
   name: "ngl",
   aliases: [],
   description: "Ngl (sumber: ngl.link)",
-  category: "tools",
-  example: "/api/tools/ngl?link=https%3A%2F%2Fexample.com&message=halo",
   required: ["link", "message"],
   optional: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ngl",
   async execute({ link, message, type = "anonymous", req, res }) {
     if (!link || !message) {
       return res.status(400).json({

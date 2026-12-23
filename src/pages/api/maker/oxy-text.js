@@ -214,11 +214,8 @@ export default {
   name: "oxy-text",
   aliases: [],
   description: "Endpoint Oxy Text",
-  category: "maker",
-  example: "/api/maker/oxy-text?text=halo&url=https%3A%2F%2Fexample.com",
   required: ["text", "url"],
   methods: ["GET", "POST"],
-  path: "/api/maker/oxy-text",
   async execute({ req, res, ...params }) {
     if (!params.text || !params.url) {
       return res.status(400).json({

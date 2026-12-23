@@ -181,11 +181,9 @@ export default {
   name: "img2img-gen-v32",
   aliases: [],
   description: "Img2img Gen V32 (sumber: prithivmlmods-qwen-image-edit-object-manipulator.hf.space)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v32?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v32",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

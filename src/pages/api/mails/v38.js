@@ -196,13 +196,10 @@ export default {
   name: "v38",
   aliases: [],
   description: "V38 (sumber: fakemail.app)",
-  category: "mails",
-  example: "/api/mails/v38?action=domain",
   required: ["action"],
   optional: ["token"],
   options: { action: ["domain", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v38",
   async execute({ action, req, res, ...params }) {
     const validActions = ["domain", "create", "message"];
     if (!action) {

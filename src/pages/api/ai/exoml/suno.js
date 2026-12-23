@@ -100,11 +100,8 @@ export default {
   name: "exoml-suno",
   aliases: [],
   description: "Exoml Suno (sumber: suno.exomlapi.com)",
-  category: "ai",
-  example: "/api/ai/exoml/suno?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/exoml/suno",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

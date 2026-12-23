@@ -120,13 +120,10 @@ export default {
   name: "paste-v11",
   aliases: [],
   description: "Paste V11 (sumber: api.pastes.dev)",
-  category: "tools",
-  example: "/api/tools/paste/v11?action=create",
   required: ["action"],
   optional: ["content", "key"],
   options: { action: ["create", "read", "raw"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v11",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

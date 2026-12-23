@@ -82,11 +82,8 @@ export default {
   name: "inews",
   aliases: [],
   description: "Inews (sumber: inews.id)",
-  category: "news",
-  example: "/api/news/inews",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/inews",
   async execute({ req, res, ...params }) {
     try {
       const scraper = new iNews();

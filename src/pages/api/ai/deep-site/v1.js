@@ -65,14 +65,11 @@ class AIPageGenerator {
   }
 }
 export default {
-  name: "deepsite-v1",
+  name: "deep-site-v1",
   aliases: ["/api/ai/deepsite/v1"],
-  description: "Deepsite V1 (sumber: victor-deepsite.hf.space)",
-  category: "ai",
-  example: "/api/ai/deep-site/v1?prompt=halo",
+  description: "Deep Site V1 (sumber: victor-deepsite.hf.space)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deep-site/v1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

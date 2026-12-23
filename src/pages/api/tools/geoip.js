@@ -5,11 +5,9 @@ export default {
   name: "geoip",
   aliases: [],
   description: "Endpoint Geoip",
-  category: "tools",
-  example: "/api/tools/geoip?ip=test",
+  example: "?ip=test",
   required: ["ip"],
   methods: ["GET", "POST"],
-  path: "/api/tools/geoip",
   async execute({ ip, req, res }) {
     if (!ip) {
       return res.status(400).json({

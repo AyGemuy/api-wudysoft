@@ -92,11 +92,8 @@ export default {
   name: "group-wa-v3",
   aliases: [],
   description: "Group Wa V3 (sumber: en.groupio.app)",
-  category: "search",
-  example: "/api/search/group-wa/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-wa/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

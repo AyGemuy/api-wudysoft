@@ -314,11 +314,8 @@ export default {
   name: "upscale-v21",
   aliases: [],
   description: "Upscale V21 (sumber: shoppic.en.api.qingning6.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v21?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v21",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

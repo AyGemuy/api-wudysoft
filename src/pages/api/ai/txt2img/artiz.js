@@ -220,11 +220,8 @@ export default {
   name: "txt2img-artiz",
   aliases: [],
   description: "Txt2img Artiz (sumber: artiz.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/artiz?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/artiz",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -313,12 +313,9 @@ export default {
   name: "picora",
   aliases: [],
   description: "Picora (sumber: api.picora.app)",
-  category: "ai",
-  example: "/api/ai/picora?action=styles",
   required: ["action"],
   options: { action: ["styles", "home", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/picora",
   async execute({ req, res, ...params }) {
     const { action, ...payload } = params;
     const validActions = ["generate", "styles", "home"];

@@ -111,11 +111,8 @@ export default {
   name: "image-on4t",
   aliases: [],
   description: "Image On4t (sumber: on4t.com)",
-  category: "ai",
-  example: "/api/ai/image/on4t?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/on4t",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

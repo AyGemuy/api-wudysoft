@@ -10,11 +10,8 @@ export default {
   name: "web-grabber",
   aliases: [],
   description: "Web Grabber (sumber: okdebrid.com)",
-  category: "tools",
-  example: "/api/tools/web/grabber?link=https%3A%2F%2Fexample.com",
   required: ["link"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/grabber",
   async execute({ link, req, res }) {
     if (!link) {
       return res.status(400).json({

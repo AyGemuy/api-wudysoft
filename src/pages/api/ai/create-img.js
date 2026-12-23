@@ -228,11 +228,8 @@ export default {
   name: "create-img",
   aliases: ["/api/ai/createimg"],
   description: "Createimg (sumber: createimg.com)",
-  category: "ai",
-  example: "/api/ai/create-img?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/create-img",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

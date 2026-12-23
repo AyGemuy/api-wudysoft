@@ -3,11 +3,8 @@ export default {
   name: "wallpaper-v3",
   aliases: [],
   description: "Wallpaper V3 (sumber: api.unsplash.com)",
-  category: "search",
-  example: "/api/search/wallpaper/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/v3",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

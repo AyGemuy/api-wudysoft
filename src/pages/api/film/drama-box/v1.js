@@ -358,11 +358,9 @@ class Dramabox {
   }
 }
 export default {
-  name: "dramabox-v1",
+  name: "drama-box-v1",
   aliases: ["/api/film/dramabox/v1"],
-  description: "Dramabox V1 (sumber: sapi.dramaboxdb.com)",
-  category: "film",
-  example: "/api/film/drama-box/v1?action=bootstrap",
+  description: "Drama Box V1 (sumber: sapi.dramaboxdb.com)",
   required: ["action"],
   optional: ["keyword", "book_id", "chapter_ids"],
   options: {
@@ -382,7 +380,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/drama-box/v1",
   async execute({ action, req, res, ...params }) {
     const availableActions = [
       "bootstrap",

@@ -90,11 +90,8 @@ export default {
   name: "web-save-v3",
   aliases: [],
   description: "Web Save V3 (sumber: api.freeconvert.com)",
-  category: "tools",
-  example: "/api/tools/web/save/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/save/v3",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

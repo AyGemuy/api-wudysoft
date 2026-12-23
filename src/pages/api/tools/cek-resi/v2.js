@@ -54,13 +54,10 @@ export default {
   name: "cek-resi-v2",
   aliases: [],
   description: "Cek Resi V2 (sumber: api.biteship.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v2",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v2",
   async execute({ action, req, res, ...params }) {
     const api = new BiteshipTracking();
     try {

@@ -345,11 +345,8 @@ export default {
   name: "ai-image-lab",
   aliases: ["/api/ai/aiimagelab"],
   description: "Aiimagelab (sumber: aiimagelab.cc)",
-  category: "ai",
-  example: "/api/ai/ai-image-lab?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-image-lab",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

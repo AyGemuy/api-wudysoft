@@ -278,11 +278,8 @@ export default {
   name: "mentor",
   aliases: [],
   description: "Mentor (sumber: mentorfunc-gjd5ayb5aggxcrae.uksouth-01.azurewebsites.net)",
-  category: "ai",
-  example: "/api/ai/mentor",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/mentor",
   async execute({ req, res, ...params }) {
     const api = new MentorChat();
     try {

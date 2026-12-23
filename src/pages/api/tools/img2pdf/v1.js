@@ -176,11 +176,8 @@ export default {
   name: "img2pdf-v1",
   aliases: [],
   description: "Img2pdf V1 (sumber: tools.pdf24.org)",
-  category: "tools",
-  example: "/api/tools/img2pdf/v1?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/img2pdf/v1",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

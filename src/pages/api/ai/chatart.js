@@ -401,11 +401,8 @@ export default {
   name: "chatart",
   aliases: [],
   description: "Chatart (sumber: chat-ai-api.chatartpro.com)",
-  category: "ai",
-  example: "/api/ai/chatart?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatart",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

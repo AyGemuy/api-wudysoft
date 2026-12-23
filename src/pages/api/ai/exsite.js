@@ -566,13 +566,10 @@ export default {
   name: "exsite",
   aliases: [],
   description: "Exsite (sumber: ai.exsite.app)",
-  category: "ai",
-  example: "/api/ai/exsite?action=register",
   required: ["action"],
   optional: ["email", "password", "prompt", "key"],
   options: { action: ["register", "login", "generate", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/exsite",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

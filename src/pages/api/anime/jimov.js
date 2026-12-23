@@ -2,15 +2,13 @@ export default {
   name: "jimov",
   aliases: [],
   description: "Jimov (sumber: jimov-api.vercel.app)",
-  category: "anime",
-  example: "/api/anime/jimov?provider=animeflv&action=test",
+  example: "?provider=animeflv&action=test",
   required: ["provider", "action"],
   optional: ["name", "episode", "title", "cid", "number", "lang", "num"],
   options: {
     provider: ["animeflv", "animelatinohd", "monoschinos", "inmanga", "mangareader", "manganelo", "tioanime"],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/jimov",
   async execute({ provider, action, req, res, ...params }) {
     const baseURL = "https://jimov-api.vercel.app";
     if (!provider || !action)

@@ -294,11 +294,8 @@ export default {
   name: "douyin",
   aliases: [],
   description: "Douyin (sumber: so.douyin.com)",
-  category: "search",
-  example: "/api/search/douyin?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/douyin",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

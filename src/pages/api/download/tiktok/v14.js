@@ -74,11 +74,9 @@ export default {
   name: "tiktok-v14",
   aliases: [],
   description: "Tiktok V14 (sumber: tiktok.com)",
-  category: "download",
-  example: "/api/download/tiktok/v14?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v14",
   async execute({ url: input, req, res }) {
     if (!input) {
       return res.status(400).json({

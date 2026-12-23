@@ -126,13 +126,10 @@ export default {
   name: "ai-horde",
   aliases: [],
   description: "Ai Horde (sumber: aihorde.net)",
-  category: "ai",
-  example: "/api/ai/ai-horde?action=image",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["image", "chat", "models", "styles"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-horde",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

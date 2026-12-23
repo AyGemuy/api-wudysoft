@@ -55,13 +55,10 @@ export default {
   name: "cek-resi-v9",
   aliases: [],
   description: "Cek Resi V9 (sumber: spx.co.id)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v9",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v9",
   async execute({ action, req, res, ...params }) {
     const api = new TrackingService();
     try {

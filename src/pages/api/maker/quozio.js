@@ -3,11 +3,8 @@ export default {
   name: "quozio",
   aliases: [],
   description: "Quozio (sumber: quozio.com)",
-  category: "maker",
-  example: "/api/maker/quozio",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/quozio",
   async execute({ req, res }) {
     try {
       const host = "https://quozio.com/";

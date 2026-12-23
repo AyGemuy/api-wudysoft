@@ -49,11 +49,8 @@ export default {
   name: "sticker-cloud",
   aliases: ["/api/search/stickercloud"],
   description: "Stickercloud (sumber: api.stickers.cloud)",
-  category: "search",
-  example: "/api/search/sticker-cloud",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/sticker-cloud",
   async execute({ req, res }) {
     try {
       const { type, query: searchQuery, slug, page } = req.method === "GET" ? req.query : req.body;

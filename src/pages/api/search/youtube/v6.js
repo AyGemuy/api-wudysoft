@@ -37,11 +37,8 @@ export default {
   name: "youtube-v6",
   aliases: [],
   description: "Youtube V6 (sumber: api.ontiva.com)",
-  category: "search",
-  example: "/api/search/youtube/v6?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/youtube/v6",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

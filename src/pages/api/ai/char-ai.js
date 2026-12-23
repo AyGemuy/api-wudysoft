@@ -541,13 +541,10 @@ export default {
   name: "char-ai",
   aliases: [],
   description: "Char Ai (sumber: api.herai.top)",
-  category: "ai",
-  example: "/api/ai/char-ai?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/char-ai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "chat"];
     if (!action) {

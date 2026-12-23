@@ -172,11 +172,9 @@ export default {
   name: "image-ai-baby",
   aliases: [],
   description: "Image Ai Baby (sumber: pixnova.ai)",
-  category: "ai",
-  example: "/api/ai/image/ai-baby?father=test&mother=test&gender=test",
+  example: "?father=test&mother=test&gender=test",
   required: ["father", "mother", "gender"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/ai-baby",
   async execute({ req, res, ...params }) {
     if (!params.father)
       return res.status(400).json({

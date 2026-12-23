@@ -55,13 +55,10 @@ export default {
   name: "lyrics-v7",
   aliases: [],
   description: "Lyrics V7 (sumber: api.lyrics.ovh)",
-  category: "search",
-  example: "/api/search/lyrics/v7",
   required: [],
   optional: ["action", "query", "artist", "title"],
   options: { action: ["search", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v7",
   async execute({ action, query, artist, title, req, res }) {
     const lirik = new Lyrics();
     try {

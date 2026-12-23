@@ -93,12 +93,9 @@ export default {
   name: "noowai",
   aliases: [],
   description: "Noowai (sumber: noowai.com)",
-  category: "ai",
-  example: "/api/ai/noowai?message=halo",
   required: ["message"],
   optional: ["chatId"],
   methods: ["GET", "POST"],
-  path: "/api/ai/noowai",
   async execute({ chatId = "u4ye0hwdop", prompt: message, req, res }) {
     const chat = new NoowaiChat();
 

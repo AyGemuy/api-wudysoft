@@ -54,11 +54,8 @@ export default {
   name: "remove-bg-v2",
   aliases: [],
   description: "Remove Bg V2 (sumber: taoanhdep.com)",
-  category: "tools",
-  example: "/api/tools/remove-bg/v2",
   required: [],
   methods: ["GET"],
-  path: "/api/tools/remove-bg/v2",
   async execute({ req, res }) {
     try {
       const { url: imageUrl } = req.query;

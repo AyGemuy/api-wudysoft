@@ -242,11 +242,8 @@ export default {
   name: "cuaca-v5",
   aliases: [],
   description: "Cuaca V5 (sumber: weatherapi.intl.xiaomi.com)",
-  category: "info",
-  example: "/api/info/cuaca/v5",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/info/cuaca/v5",
   async execute({ req, res, ...params }) {
     try {
       const weather = new WeatherAPI();

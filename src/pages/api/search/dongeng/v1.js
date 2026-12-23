@@ -47,11 +47,8 @@ export default {
   name: "dongeng-v1",
   aliases: [],
   description: "Dongeng V1 (sumber: dongengceritarakyat.com)",
-  category: "search",
-  example: "/api/search/dongeng/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/dongeng/v1",
   async execute({ req, res }) {
     const { method } = req;
     if (method === "GET") {

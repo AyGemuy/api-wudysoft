@@ -234,11 +234,8 @@ export default {
   name: "fares",
   aliases: [],
   description: "Fares (sumber: fares.top)",
-  category: "search",
-  example: "/api/search/fares?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/fares",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

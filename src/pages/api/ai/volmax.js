@@ -114,11 +114,8 @@ export default {
   name: "volmax",
   aliases: [],
   description: "Volmax (sumber: weather.volmaxup.com)",
-  category: "ai",
-  example: "/api/ai/volmax?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/volmax",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

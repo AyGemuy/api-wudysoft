@@ -2,11 +2,8 @@ export default {
   name: "palm-v1",
   aliases: [],
   description: "Palm V1 (sumber: palmassistant.up.railway.app)",
-  category: "ai",
-  example: "/api/ai/palm/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/palm/v1",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

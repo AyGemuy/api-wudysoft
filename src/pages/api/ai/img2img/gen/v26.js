@@ -81,11 +81,9 @@ export default {
   name: "img2img-gen-v26",
   aliases: [],
   description: "Img2img Gen V26 (sumber: ghibli-proxy.netlify.app)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v26?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v26",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

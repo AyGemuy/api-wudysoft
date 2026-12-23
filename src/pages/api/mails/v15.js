@@ -136,13 +136,10 @@ export default {
   name: "v15",
   aliases: [],
   description: "V15 (sumber: tempmail.cool)",
-  category: "mails",
-  example: "/api/mails/v15",
   required: [],
   optional: ["action", "email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v15",
   async execute({ action, req, res, ...params }) {
     const client = new TempMailCool();
     try {

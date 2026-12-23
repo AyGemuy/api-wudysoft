@@ -76,11 +76,8 @@ export default {
   name: "heurist-imagine",
   aliases: [],
   description: "Heurist Imagine (sumber: imagine.heurist.ai)",
-  category: "ai",
-  example: "/api/ai/heurist/imagine",
   required: [],
   methods: ["GET"],
-  path: "/api/ai/heurist/imagine",
   async execute({ req, res }) {
     const heurist = new Heurist();
     const { query, body } = req;

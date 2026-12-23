@@ -686,13 +686,10 @@ export default {
   name: "gizai",
   aliases: [],
   description: "Gizai (sumber: cdnapp.giz.ai)",
-  category: "ai",
-  example: "/api/ai/gizai?action=models",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["models", "create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/gizai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

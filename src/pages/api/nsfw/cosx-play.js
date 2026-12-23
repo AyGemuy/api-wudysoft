@@ -433,13 +433,10 @@ export default {
   name: "cosx-play",
   aliases: ["/api/nsfw/cosxplay"],
   description: "Cosxplay (sumber: cosxplay.com)",
-  category: "nsfw",
-  example: "/api/nsfw/cosx-play?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/cosx-play",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

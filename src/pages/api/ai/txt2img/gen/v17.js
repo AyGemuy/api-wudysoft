@@ -206,11 +206,8 @@ export default {
   name: "txt2img-gen-v17",
   aliases: [],
   description: "Txt2img Gen V17 (sumber: parvalijaved-sdxl-flash.hf.space)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v17?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v17",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

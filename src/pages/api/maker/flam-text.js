@@ -3,12 +3,9 @@ export default {
   name: "flam-text",
   aliases: ["/api/maker/flamtext"],
   description: "Flamtext (sumber: api.flamingtext.com)",
-  category: "maker",
-  example: "/api/maker/flam-text?query=halo",
   required: ["query"],
   optional: ["page"],
   methods: ["GET", "POST"],
-  path: "/api/maker/flam-text",
   async execute({ query, page, req, res }) {
     if (!query)
       return res.status(400).json({

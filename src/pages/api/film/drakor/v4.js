@@ -90,12 +90,9 @@ export default {
   name: "drakor-v4",
   aliases: [],
   description: "Drakor V4 (sumber: drakorasia.us)",
-  category: "film",
-  example: "/api/film/drakor/v4",
   required: [],
   optional: ["search", "url"],
   methods: ["GET", "POST"],
-  path: "/api/film/drakor/v4",
   async execute({ search, url, req, res }) {
     const { method } = req;
 

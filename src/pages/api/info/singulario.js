@@ -100,11 +100,8 @@ export default {
   name: "singulario",
   aliases: [],
   description: "Singulario (sumber: w.singularioapps.com)",
-  category: "info",
-  example: "/api/info/singulario",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/info/singulario",
   async execute({ req, res }) {
     try {
       const { action, location, latitude, longitude, fromMap, premium } = req.method === "GET" ? req.query : req.body;

@@ -273,13 +273,10 @@ export default {
   name: "gemini-v8",
   aliases: [],
   description: "Gemini V8 (sumber: generativelanguage.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/gemini/v8?action=chat",
   required: ["action"],
   optional: ["prompt", "messages"],
   options: { action: ["chat", "veo", "imagen", "image", "models"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/v8",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

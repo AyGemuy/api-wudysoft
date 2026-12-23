@@ -113,13 +113,10 @@ export default {
   name: "txt2img-fotor",
   aliases: [],
   description: "Txt2img Fotor (sumber: fotor.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/fotor",
   required: [],
   optional: ["action", "prompt"],
   options: { action: ["create", "style"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/fotor",
   async execute({ req, res, ...params }) {
     const action = params.action || "create";
     const fotor = new FotorAPI();

@@ -274,11 +274,8 @@ export default {
   name: "ghibli-gpt",
   aliases: [],
   description: "Ghibli Gpt (sumber: generate-api-test.ghibli-gpt.net)",
-  category: "ai",
-  example: "/api/ai/ghibli-gpt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ghibli-gpt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

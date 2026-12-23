@@ -91,13 +91,10 @@ export default {
   name: "v24",
   aliases: [],
   description: "V24 (sumber: api.internal.temp-mail.io)",
-  category: "mails",
-  example: "/api/mails/v24",
   required: [],
   optional: ["action", "alias", "domain", "email", "messageId"],
   options: { action: ["create", "custom", "messages", "domains", "source", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v24",
   async execute({ action, req, res, ...params }) {
     const api = new TempMailClient();
     try {

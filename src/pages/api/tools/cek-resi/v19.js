@@ -193,13 +193,10 @@ export default {
   name: "cek-resi-v19",
   aliases: [],
   description: "Cek Resi V19 (sumber: firebaseinstallations.googleapis.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v19",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v19",
   async execute({ action, req, res, ...params }) {
     const api = new ResikuBypass();
     try {

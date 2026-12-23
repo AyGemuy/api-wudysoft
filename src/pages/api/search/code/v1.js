@@ -46,11 +46,8 @@ export default {
   name: "code-v1",
   aliases: [],
   description: "Code V1 (sumber: github.com)",
-  category: "search",
-  example: "/api/search/code/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/code/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

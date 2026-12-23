@@ -109,11 +109,8 @@ export default {
   name: "instagram-v11",
   aliases: [],
   description: "Instagram V11 (sumber: snapsave.app)",
-  category: "download",
-  example: "/api/download/instagram/v11",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v11",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

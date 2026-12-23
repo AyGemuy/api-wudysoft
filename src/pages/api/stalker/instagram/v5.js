@@ -35,11 +35,8 @@ export default {
   name: "instagram-v5",
   aliases: [],
   description: "Instagram V5 (sumber: influencers.club)",
-  category: "stalker",
-  example: "/api/stalker/instagram/v5?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/instagram/v5",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

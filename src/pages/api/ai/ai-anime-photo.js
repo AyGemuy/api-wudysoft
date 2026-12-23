@@ -335,11 +335,8 @@ export default {
   name: "ai-anime-photo",
   aliases: ["/api/ai/aianimephoto"],
   description: "Aianimephoto (sumber: aianimephoto.com)",
-  category: "ai",
-  example: "/api/ai/ai-anime-photo?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-anime-photo",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

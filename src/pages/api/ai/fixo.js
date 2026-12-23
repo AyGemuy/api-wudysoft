@@ -579,13 +579,10 @@ export default {
   name: "fixo",
   aliases: [],
   description: "Fixo (sumber: accounts.easeus.com)",
-  category: "ai",
-  example: "/api/ai/fixo?action=config",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["config", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/fixo",
   async execute({ action, req, res, ...params }) {
     const validActions = ["config", "generate"];
     if (!action) {

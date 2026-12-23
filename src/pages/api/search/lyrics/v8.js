@@ -18,12 +18,9 @@ export default {
   name: "lyrics-v8",
   aliases: [],
   description: "Lyrics V8 (sumber: lyrics.lewdhutao.my.eu.org)",
-  category: "search",
-  example: "/api/search/lyrics/v8?query=halo",
   required: ["query"],
   optional: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v8",
   async execute({ query, type = 1, req, res }) {
     const lyricsAPI = new LyricsAPI();
     if (!query) {

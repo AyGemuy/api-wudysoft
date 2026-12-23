@@ -436,13 +436,10 @@ export default {
   name: "nano-banana-v8",
   aliases: [],
   description: "Nano Banana V8 (sumber: deepfi.sh)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v8?action=register",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["register", "img2img", "txt2img", "txt2vid"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v8",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

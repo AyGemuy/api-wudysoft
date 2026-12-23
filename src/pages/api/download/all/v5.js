@@ -94,11 +94,8 @@ export default {
   name: "all-v5",
   aliases: [],
   description: "All V5 (sumber: wapi.tiqu.cc)",
-  category: "download",
-  example: "/api/download/all/v5?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v5",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

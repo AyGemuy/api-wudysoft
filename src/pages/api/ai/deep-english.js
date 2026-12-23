@@ -3,12 +3,9 @@ export default {
   name: "deep-english",
   aliases: ["/api/ai/deepenglish"],
   description: "Deepenglish (sumber: api.deepenglish.com)",
-  category: "ai",
-  example: "/api/ai/deep-english?query=halo",
   required: ["query"],
   optional: ["prompt", "instruction"],
   methods: ["GET"],
-  path: "/api/ai/deep-english",
   async execute({ req, res }) {
     const query = req.query.prompt;
     const customInstruction = req.query.instruction || "\nProvide a direct and useful answer in English.";

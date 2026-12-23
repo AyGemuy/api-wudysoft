@@ -94,11 +94,8 @@ export default {
   name: "instagram-v1",
   aliases: [],
   description: "Instagram V1 (sumber: imginn.com)",
-  category: "stalker",
-  example: "/api/stalker/instagram/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/instagram/v1",
   async execute({ req, res }) {
     const { query, limit, type } = req.method === "POST" ? req.body : req.query;
     if (!query) {

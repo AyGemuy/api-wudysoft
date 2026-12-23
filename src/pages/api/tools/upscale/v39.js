@@ -129,11 +129,9 @@ export default {
   name: "upscale-v39",
   aliases: [],
   description: "Upscale V39 (sumber: wise-worlds-find.loca.lt)",
-  category: "tools",
-  example: "/api/tools/upscale/v39?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v39",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

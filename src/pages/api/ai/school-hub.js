@@ -110,11 +110,8 @@ export default {
   name: "school-hub",
   aliases: ["/api/ai/schoolhub"],
   description: "Schoolhub (sumber: skoleapi-py.midgardai.io)",
-  category: "ai",
-  example: "/api/ai/school-hub?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/school-hub",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

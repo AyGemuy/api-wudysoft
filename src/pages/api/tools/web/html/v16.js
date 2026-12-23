@@ -56,11 +56,8 @@ export default {
   name: "web-html-v16",
   aliases: [],
   description: "Web Html V16 (sumber: apivoid.com)",
-  category: "tools",
-  example: "/api/tools/web/html/v16?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/html/v16",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

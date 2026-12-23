@@ -227,13 +227,10 @@ export default {
   name: "apob",
   aliases: [],
   description: "Apob (sumber: app.apob.ai)",
-  category: "ai",
-  example: "/api/ai/apob?action=create",
   required: ["action"],
   optional: ["name", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/apob",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -8,12 +8,10 @@ export default {
   name: "chess",
   aliases: [],
   description: "Chess (sumber: chess.com)",
-  category: "game",
-  example: "/api/game/chess?action=test",
+  example: "?action=test",
   required: ["action"],
   optional: ["id", "from", "to", "fen", "promotion"],
   methods: ["GET", "POST"],
-  path: "/api/game/chess",
   async execute({ action, id, from, to, fen, promotion, req, res }) {
     const { method } = req;
 

@@ -91,11 +91,8 @@ export default {
   name: "deep-query",
   aliases: ["/api/ai/deepquery"],
   description: "Deepquery (sumber: exciting-deepquery.corp-exciting.workers.dev)",
-  category: "ai",
-  example: "/api/ai/deep-query?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deep-query",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

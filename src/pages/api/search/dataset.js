@@ -687,11 +687,8 @@ export default {
   name: "dataset",
   aliases: [],
   description: "Dataset (sumber: data.go.id)",
-  category: "search",
-  example: "/api/search/dataset?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/dataset",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

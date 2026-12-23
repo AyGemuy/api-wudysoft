@@ -44,11 +44,8 @@ export default {
   name: "hyper",
   aliases: [],
   description: "Hyper (sumber: compute.hyper.space)",
-  category: "ai",
-  example: "/api/ai/hyper?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/hyper",
   async execute({ req, res }) {
     const { prompt } = req.method === "POST" ? req.body : req.query;
     if (!prompt)

@@ -89,11 +89,8 @@ export default {
   name: "ssweb-v8",
   aliases: [],
   description: "Ssweb V8 (sumber: checkup.tools)",
-  category: "tools",
-  example: "/api/tools/ssweb/v8?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v8",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

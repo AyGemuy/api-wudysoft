@@ -449,13 +449,10 @@ export default {
   name: "yollo",
   aliases: [],
   description: "Yollo (sumber: yollo.ai)",
-  category: "ai",
-  example: "/api/ai/yollo?action=search",
   required: ["action"],
   optional: ["query", "prompt", "image", "media", "token", "taskId"],
   options: { action: ["search", "chat", "upload", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/yollo",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

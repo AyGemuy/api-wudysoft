@@ -106,13 +106,10 @@ export default {
   name: "v28",
   aliases: [],
   description: "V28 (sumber: tempmail.so)",
-  category: "mails",
-  example: "/api/mails/v28?action=create",
   required: ["action"],
   optional: ["session"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v28",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

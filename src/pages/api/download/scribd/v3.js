@@ -135,11 +135,8 @@ export default {
   name: "scribd-v3",
   aliases: [],
   description: "Scribd V3 (sumber: compress.menoap.info)",
-  category: "download",
-  example: "/api/download/scribd/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/scribd/v3",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

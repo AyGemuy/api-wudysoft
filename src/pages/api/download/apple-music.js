@@ -56,11 +56,8 @@ export default {
   name: "apple-music",
   aliases: ["/api/download/aaplemusic"],
   description: "Aaplemusic (sumber: aaplmusicdownloader.com)",
-  category: "download",
-  example: "/api/download/apple-music?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/apple-music",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

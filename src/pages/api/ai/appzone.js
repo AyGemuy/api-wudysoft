@@ -189,11 +189,8 @@ export default {
   name: "appzone",
   aliases: [],
   description: "Appzone (sumber: api.appzone.tech)",
-  category: "ai",
-  example: "/api/ai/appzone?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/appzone",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

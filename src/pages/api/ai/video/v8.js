@@ -129,13 +129,10 @@ export default {
   name: "video-v8",
   aliases: [],
   description: "Video V8 (sumber: veo5.org)",
-  category: "ai",
-  example: "/api/ai/video/v8?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v8",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

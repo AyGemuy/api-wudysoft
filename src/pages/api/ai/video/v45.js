@@ -448,13 +448,10 @@ export default {
   name: "video-v45",
   aliases: [],
   description: "Video V45 (sumber: soraaivideogenerator.org)",
-  category: "ai",
-  example: "/api/ai/video/v45?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id", "state"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v45",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

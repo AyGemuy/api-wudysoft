@@ -96,11 +96,8 @@ export default {
   name: "music-lyrics-v9",
   aliases: [],
   description: "Music Lyrics V9 (sumber: marketing-tools.aethera.ai)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v9?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v9",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt) {

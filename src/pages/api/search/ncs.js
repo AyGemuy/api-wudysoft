@@ -738,8 +738,6 @@ export default {
   name: "ncs",
   aliases: [],
   description: "Ncs (sumber: ncs.io)",
-  category: "search",
-  example: "/api/search/ncs?action=home",
   required: ["action"],
   optional: [
     "page",
@@ -760,7 +758,6 @@ export default {
     action: ["home", "search", "detail", "getDownloadInfo", "download", "completeScraping", "getGenres", "getMoods"],
   },
   methods: ["GET", "POST"],
-  path: "/api/search/ncs",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

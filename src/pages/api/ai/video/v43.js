@@ -236,13 +236,10 @@ export default {
   name: "video-v43",
   aliases: [],
   description: "Video V43 (sumber: magicaime.com)",
-  category: "ai",
-  example: "/api/ai/video/v43?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v43",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

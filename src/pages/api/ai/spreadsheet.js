@@ -190,11 +190,8 @@ export default {
   name: "spreadsheet",
   aliases: [],
   description: "Spreadsheet (sumber: playground.spreadsheetsai.app)",
-  category: "ai",
-  example: "/api/ai/spreadsheet?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/spreadsheet",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

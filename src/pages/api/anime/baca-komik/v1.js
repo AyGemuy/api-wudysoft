@@ -142,11 +142,8 @@ export default {
   name: "baca-komik-v1",
   aliases: [],
   description: "Baca Komik V1 (sumber: bacakomik.one)",
-  category: "anime",
-  example: "/api/anime/baca-komik/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/baca-komik/v1",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

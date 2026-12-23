@@ -149,14 +149,11 @@ class UnlimitedAI {
   }
 }
 export default {
-  name: "unlimitedai-chat",
+  name: "unlimited-ai-chat",
   aliases: [],
-  description: "Unlimitedai Chat (sumber: app.unlimitedai.chat)",
-  category: "ai",
-  example: "/api/ai/unlimitedai-chat?prompt=halo",
+  description: "Unlimited Ai Chat (sumber: app.unlimitedai.chat)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/unlimitedai-chat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

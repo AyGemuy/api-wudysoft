@@ -275,13 +275,10 @@ export default {
   name: "paste-v10",
   aliases: [],
   description: "Paste V10 (sumber: privatebin.net)",
-  category: "tools",
-  example: "/api/tools/paste/v10?action=create",
   required: ["action"],
   optional: ["content", "id", "key", "deleteToken"],
   options: { action: ["create", "read", "delete"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v10",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

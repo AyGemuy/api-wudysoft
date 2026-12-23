@@ -39,11 +39,8 @@ export default {
   name: "wallpaper-unsplash-v2",
   aliases: [],
   description: "Wallpaper Unsplash V2 (sumber: mockupbro.app)",
-  category: "search",
-  example: "/api/search/wallpaper/unsplash/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/unsplash/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

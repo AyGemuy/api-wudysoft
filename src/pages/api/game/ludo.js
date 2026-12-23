@@ -47,12 +47,9 @@ export default {
   name: "ludo",
   aliases: [],
   description: "Ludo (sumber: encrypted-tbn0.gstatic.com)",
-  category: "game",
-  example: "/api/game/ludo",
   required: [],
   optional: ["action", "id", "total", "player", "a", "b", "c", "d", "bg", "model", "type", "noimg"],
   methods: ["GET", "POST"],
-  path: "/api/game/ludo",
   async execute({ action, id, total, player, a, b, c, d, bg, model, type, noimg, req, res }) {
     await $db.open();
 

@@ -84,11 +84,8 @@ export default {
   name: "youtube-v64",
   aliases: [],
   description: "Youtube V64 (sumber: chordmini.me)",
-  category: "download",
-  example: "/api/download/youtube/v64?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v64",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

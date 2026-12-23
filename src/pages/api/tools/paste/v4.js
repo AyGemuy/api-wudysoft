@@ -3,11 +3,9 @@ export default {
   name: "paste-v4",
   aliases: [],
   description: "Paste V4 (sumber: paste.zone-xsec.com)",
-  category: "tools",
-  example: "/api/tools/paste/v4?data=test",
+  example: "?data=test",
   required: ["data"],
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v4",
   async execute({ req, res }) {
     const input = req.method === "POST" ? req.body : req.query;
     const { data, password = "", expired = "never", language = null, name = "" } = input;

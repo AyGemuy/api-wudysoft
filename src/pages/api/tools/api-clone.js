@@ -15,12 +15,9 @@ export default {
   name: "api-clone",
   aliases: [],
   description: "Endpoint Api Clone",
-  category: "tools",
-  example: "/api/tools/api-clone?apiUrl=https%3A%2F%2Fexample.com",
   required: ["apiUrl"],
   optional: ["api", "path"],
   methods: ["GET", "POST"],
-  path: "/api/tools/api-clone",
   async execute({ api = 1, path = "/ai/gemini", method = "get", req, res, ...queryParams }) {
     const isCustomDomain = typeof api === "string" && api.includes(".");
     const apiUrl = isCustomDomain ? api : apiDomains[parseInt(api, 10)];

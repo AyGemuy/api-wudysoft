@@ -32,11 +32,8 @@ export default {
   name: "simi-v1",
   aliases: [],
   description: "Simi V1 (sumber: api.simsimi.net)",
-  category: "fun",
-  example: "/api/fun/simi/v1?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/fun/simi/v1",
   async execute({ text, req, res }) {
     if (!text) {
       return res.status(400).json({

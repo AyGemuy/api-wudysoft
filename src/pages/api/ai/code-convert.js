@@ -251,11 +251,8 @@ export default {
   name: "code-convert",
   aliases: ["/api/ai/codeconvert"],
   description: "Codeconvert (sumber: codeconvert.ai)",
-  category: "ai",
-  example: "/api/ai/code-convert",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/code-convert",
   async execute({ req, res, ...params }) {
     const api = new CodeConvert();
     try {

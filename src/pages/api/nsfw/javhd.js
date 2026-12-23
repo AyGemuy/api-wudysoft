@@ -75,13 +75,10 @@ export default {
   name: "javhd",
   aliases: [],
   description: "Javhd (sumber: javhd.com)",
-  category: "nsfw",
-  example: "/api/nsfw/javhd?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/javhd",
   async execute({ action, query, url, req, res }) {
     if (!action)
       return res.status(400).json({

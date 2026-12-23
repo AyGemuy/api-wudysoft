@@ -351,13 +351,10 @@ export default {
   name: "soul-scans",
   aliases: ["/api/anime/soulscans"],
   description: "Soulscans (sumber: soulscans.my.id)",
-  category: "anime",
-  example: "/api/anime/soul-scans?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/soul-scans",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

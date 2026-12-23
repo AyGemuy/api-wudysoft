@@ -3,12 +3,10 @@ export default {
   name: "gptpic",
   aliases: [],
   description: "Gptpic (sumber: chat-gpt.pictures)",
-  category: "gpt",
-  example: "/api/gpt/gptpic?captionInput=test",
+  example: "?captionInput=test",
   required: ["captionInput"],
   optional: ["captionModel"],
   methods: ["GET", "POST"],
-  path: "/api/gpt/gptpic",
   async execute({ prompt: captionInput, captionModel = "default", req, res }) {
     if (!captionInput) {
       return res.status(400).json({

@@ -92,11 +92,8 @@ export default {
   name: "brat-video",
   aliases: [],
   description: "Brat Video (sumber: skyzxu-brat.hf.space)",
-  category: "maker",
-  example: "/api/maker/brat/video",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/brat/video",
   async execute({ req, res }) {
     try {
       const { text, host } = req.method === "GET" ? req.query : req.body;

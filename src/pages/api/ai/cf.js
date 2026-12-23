@@ -43,12 +43,9 @@ export default {
   name: "cf",
   aliases: [],
   description: "Cf (sumber: srv.apis)",
-  category: "ai",
-  example: "/api/ai/cf",
   required: [],
   optional: ["prompt", "messages"],
   methods: ["GET", "POST"],
-  path: "/api/ai/cf",
   async execute({ prompt, messages, req, res }) {
     const aiCloudflare = new AiCloudflare();
     const userPrompt = prompt || "Halo, saya membutuhkan bantuan.";

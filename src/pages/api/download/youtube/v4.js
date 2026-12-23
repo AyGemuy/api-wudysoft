@@ -114,11 +114,8 @@ export default {
   name: "youtube-v4",
   aliases: [],
   description: "Youtube V4 (sumber: qdownloader.cc)",
-  category: "download",
-  example: "/api/download/youtube/v4?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v4",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

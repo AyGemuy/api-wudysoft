@@ -429,11 +429,8 @@ export default {
   name: "txt2img-zmo",
   aliases: [],
   description: "Txt2img Zmo (sumber: web-backend-prod.zmo.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/zmo?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/zmo",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

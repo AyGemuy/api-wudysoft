@@ -161,13 +161,10 @@ export default {
   name: "music-v27",
   aliases: [],
   description: "Music V27 (sumber: musicmakerai.net)",
-  category: "ai",
-  example: "/api/ai/music/v27?action=generate",
   required: ["action"],
   optional: ["lyrics", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v27",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

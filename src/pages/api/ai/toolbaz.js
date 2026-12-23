@@ -248,13 +248,10 @@ export default {
   name: "toolbaz",
   aliases: [],
   description: "Toolbaz (sumber: toolbaz.com)",
-  category: "ai",
-  example: "/api/ai/toolbaz",
   required: [],
   optional: ["action", "prompt"],
   options: { action: ["chat", "model"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/toolbaz",
   async execute({ action, req, res, ...params }) {
     const toolbaz = new ToolbazAI();
     try {

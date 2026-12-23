@@ -49,11 +49,8 @@ export default {
   name: "copilot-2-trip",
   aliases: ["/api/ai/copilot2trip"],
   description: "Copilot2trip (sumber: copilot2trip.com)",
-  category: "ai",
-  example: "/api/ai/copilot-2-trip?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/copilot-2-trip",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

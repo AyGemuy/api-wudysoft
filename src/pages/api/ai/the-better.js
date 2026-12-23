@@ -443,13 +443,10 @@ export default {
   name: "the-better",
   aliases: ["/api/ai/thebetter"],
   description: "Thebetter (sumber: api.thebetter.ai)",
-  category: "ai",
-  example: "/api/ai/the-better?action=templates",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["templates", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/the-better",
   async execute({ action, req, res, ...params }) {
     const validActions = ["templates", "generate"];
     const validModes = ["enhance", "colorize", "descratch", "restore", "face-swapper", "chat-edit"];

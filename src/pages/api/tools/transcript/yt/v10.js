@@ -167,11 +167,8 @@ export default {
   name: "transcript-yt-v10",
   aliases: [],
   description: "Transcript Yt V10 (sumber: youtube-transcript.io)",
-  category: "tools",
-  example: "/api/tools/transcript/yt/v10?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcript/yt/v10",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

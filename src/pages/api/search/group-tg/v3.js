@@ -226,11 +226,8 @@ export default {
   name: "group-tg-v3",
   aliases: [],
   description: "Group Tg V3 (sumber: tgstat.com)",
-  category: "search",
-  example: "/api/search/group-tg/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-tg/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

@@ -21,12 +21,9 @@ export default {
   name: "paste-v1",
   aliases: [],
   description: "Endpoint Paste V1",
-  category: "tools",
-  example: "/api/tools/paste/v1",
   required: [],
   optional: ["page", "limit", "q"],
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v1",
   async execute({ req, res }) {
     try {
       await $db.open();

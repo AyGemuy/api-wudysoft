@@ -648,13 +648,10 @@ export default {
   name: "pixara",
   aliases: [],
   description: "Pixara (sumber: app.pixara.ai)",
-  category: "ai",
-  example: "/api/ai/pixara?action=models",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["models", "txt2img", "txt2vid", "img2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pixara",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

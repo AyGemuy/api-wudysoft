@@ -248,13 +248,10 @@ export default {
   name: "indo-porn",
   aliases: ["/api/nsfw/indoporn"],
   description: "Indoporn (sumber: indoporn.mobi)",
-  category: "nsfw",
-  example: "/api/nsfw/indo-porn?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/indo-porn",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

@@ -241,13 +241,10 @@ export default {
   name: "txt2img-gen-v27",
   aliases: [],
   description: "Txt2img Gen V27 (sumber: aimage.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v27?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v27",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

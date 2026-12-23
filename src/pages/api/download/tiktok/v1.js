@@ -126,11 +126,8 @@ export default {
   name: "tiktok-v1",
   aliases: [],
   description: "Tiktok V1 (sumber: lovetik.com)",
-  category: "download",
-  example: "/api/download/tiktok/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v1",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

@@ -214,14 +214,12 @@ export default {
   name: "yotomp3",
   aliases: ["/api/downloader/yotomp3","/api/downloader/yt2mp3","/api/downloader/ytmp3_v2"],
   description: "YouTube to MP3 192kbps + Cover Art (sumber: yotomp3.com)",
-  category: "download",
-  example: "/api/download/youtube/v80?action=convert&url=https://youtu.be/dQw4w9WgXcQ",
+  example: "?action=convert&url=https://youtu.be/dQw4w9WgXcQ",
   required: ["url"],
   options: {
     action: ["convert", "info"],
   },
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v80",
   async execute({ action = "convert", req, res, ...params }) {
     const valid = ["convert", "info"];
     const api = new YotoMp3({

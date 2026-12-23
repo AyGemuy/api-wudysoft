@@ -29,11 +29,8 @@ export default {
   name: "tiktok-v12",
   aliases: [],
   description: "Tiktok V12 (sumber: tikcdn.live)",
-  category: "download",
-  example: "/api/download/tiktok/v12",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/tiktok/v12",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

@@ -102,11 +102,8 @@ export default {
   name: "v2",
   aliases: [],
   description: "V2 (sumber: upulsa.com)",
-  category: "top-up",
-  example: "/api/top-up/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/top-up/v2",
   async execute({ req, res }) {
     const { action, ...body } = req.method === "POST" ? req.body : req.query;
     const api = new UpulsaService();

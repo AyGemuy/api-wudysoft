@@ -905,11 +905,8 @@ export default {
   name: "imgedit",
   aliases: [],
   description: "Imgedit (sumber: imgedit.ai)",
-  category: "tools",
-  example: "/api/tools/imgedit",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/imgedit",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "POST" ? req.body : req.query;
     const imgEdit = new ImgEditAI();

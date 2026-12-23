@@ -111,13 +111,10 @@ export default {
   name: "cek-resi-v16",
   aliases: [],
   description: "Cek Resi V16 (sumber: resi.idm.web.id)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v16",
   required: [],
   optional: ["action", "resi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v16",
   async execute({ action, req, res, ...params }) {
     const api = new ResiApi();
     try {

@@ -71,11 +71,8 @@ export default {
   name: "kumparan",
   aliases: [],
   description: "Kumparan (sumber: m.kumparan.com)",
-  category: "news",
-  example: "/api/news/kumparan",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/kumparan",
   async execute({ req, res, ...params }) {
     try {
       const scraper = new Kumparan();

@@ -2,11 +2,8 @@ export default {
   name: "tebak-kalimat",
   aliases: [],
   description: "Tebak Kalimat (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/tebak-kalimat",
   required: [],
   methods: ["GET"],
-  path: "/api/game/tebak-kalimat",
   async execute({ req, res }) {
     try {
       const src = await (

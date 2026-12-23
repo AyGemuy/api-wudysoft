@@ -799,11 +799,8 @@ export default {
   name: "multi-chats",
   aliases: ["/api/ai/multichats"],
   description: "Multichats (sumber: multichats.ai)",
-  category: "ai",
-  example: "/api/ai/multi-chats?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/multi-chats",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

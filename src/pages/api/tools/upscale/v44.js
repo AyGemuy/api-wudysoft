@@ -141,11 +141,9 @@ export default {
   name: "upscale-v44",
   aliases: [],
   description: "Upscale V44 (sumber: ai-services.visual-paradigm.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v44?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v44",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

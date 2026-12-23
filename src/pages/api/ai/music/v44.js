@@ -390,13 +390,10 @@ export default {
   name: "music-v44",
   aliases: [],
   description: "Music V44 (sumber: shipnewoo.vercel.app)",
-  category: "ai",
-  example: "/api/ai/music/v44?action=chat",
   required: ["action"],
   optional: ["prompt", "state", "id"],
   options: { action: ["chat", "info", "create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v44",
   async execute({ action, req, res, ...params }) {
     const validActions = ["chat", "info", "create", "status"];
     if (!action) {

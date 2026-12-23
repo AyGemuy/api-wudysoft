@@ -28,11 +28,8 @@ export default {
   name: "all-v22",
   aliases: [],
   description: "All V22 (sumber: python-magicslides-tools-api.onrender.com)",
-  category: "download",
-  example: "/api/download/all/v22",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v22",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

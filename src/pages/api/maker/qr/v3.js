@@ -65,11 +65,8 @@ export default {
   name: "qr-v3",
   aliases: [],
   description: "Qr V3 (sumber: qrcode.tec-it.com)",
-  category: "maker",
-  example: "/api/maker/qr/v3",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/qr/v3",
   async execute({ req, res }) {
     try {
       const qrCodeGenerator = new QrCodeGenerator();

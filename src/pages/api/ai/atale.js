@@ -444,13 +444,10 @@ export default {
   name: "atale",
   aliases: [],
   description: "Atale (sumber: atale.ai)",
-  category: "ai",
-  example: "/api/ai/atale?action=home",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["home", "search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/atale",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "chat"];
     if (!action) {

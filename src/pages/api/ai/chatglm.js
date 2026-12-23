@@ -503,13 +503,10 @@ export default {
   name: "chatglm",
   aliases: [],
   description: "Chatglm (sumber: chatglm.cn)",
-  category: "ai",
-  example: "/api/ai/chatglm?action=chat",
   required: ["action"],
   optional: ["prompt", "messages", "state", "assistant_id"],
   options: { action: ["chat", "search", "info", "register"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/chatglm",
   async execute({ action, req, res, ...params }) {
     const validActions = ["chat", "search", "info", "register"];
     if (!action) {

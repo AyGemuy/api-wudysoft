@@ -697,11 +697,8 @@ export default {
   name: "photo-gpt",
   aliases: ["/api/ai/photogpt"],
   description: "Photogpt (sumber: photogpt.io)",
-  category: "ai",
-  example: "/api/ai/photo-gpt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/photo-gpt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

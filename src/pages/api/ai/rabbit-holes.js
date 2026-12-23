@@ -54,11 +54,8 @@ export default {
   name: "rabbit-holes",
   aliases: ["/api/ai/rabbitholes"],
   description: "Rabbitholes (sumber: rabbitholes.dojoma.ai)",
-  category: "ai",
-  example: "/api/ai/rabbit-holes?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/rabbit-holes",
   async execute({ req, res, ...params }) {
     if (!params.prompt)
       return res.status(400).json({

@@ -611,8 +611,6 @@ export default {
   name: "riafy",
   aliases: [],
   description: "Riafy (sumber: us-central1-riafycloudfunction.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/riafy?action=get_styles",
   required: ["action"],
   optional: ["prompt", "image", "image1", "image2", "encrypted_payload"],
   options: {
@@ -630,7 +628,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/riafy",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

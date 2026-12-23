@@ -530,12 +530,9 @@ export default {
   name: "luzia",
   aliases: [],
   description: "Luzia (sumber: luzia-api.thewordlab.net)",
-  category: "ai",
-  example: "/api/ai/luzia?action=chat",
   required: ["action"],
   options: { action: ["chat", "characters", "character", "guest", "upload"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/luzia",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

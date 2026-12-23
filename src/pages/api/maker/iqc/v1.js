@@ -127,11 +127,8 @@ export default {
   name: "iqc-v1",
   aliases: [],
   description: "Iqc V1 (sumber: anabot.my.id)",
-  category: "maker",
-  example: "/api/maker/iqc/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/iqc/v1",
   async execute({ req, res, ...params }) {
     const api = new IQCGenerator();
     try {

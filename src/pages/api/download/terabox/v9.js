@@ -58,11 +58,8 @@ export default {
   name: "terabox-v9",
   aliases: [],
   description: "Terabox V9 (sumber: terabox-url-fixer.mohdamir7505.workers.dev)",
-  category: "download",
-  example: "/api/download/terabox/v9?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/terabox/v9",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

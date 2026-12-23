@@ -158,13 +158,10 @@ export default {
   name: "kiryuu-v2",
   aliases: [],
   description: "Kiryuu V2 (sumber: kiryuu01.com)",
-  category: "anime",
-  example: "/api/anime/kiryuu/v2",
   required: [],
   optional: ["action", "url", "query"],
   options: { action: ["latest", "detail", "search", "popular", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/kiryuu/v2",
   async execute({ action, url, query, req, res }) {
     const mangaService = new MangaService();
     try {

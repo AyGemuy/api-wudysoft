@@ -168,11 +168,8 @@ export default {
   name: "earkick",
   aliases: [],
   description: "Earkick (sumber: ml-demo.earkick.com)",
-  category: "ai",
-  example: "/api/ai/earkick?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/earkick",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

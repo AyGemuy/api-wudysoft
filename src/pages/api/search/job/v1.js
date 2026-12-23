@@ -269,13 +269,10 @@ export default {
   name: "job-v1",
   aliases: [],
   description: "Job V1 (sumber: id.jobstreet.com)",
-  category: "search",
-  example: "/api/search/job/v1?action=search",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/job/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

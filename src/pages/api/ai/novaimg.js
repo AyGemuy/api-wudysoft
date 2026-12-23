@@ -176,11 +176,8 @@ export default {
   name: "novaimg",
   aliases: [],
   description: "Novaimg (sumber: api.novaimg.io)",
-  category: "ai",
-  example: "/api/ai/novaimg",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/novaimg",
   async execute({ req, res, ...params }) {
     const api = new NovaImg();
     try {

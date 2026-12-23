@@ -76,13 +76,10 @@ export default {
   name: "music-v6",
   aliases: [],
   description: "Music V6 (sumber: aimusicgen.ai)",
-  category: "ai",
-  example: "/api/ai/music/v6",
   required: [],
   optional: ["action"],
   options: { action: ["create", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v6",
   async execute({ action, req, res, ...params }) {
     const musicGen = new AiMusicGen();
     switch (action) {

@@ -218,11 +218,9 @@ export default {
   name: "tiktok-v9",
   aliases: [],
   description: "Tiktok V9 (sumber: finder.tikmatrix.com)",
-  category: "stalker",
-  example: "/api/stalker/tiktok/v9?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/tiktok/v9",
   async execute({ req, res, ...params }) {
     if (!params.username) {
       return res.status(400).json({

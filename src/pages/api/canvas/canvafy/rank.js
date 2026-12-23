@@ -82,11 +82,8 @@ export default {
   name: "canvafy-rank",
   aliases: [],
   description: "Endpoint Canvafy Rank",
-  category: "canvas",
-  example: "/api/canvas/canvafy/rank",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/rank",
   async execute({ req, res }) {
     const rankGenerator = new RankImageGenerator();
     try {

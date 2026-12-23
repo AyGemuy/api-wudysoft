@@ -4,11 +4,8 @@ export default {
   name: "story-set",
   aliases: ["/api/search/storyset"],
   description: "Storyset (sumber: storyset.com)",
-  category: "search",
-  example: "/api/search/story-set?q=halo",
   required: ["q"],
   methods: ["GET", "POST"],
-  path: "/api/search/story-set",
   async execute({ query: q, req, res }) {
     if (!q) {
       return res.status(400).json({

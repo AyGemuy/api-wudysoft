@@ -280,11 +280,8 @@ export default {
   name: "youtube-v79",
   aliases: [],
   description: "Youtube V79 (sumber: i.ytimg.com)",
-  category: "download",
-  example: "/api/download/youtube/v79?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v79",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

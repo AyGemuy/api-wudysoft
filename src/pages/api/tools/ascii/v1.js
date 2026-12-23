@@ -140,11 +140,9 @@ export default {
   name: "ascii-v1",
   aliases: [],
   description: "Ascii V1 (sumber: ascii-art-generator.org)",
-  category: "tools",
-  example: "/api/tools/ascii/v1?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ascii/v1",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

@@ -593,13 +593,10 @@ export default {
   name: "felo",
   aliases: [],
   description: "Felo (sumber: felo.ai)",
-  category: "search",
-  example: "/api/search/felo?action=chat",
   required: ["action"],
   optional: ["query"],
   options: { action: ["chat", "models"] },
   methods: ["GET", "POST"],
-  path: "/api/search/felo",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

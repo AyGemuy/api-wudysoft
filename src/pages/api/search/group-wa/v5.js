@@ -94,11 +94,8 @@ export default {
   name: "group-wa-v5",
   aliases: [],
   description: "Group Wa V5 (sumber: whtsgrouplink.org)",
-  category: "search",
-  example: "/api/search/group-wa/v5?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-wa/v5",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

@@ -86,11 +86,8 @@ export default {
   name: "all-v23",
   aliases: [],
   description: "All V23 (sumber: j2download.com)",
-  category: "download",
-  example: "/api/download/all/v23?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v23",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

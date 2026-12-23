@@ -130,12 +130,9 @@ export default {
   name: "v42",
   aliases: [],
   description: "V42 (sumber: ryzenmail.com)",
-  category: "mails",
-  example: "/api/mails/v42?action=create",
   required: ["action"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v42",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

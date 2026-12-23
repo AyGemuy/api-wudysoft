@@ -223,11 +223,8 @@ export default {
   name: "liner",
   aliases: [],
   description: "Liner (sumber: app.liner.com)",
-  category: "ai",
-  example: "/api/ai/liner?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/liner",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

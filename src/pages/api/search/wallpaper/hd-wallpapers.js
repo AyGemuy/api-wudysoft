@@ -333,16 +333,13 @@ class HDWallpapersIN {
   }
 }
 export default {
-  name: "wallpaper-hdwallpapers",
+  name: "wallpaper-hd-wallpapers",
   aliases: ["/api/search/wallpaper/hdwallpapers"],
-  description: "Wallpaper Hdwallpapers (sumber: hdwallpapers.in)",
-  category: "search",
-  example: "/api/search/wallpaper/hd-wallpapers?action=search",
+  description: "Wallpaper Hd Wallpapers (sumber: hdwallpapers.in)",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "latest", "detail", "download", "categories"] },
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/hd-wallpapers",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

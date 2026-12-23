@@ -45,11 +45,8 @@ export default {
   name: "web-down4ever",
   aliases: [],
   description: "Web Down4ever (sumber: downforeveryoneorjustme.com)",
-  category: "tools",
-  example: "/api/tools/web/down4ever",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/down4ever",
   async execute({ req, res }) {
     try {
       const { url: link } = req.method === "GET" ? req.query : req.body;

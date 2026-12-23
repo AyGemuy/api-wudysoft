@@ -108,12 +108,9 @@ export default {
   name: "turbo-chat",
   aliases: ["/api/ai/turbochat"],
   description: "Turbochat (sumber: theturbochat.com)",
-  category: "ai",
-  example: "/api/ai/turbo-chat?prompt=halo",
   required: ["prompt"],
   optional: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/ai/turbo-chat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

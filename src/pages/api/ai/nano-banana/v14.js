@@ -446,13 +446,10 @@ export default {
   name: "nano-banana-v14",
   aliases: [],
   description: "Nano Banana V14 (sumber: banana-ai.art)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v14?action=register",
   required: ["action"],
   optional: ["imageUrl", "key", "task_id"],
   options: { action: ["register", "generate", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v14",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

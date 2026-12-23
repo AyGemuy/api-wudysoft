@@ -86,13 +86,10 @@ export default {
   name: "braille-v2",
   aliases: [],
   description: "Braille V2 (sumber: api.openl.io)",
-  category: "tools",
-  example: "/api/tools/braille/v2",
   required: [],
   optional: ["action", "text", "url"],
   options: { action: ["text", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/braille/v2",
   async execute({ action, req, res, ...params }) {
     const openL = new OpenLTranslate();
     try {

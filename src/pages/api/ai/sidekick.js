@@ -157,11 +157,8 @@ export default {
   name: "sidekick",
   aliases: [],
   description: "Sidekick (sumber: gptsidekick.ai)",
-  category: "ai",
-  example: "/api/ai/sidekick?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/sidekick",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -25,11 +25,8 @@ export default {
   name: "hari-libur-v3",
   aliases: [],
   description: "Hari Libur V3 (sumber: onlinealarmkur.com)",
-  category: "info",
-  example: "/api/info/hari-libur/v3",
   required: [],
   methods: ["GET"],
-  path: "/api/info/hari-libur/v3",
   async execute({ req, res }) {
     try {
       const holidays = await Calendar();

@@ -502,8 +502,6 @@ export default {
   name: "vora-toon",
   aliases: ["/api/anime/voratoon"],
   description: "Voratoon (sumber: api.voratoon.com)",
-  category: "anime",
-  example: "/api/anime/vora-toon?action=series",
   required: ["action"],
   optional: [
     "title",
@@ -544,7 +542,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/vora-toon",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "series",

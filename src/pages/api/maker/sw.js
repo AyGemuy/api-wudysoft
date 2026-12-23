@@ -22,11 +22,8 @@ export default {
   name: "sw",
   aliases: [],
   description: "Sw (sumber: ruloaooa-swgen.hf.space)",
-  category: "maker",
-  example: "/api/maker/sw",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/sw",
   async execute({ req, res }) {
     if (req.method === "GET") {
       const { profileImage, mainImage, caption, views } = req.method === "GET" ? req.query : req.body;

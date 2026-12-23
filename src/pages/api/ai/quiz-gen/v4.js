@@ -189,11 +189,8 @@ export default {
   name: "quiz-gen-v4",
   aliases: [],
   description: "Quiz Gen V4 (sumber: acequiz.ai)",
-  category: "ai",
-  example: "/api/ai/quiz-gen/v4?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/quiz-gen/v4",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

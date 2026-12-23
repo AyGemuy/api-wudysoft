@@ -185,11 +185,8 @@ export default {
   name: "image-undress-v5",
   aliases: [],
   description: "Image Undress V5 (sumber: api.undresswith.ai)",
-  category: "ai",
-  example: "/api/ai/image/undress/v5?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/undress/v5",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

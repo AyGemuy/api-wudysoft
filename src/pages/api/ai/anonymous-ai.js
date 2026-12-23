@@ -315,11 +315,8 @@ export default {
   name: "anonymous-ai",
   aliases: ["/api/ai/anonymousai"],
   description: "Anonymousai (sumber: freeanonymousai.com)",
-  category: "ai",
-  example: "/api/ai/anonymous-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/anonymous-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

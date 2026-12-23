@@ -167,13 +167,10 @@ export default {
   name: "tts-v27",
   aliases: ["/api/misc/tts/v27"],
   description: "Tts V27 (sumber: skytnt-moe-tts.hf.space)",
-  category: "sound",
-  example: "/api/sound/tts/v27?action=generate",
   required: ["action"],
   optional: ["text"],
   options: { action: ["generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v27",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

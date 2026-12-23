@@ -215,12 +215,9 @@ export default {
   name: "img2pdf-v3",
   aliases: [],
   description: "Img2pdf V3 (sumber: imagetopdf.com)",
-  category: "tools",
-  example: "/api/tools/img2pdf/v3",
   required: [],
   optional: ["images"],
   methods: ["GET", "POST"],
-  path: "/api/tools/img2pdf/v3",
   async execute({ req, res }) {
     let imageUrls;
     if (req.method === "GET") {

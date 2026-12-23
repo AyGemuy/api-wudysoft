@@ -61,12 +61,9 @@ export default {
   name: "apkdone",
   aliases: [],
   description: "Apkdone (sumber: apkdone.mobi)",
-  category: "apps",
-  example: "/api/apps/apkdone",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apkdone",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

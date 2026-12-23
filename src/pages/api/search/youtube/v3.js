@@ -3,12 +3,9 @@ export default {
   name: "youtube-v3",
   aliases: [],
   description: "Endpoint Youtube V3",
-  category: "search",
-  example: "/api/search/youtube/v3",
   required: [],
   optional: ["query", "limit"],
   methods: ["GET", "POST"],
-  path: "/api/search/youtube/v3",
   async execute({ query, limit, req, res }) {
     const searchQuery = encodeURIComponent(query || "Hello");
     const searchLimit = limit ? parseInt(limit) : 5;

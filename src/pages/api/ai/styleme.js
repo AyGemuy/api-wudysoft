@@ -403,15 +403,12 @@ export default {
   name: "styleme",
   aliases: [],
   description: "Styleme (sumber: interface.stylemeapp.net)",
-  category: "ai",
-  example: "/api/ai/styleme?action=categories",
   required: ["action"],
   optional: ["image", "productId"],
   options: {
     action: ["categories", "home", "product_search", "category_product", "product_detail", "products", "generate"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/styleme",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

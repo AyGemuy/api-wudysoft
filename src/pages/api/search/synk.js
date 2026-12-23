@@ -114,11 +114,8 @@ export default {
   name: "synk",
   aliases: [],
   description: "Synk (sumber: snyk.io)",
-  category: "search",
-  example: "/api/search/synk",
   required: [],
   methods: ["GET"],
-  path: "/api/search/synk",
   async execute({ req, res }) {
     const { action, query, url, source } = req.query;
     const scraper = new SynkScraper(source || "npm");

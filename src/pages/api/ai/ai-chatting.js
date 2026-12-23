@@ -4,11 +4,8 @@ export default {
   name: "ai-chatting",
   aliases: ["/api/ai/aichatting"],
   description: "Aichatting (sumber: aichatting.net)",
-  category: "ai",
-  example: "/api/ai/ai-chatting",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-chatting",
   async execute({ req, res }) {
     try {
       const { query } = req.method === "GET" ? req.query : req.body;

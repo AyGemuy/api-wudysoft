@@ -44,13 +44,10 @@ export default {
   name: "kieai",
   aliases: [],
   description: "Kieai (sumber: kieai.erweima.ai)",
-  category: "ai",
-  example: "/api/ai/kieai?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/kieai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

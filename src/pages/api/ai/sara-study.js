@@ -72,13 +72,10 @@ export default {
   name: "sara-study",
   aliases: [],
   description: "Sara Study (sumber: sara.study)",
-  category: "ai",
-  example: "/api/ai/sara-study",
   required: [],
   optional: ["action", "question", "img"],
   options: { action: ["chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/sara-study",
   async execute({ action, question, img, req, res }) {
     try {
       switch (action) {

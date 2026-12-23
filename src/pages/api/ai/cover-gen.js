@@ -154,11 +154,8 @@ export default {
   name: "cover-gen",
   aliases: ["/api/ai/covergen"],
   description: "Covergen (sumber: covergen.pro)",
-  category: "ai",
-  example: "/api/ai/cover-gen?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/cover-gen",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

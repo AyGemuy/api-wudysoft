@@ -243,13 +243,10 @@ export default {
   name: "tnaflix",
   aliases: [],
   description: "Tnaflix (sumber: tnaflix.com)",
-  category: "nsfw",
-  example: "/api/nsfw/tnaflix?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "home"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/tnaflix",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -95,11 +95,8 @@ export default {
   name: "txt2img-pixai",
   aliases: [],
   description: "Txt2img Pixai (sumber: api.pixai.art)",
-  category: "ai",
-  example: "/api/ai/txt2img/pixai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/pixai",
   async execute({ req, res }) {
     if (req.method === "GET" || req.method === "POST") {
       const { prompt: text, image = 0, isNsfw = false } = req.method === "GET" ? req.query : req.body;

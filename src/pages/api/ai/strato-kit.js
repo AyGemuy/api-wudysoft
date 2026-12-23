@@ -93,12 +93,9 @@ export default {
   name: "strato-kit",
   aliases: ["/api/ai/stratokit"],
   description: "Stratokit (sumber: stratokit-app.pages.dev)",
-  category: "ai",
-  example: "/api/ai/strato-kit",
   required: [],
   optional: ["action", "prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/strato-kit",
   async execute({ action, prompt, req, res }) {
     const stratokitApi = new StratokitAPI("https://stratokit-app.pages.dev");
     try {

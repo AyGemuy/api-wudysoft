@@ -165,11 +165,8 @@ export default {
   name: "nhentai-v1",
   aliases: [],
   description: "Nhentai V1 (sumber: faceb.com)",
-  category: "download",
-  example: "/api/download/nhentai/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/nhentai/v1",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

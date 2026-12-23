@@ -300,13 +300,10 @@ export default {
   name: "nova-ai",
   aliases: [],
   description: "Nova Ai (sumber: aichat-silence-fedf.malika-zahrane-1958.workers.dev)",
-  category: "ai",
-  example: "/api/ai/nova-ai?action=models",
   required: ["action"],
   optional: ["prompt", "messages"],
   options: { action: ["models", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nova-ai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "chat"];
     if (!action) {

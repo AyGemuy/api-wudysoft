@@ -87,11 +87,8 @@ export default {
   name: "itch-v1",
   aliases: [],
   description: "Itch V1 (sumber: itch.io)",
-  category: "search",
-  example: "/api/search/itch/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/itch/v1",
   async execute({ req, res }) {
     const scraper = new ItchIoScraper();
     const { method } = req;

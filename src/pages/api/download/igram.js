@@ -117,11 +117,8 @@ export default {
   name: "igram",
   aliases: [],
   description: "Igram (sumber: igram.world)",
-  category: "download",
-  example: "/api/download/igram?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/igram",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

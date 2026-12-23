@@ -233,11 +233,9 @@ export default {
   name: "web-host-v1",
   aliases: [],
   description: "Web Host V1 (sumber: pages.edgeone.ai)",
-  category: "tools",
-  example: "/api/tools/web/host/v1?html=test",
+  example: "?html=test",
   required: ["html"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/host/v1",
   async execute({ req, res, ...params }) {
     if (!params.html) {
       return res.status(400).json({

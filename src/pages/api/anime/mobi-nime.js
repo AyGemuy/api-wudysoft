@@ -161,13 +161,10 @@ export default {
   name: "mobi-nime",
   aliases: ["/api/anime/mobinime"],
   description: "Mobinime (sumber: air.vunime.my.id)",
-  category: "anime",
-  example: "/api/anime/mobi-nime?action=home",
   required: ["action"],
   optional: ["query", "id", "anime_id", "episode_id"],
   options: { action: ["home", "list", "genres", "search", "detail", "stream"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/mobi-nime",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "list", "genres", "search", "detail", "stream"];
     if (!action) {

@@ -137,11 +137,8 @@ export default {
   name: "brainrot-v1",
   aliases: [],
   description: "Brainrot V1 (sumber: iquizbrainrot.unitedstatesjobs.online)",
-  category: "game",
-  example: "/api/game/brainrot/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/brainrot/v1",
   async execute({ req, res, ...params }) {
     const api = new QuizAPI();
     try {

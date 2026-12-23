@@ -481,13 +481,10 @@ export default {
   name: "aimage",
   aliases: [],
   description: "Aimage (sumber: aimage.ai)",
-  category: "ai",
-  example: "/api/ai/aimage?action=register",
   required: ["action"],
   optional: ["email", "password", "prompt", "task_id", "key"],
   options: { action: ["register", "login", "generate", "status", "list_key", "del_key", "user_info"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/aimage",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

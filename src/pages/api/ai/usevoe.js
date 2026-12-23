@@ -305,13 +305,10 @@ export default {
   name: "usevoe",
   aliases: [],
   description: "Usevoe (sumber: usevoe.com)",
-  category: "ai",
-  example: "/api/ai/usevoe?action=text_to_prompt",
   required: ["action"],
   optional: ["prompt", "topic", "task_id"],
   options: { action: ["text_to_prompt", "random_lyrics", "txt2music", "txt2img", "gen_lyrics", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/usevoe",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

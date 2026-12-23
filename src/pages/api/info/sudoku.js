@@ -93,13 +93,10 @@ export default {
   name: "sudoku",
   aliases: [],
   description: "Sudoku (sumber: sudokusolver.app)",
-  category: "info",
-  example: "/api/info/sudoku",
   required: [],
   optional: ["action", "difficulty", "values"],
   options: { action: ["create", "set", "analyze", "hint"] },
   methods: ["GET", "POST"],
-  path: "/api/info/sudoku",
   async execute({ action, difficulty, values, req, res }) {
     const solver = new SudokuSolver();
     try {

@@ -113,11 +113,9 @@ export default {
   name: "compiler-v8",
   aliases: [],
   description: "Endpoint Compiler V8",
-  category: "tools",
-  example: "/api/tools/compiler/v8?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/compiler/v8",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

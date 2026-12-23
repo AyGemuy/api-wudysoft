@@ -61,11 +61,8 @@ export default {
   name: "ssweb-v19",
   aliases: [],
   description: "Ssweb V19 (sumber: toolsura.com)",
-  category: "tools",
-  example: "/api/tools/ssweb/v19?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v19",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -76,11 +76,8 @@ export default {
   name: "flowith",
   aliases: [],
   description: "Flowith (sumber: edge.flowith.net)",
-  category: "ai",
-  example: "/api/ai/flowith?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/flowith",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

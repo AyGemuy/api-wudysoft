@@ -2,11 +2,8 @@ export default {
   name: "tebakan",
   aliases: [],
   description: "Tebakan (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/tebakan",
   required: [],
   methods: ["GET"],
-  path: "/api/game/tebakan",
   async execute({ req, res }) {
     try {
       const src = await (

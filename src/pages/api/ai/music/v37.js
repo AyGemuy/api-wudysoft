@@ -2328,8 +2328,6 @@ export default {
   name: "music-v37",
   aliases: [],
   description: "Music V37 (sumber: be.songgpt.com)",
-  category: "ai",
-  example: "/api/ai/music/v37?action=app_config",
   required: ["action"],
   optional: [
     "token",
@@ -2372,7 +2370,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v37",
   async execute({ action, token, req, res, ...params }) {
     const validActions = [
       "app_config",

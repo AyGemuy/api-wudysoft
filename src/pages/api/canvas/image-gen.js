@@ -109,11 +109,8 @@ export default {
   name: "image-gen",
   aliases: ["/api/canvas/imagegen"],
   description: "Imagegen (sumber: nekobot.xyz)",
-  category: "canvas",
-  example: "/api/canvas/image-gen",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/image-gen",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

@@ -118,11 +118,8 @@ export default {
   name: "instagram-v7",
   aliases: [],
   description: "Instagram V7 (sumber: instaanalyzer.com)",
-  category: "stalker",
-  example: "/api/stalker/instagram/v7?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/instagram/v7",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

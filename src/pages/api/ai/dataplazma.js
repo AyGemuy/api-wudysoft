@@ -105,13 +105,10 @@ export default {
   name: "dataplazma",
   aliases: [],
   description: "Dataplazma (sumber: ai.dataplazma.com)",
-  category: "ai",
-  example: "/api/ai/dataplazma?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/dataplazma",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "generate", "status"];
     if (!action) {

@@ -458,12 +458,9 @@ export default {
   name: "apero",
   aliases: [],
   description: "Apero (sumber: llm-account-service.aperogroup.ai)",
-  category: "ai",
-  example: "/api/ai/apero?action=generate",
   required: ["action"],
   options: { action: ["generate", "styles"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/apero",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "styles"];
     if (!action) {

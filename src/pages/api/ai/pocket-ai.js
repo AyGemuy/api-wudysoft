@@ -262,11 +262,8 @@ export default {
   name: "pocket-ai",
   aliases: ["/api/ai/pocketai"],
   description: "Pocketai (sumber: support.pocketai.app)",
-  category: "ai",
-  example: "/api/ai/pocket-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pocket-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

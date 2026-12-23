@@ -236,13 +236,10 @@ export default {
   name: "area51",
   aliases: [],
   description: "Area51 (sumber: area51.porn)",
-  category: "nsfw",
-  example: "/api/nsfw/area51?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/area51",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

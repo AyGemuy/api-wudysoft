@@ -172,11 +172,8 @@ export default {
   name: "remove-bg-v21",
   aliases: [],
   description: "Remove Bg V21 (sumber: luca115-background-removal.hf.space)",
-  category: "tools",
-  example: "/api/tools/remove-bg/v21?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-bg/v21",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

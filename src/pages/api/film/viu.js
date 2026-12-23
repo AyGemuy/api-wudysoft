@@ -365,8 +365,6 @@ export default {
   name: "viu",
   aliases: [],
   description: "Viu (sumber: api-gateway-global.viu.com)",
-  category: "film",
-  example: "/api/film/viu?action=env",
   required: ["action"],
   optional: ["category_id", "keyword", "product_id", "series_id", "ccs_product_id"],
   options: {
@@ -385,7 +383,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/viu",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

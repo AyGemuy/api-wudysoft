@@ -265,11 +265,8 @@ export default {
   name: "pollinations",
   aliases: [],
   description: "Pollinations (sumber: freeimage.host)",
-  category: "ai",
-  example: "/api/ai/pollinations",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/pollinations",
   async execute({ req, res, ...params }) {
     const api = new PolliNations();
     try {

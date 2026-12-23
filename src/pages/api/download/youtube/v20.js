@@ -6,11 +6,9 @@ export default {
   name: "youtube-v20",
   aliases: [],
   description: "Endpoint Youtube V20",
-  category: "download",
-  example: "/api/download/youtube/v20?url=https%3A%2F%2Fexample.com&type=test",
+  example: "?url=https%3A%2F%2Fexample.com&type=test",
   required: ["url", "type"],
   methods: ["GET"],
-  path: "/api/download/youtube/v20",
   async execute({ req, res }) {
     const { url, quality = "128kbps", type = "audio" } = req.query;
     if (!url || !type)

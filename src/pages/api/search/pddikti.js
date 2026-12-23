@@ -235,12 +235,9 @@ export default {
   name: "pddikti",
   aliases: [],
   description: "Pddikti (sumber: api-pddikti.kemdiktisaintek.go.id)",
-  category: "search",
-  example: "/api/search/pddikti?action=search",
   required: ["action"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/pddikti",
   async execute({ action, req, res, ...params }) {
     const pddikti = new Pddikti();
     if (!action) {

@@ -138,13 +138,10 @@ export default {
   name: "apk-tools",
   aliases: ["/api/apps/apktools"],
   description: "Apktools (sumber: apk.tools)",
-  category: "apps",
-  example: "/api/apps/apk-tools",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail", "variant"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/apk-tools",
   async execute({ action, query, url, req, res }) {
     const apk = new ApkTools();
     try {

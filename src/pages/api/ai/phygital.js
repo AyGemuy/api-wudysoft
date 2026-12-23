@@ -635,13 +635,10 @@ export default {
   name: "phygital",
   aliases: [],
   description: "Phygital (sumber: app-server-azure.phygital.plus)",
-  category: "ai",
-  example: "/api/ai/phygital?action=credits",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["credits", "models", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/phygital",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

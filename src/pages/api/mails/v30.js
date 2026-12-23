@@ -166,13 +166,10 @@ export default {
   name: "v30",
   aliases: [],
   description: "V30 (sumber: tempmail4me.eu)",
-  category: "mails",
-  example: "/api/mails/v30?action=create",
   required: ["action"],
   optional: ["state"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v30",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

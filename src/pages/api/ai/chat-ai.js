@@ -132,11 +132,8 @@ export default {
   name: "chat-ai",
   aliases: [],
   description: "Chat Ai (sumber: api.chatai.click)",
-  category: "ai",
-  example: "/api/ai/chat-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -2,11 +2,8 @@ export default {
   name: "mapbox",
   aliases: [],
   description: "Mapbox (sumber: api.mapbox.com)",
-  category: "tools",
-  example: "/api/tools/mapbox",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/mapbox",
   async execute({ req, res }) {
     if (req.method === "GET") {
       const { lon, lat, token, style } = req.method === "GET" ? req.query : req.body;

@@ -288,12 +288,9 @@ export default {
   name: "creart",
   aliases: [],
   description: "Creart (sumber: api.creartai.com)",
-  category: "ai",
-  example: "/api/ai/creart?action=txt2img",
   required: ["action"],
   options: { action: ["txt2img", "img2img", "translate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/creart",
   async execute({ req, res }) {
     const { action, version = "v1", ...params } = req.method === "POST" ? req.body : req.query;
     const allowedActions = ["txt2img", "img2img", "translate"];

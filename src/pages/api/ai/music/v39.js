@@ -200,13 +200,10 @@ export default {
   name: "music-v39",
   aliases: [],
   description: "Music V39 (sumber: agent.coocent.com)",
-  category: "ai",
-  example: "/api/ai/music/v39?action=create",
   required: ["action"],
   optional: ["lyrics", "state"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v39",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status"];
     if (!action) {

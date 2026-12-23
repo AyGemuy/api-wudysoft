@@ -479,11 +479,8 @@ export default {
   name: "gptanon",
   aliases: [],
   description: "Gptanon (sumber: gptanon.com)",
-  category: "ai",
-  example: "/api/ai/gptanon?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gptanon",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

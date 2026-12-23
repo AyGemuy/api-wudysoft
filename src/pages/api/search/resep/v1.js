@@ -181,11 +181,8 @@ export default {
   name: "resep-v1",
   aliases: [],
   description: "Resep V1 (sumber: cookpad.com)",
-  category: "search",
-  example: "/api/search/resep/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/resep/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

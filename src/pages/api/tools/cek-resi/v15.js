@@ -79,13 +79,10 @@ export default {
   name: "cek-resi-v15",
   aliases: [],
   description: "Cek Resi V15 (sumber: app.mengantar.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v15",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v15",
   async execute({ action, req, res, ...params }) {
     const api = new MengantarScraper();
     try {

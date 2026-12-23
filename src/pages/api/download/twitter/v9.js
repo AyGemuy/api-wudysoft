@@ -77,11 +77,8 @@ export default {
   name: "twitter-v9",
   aliases: [],
   description: "Twitter V9 (sumber: snaptwitter.com)",
-  category: "download",
-  example: "/api/download/twitter/v9?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/twitter/v9",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

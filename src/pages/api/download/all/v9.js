@@ -47,11 +47,8 @@ export default {
   name: "all-v9",
   aliases: [],
   description: "All V9 (sumber: locoloader.com)",
-  category: "download",
-  example: "/api/download/all/v9",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v9",
   async execute({ req, res }) {
     try {
       const { url: videoUrl } = req.method === "GET" ? req.query : req.body;

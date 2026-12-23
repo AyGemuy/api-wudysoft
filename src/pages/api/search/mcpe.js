@@ -79,13 +79,10 @@ export default {
   name: "mcpe",
   aliases: [],
   description: "Mcpe (sumber: mcpedl.org)",
-  category: "search",
-  example: "/api/search/mcpe",
   required: [],
   optional: ["action", "page", "id", "query", "max"],
   options: { action: ["list", "download", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/search/mcpe",
   async execute({ action, page, id, query, max, req, res }) {
     const scraper = new McpedlScraper();
     try {

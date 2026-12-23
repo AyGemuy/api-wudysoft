@@ -107,11 +107,8 @@ export default {
   name: "fastdl",
   aliases: [],
   description: "Fastdl (sumber: fastdl.app)",
-  category: "download",
-  example: "/api/download/fastdl?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/fastdl",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

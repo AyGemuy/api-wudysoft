@@ -59,11 +59,8 @@ export default {
   name: "youtube-v24",
   aliases: [],
   description: "Youtube V24 (sumber: youtubedownloaderhd.xyz)",
-  category: "download",
-  example: "/api/download/youtube/v24",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v24",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

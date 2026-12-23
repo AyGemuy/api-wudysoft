@@ -47,11 +47,8 @@ export default {
   name: "instagram-v6",
   aliases: [],
   description: "Instagram V6 (sumber: socialstats.info)",
-  category: "stalker",
-  example: "/api/stalker/instagram/v6?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/instagram/v6",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

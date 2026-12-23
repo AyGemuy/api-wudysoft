@@ -2,11 +2,9 @@ export default {
   name: "image",
   aliases: [],
   description: "Image (sumber: weeb-api.vercel.app)",
-  category: "anime",
-  example: "/api/anime/image?anime=test",
+  example: "?anime=test",
   required: ["anime"],
   methods: ["GET", "POST"],
-  path: "/api/anime/image",
   async execute({ anime, req, res }) {
     if (!anime) {
       return res.status(400).send(`

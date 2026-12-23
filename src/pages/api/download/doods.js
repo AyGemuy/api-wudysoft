@@ -144,11 +144,8 @@ export default {
   name: "doods",
   aliases: [],
   description: "Doods (sumber: dsvplay.com)",
-  category: "download",
-  example: "/api/download/doods?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/doods",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -133,11 +133,8 @@ export default {
   name: "trendme",
   aliases: [],
   description: "Trendme (sumber: generativelanguage.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/trendme?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/trendme",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

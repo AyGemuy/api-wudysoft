@@ -239,12 +239,9 @@ export default {
   name: "chatevo",
   aliases: [],
   description: "Chatevo (sumber: api.chatevo.app)",
-  category: "ai",
-  example: "/api/ai/chatevo?action=models",
   required: ["action"],
   options: { action: ["models", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/chatevo",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

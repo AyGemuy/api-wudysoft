@@ -84,11 +84,8 @@ export default {
   name: "tecuts-chat",
   aliases: [],
   description: "Tecuts Chat (sumber: tecuts-chat.hf.space)",
-  category: "ai",
-  example: "/api/ai/tecuts-chat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/tecuts-chat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

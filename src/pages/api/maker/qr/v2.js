@@ -130,11 +130,8 @@ export default {
   name: "qr-v2",
   aliases: [],
   description: "Qr V2 (sumber: api.qrcode-monkey.com)",
-  category: "maker",
-  example: "/api/maker/qr/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/qr/v2",
   async execute({ req, res }) {
     const qrGenerator = new QRCodeGenerator();
     try {

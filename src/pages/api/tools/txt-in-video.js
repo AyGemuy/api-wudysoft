@@ -18,11 +18,8 @@ export default {
   name: "txt-in-video",
   aliases: [],
   description: "Txt In Video (sumber: api.creatomate.com)",
-  category: "tools",
-  example: "/api/tools/txt-in-video",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/txt-in-video",
   async execute({ req, res }) {
     try {
       const { link, text1, text2 } = req.method === "POST" ? req.body : req.query;

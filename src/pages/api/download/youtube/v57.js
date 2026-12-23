@@ -149,11 +149,8 @@ export default {
   name: "youtube-v57",
   aliases: [],
   description: "Youtube V57 (sumber: s.gets-top.com)",
-  category: "download",
-  example: "/api/download/youtube/v57",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v57",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

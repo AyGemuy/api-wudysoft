@@ -225,13 +225,10 @@ export default {
   name: "gsmarena",
   aliases: [],
   description: "Gsmarena (sumber: m.gsmarena.com)",
-  category: "search",
-  example: "/api/search/gsmarena?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/gsmarena",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

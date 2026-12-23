@@ -139,11 +139,8 @@ export default {
   name: "cloud-chat",
   aliases: ["/api/ai/cloudchat"],
   description: "Cloudchat (sumber: lkpmzvrveyocaodaixss.supabase.co)",
-  category: "ai",
-  example: "/api/ai/cloud-chat?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/cloud-chat",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

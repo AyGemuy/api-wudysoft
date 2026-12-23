@@ -84,11 +84,8 @@ export default {
   name: "helpscout",
   aliases: [],
   description: "Helpscout (sumber: docs.helpscout.com)",
-  category: "ai",
-  example: "/api/ai/helpscout?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/helpscout",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

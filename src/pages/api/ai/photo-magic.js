@@ -359,13 +359,10 @@ export default {
   name: "photo-magic",
   aliases: ["/api/ai/photomagic"],
   description: "Photomagic (sumber: firebaseremoteconfig.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/photo-magic?action=img2vid",
   required: ["action"],
   optional: ["imageUrl", "target", "source"],
   options: { action: ["img2vid", "enhance", "bgremove", "faceswap"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/photo-magic",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

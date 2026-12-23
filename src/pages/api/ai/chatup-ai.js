@@ -178,11 +178,8 @@ export default {
   name: "chatup-ai",
   aliases: ["/api/ai/chatupai"],
   description: "Chatupai (sumber: api.chatupai.org)",
-  category: "ai",
-  example: "/api/ai/chatup-ai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatup-ai",
   async execute({ req, res, ...params }) {
     const api = new ChatUpAI();
     try {

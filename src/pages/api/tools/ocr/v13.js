@@ -56,11 +56,9 @@ export default {
   name: "ocr-v13",
   aliases: [],
   description: "Ocr V13 (sumber: staging-ai-image-ocr-266i.frontend.encr.app)",
-  category: "tools",
-  example: "/api/tools/ocr/v13?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v13",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

@@ -734,13 +734,10 @@ export default {
   name: "magi1",
   aliases: [],
   description: "Magi1 (sumber: magi1.ai)",
-  category: "ai",
-  example: "/api/ai/magi1?action=chat",
   required: ["action"],
   optional: ["prompt", "messages", "query"],
   options: { action: ["chat", "generate", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/magi1",
   async execute({ action, req, res, ...params }) {
     const validActions = ["chat", "generate", "search"];
     if (!action) {

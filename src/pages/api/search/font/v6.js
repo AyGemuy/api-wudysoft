@@ -37,11 +37,8 @@ export default {
   name: "font-v6",
   aliases: [],
   description: "Font V6 (sumber: font.download)",
-  category: "search",
-  example: "/api/search/font/v6?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/font/v6",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

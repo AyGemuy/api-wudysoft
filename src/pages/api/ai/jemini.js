@@ -352,11 +352,8 @@ export default {
   name: "jemini",
   aliases: [],
   description: "Jemini (sumber: jmail.world)",
-  category: "ai",
-  example: "/api/ai/jemini?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/jemini",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

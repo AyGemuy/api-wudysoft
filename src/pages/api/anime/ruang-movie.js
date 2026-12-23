@@ -220,13 +220,10 @@ export default {
   name: "ruang-movie",
   aliases: [],
   description: "Ruang Movie (sumber: anime.ruangmoviez.my.id)",
-  category: "anime",
-  example: "/api/anime/ruang-movie",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/ruang-movie",
   async execute({ action, query, url, req, res, ...rest }) {
     const animesu = new AnimeScraper();
     try {

@@ -833,13 +833,10 @@ export default {
   name: "genv",
   aliases: [],
   description: "Genv (sumber: api.geminigen.ai)",
-  category: "ai",
-  example: "/api/ai/genv?action=profile",
   required: ["action"],
   optional: ["id", "code", "uuid", "reason"],
   options: { action: ["profile", "history", "status", "delete", "redeem", "report", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/genv",
   async execute({ action, req, res, ...params }) {
     const validActions = ["profile", "history", "status", "delete", "generate", "redeem", "report"];
     if (!action) {

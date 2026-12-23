@@ -59,16 +59,13 @@ class YntecToyworld {
   }
 }
 export default {
-  name: "txt2img-toyworld",
+  name: "txt2img-toy-world",
   aliases: ["/api/ai/txt2img/toyworld"],
-  description: "Txt2img Toyworld (sumber: yntec-toyworld.hf.space)",
-  category: "ai",
-  example: "/api/ai/txt2img/toy-world?action=create",
+  description: "Txt2img Toy World (sumber: yntec-toyworld.hf.space)",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["create", "models"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/toy-world",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

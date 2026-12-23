@@ -77,11 +77,8 @@ export default {
   name: "baca-komik-v2",
   aliases: [],
   description: "Baca Komik V2 (sumber: bacakomik-gilt.vercel.app)",
-  category: "anime",
-  example: "/api/anime/baca-komik/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/baca-komik/v2",
   async execute({ req, res, ...queryParams }) {
     const bacaKomikAPI = new BacaKomikAPI();
     const { method } = req;

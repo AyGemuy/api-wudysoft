@@ -198,13 +198,10 @@ export default {
   name: "music-v8",
   aliases: [],
   description: "Music V8 (sumber: wsup.ai)",
-  category: "ai",
-  example: "/api/ai/music/v8",
   required: [],
   optional: ["action", "prompt", "taskId"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v8",
   async execute({ action, req, res, ...params }) {
     const musicClient = new VYourTimeClient();
     switch (action) {

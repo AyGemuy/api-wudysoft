@@ -40,11 +40,8 @@ export default {
   name: "lyrics-random-v2",
   aliases: [],
   description: "Lyrics Random V2 (sumber: aimakesong.com)",
-  category: "ai",
-  example: "/api/ai/lyrics/random/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/lyrics/random/v2",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

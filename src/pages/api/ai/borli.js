@@ -214,12 +214,9 @@ export default {
   name: "borli",
   aliases: [],
   description: "Borli (sumber: borli.byteumobile.com)",
-  category: "ai",
-  example: "/api/ai/borli?action=search",
   required: ["action"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/borli",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -79,11 +79,8 @@ export default {
   name: "welcome-v1",
   aliases: [],
   description: "Endpoint Welcome V1",
-  category: "maker",
-  example: "/api/maker/welcome/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/welcome/v1",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

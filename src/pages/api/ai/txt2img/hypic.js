@@ -79,11 +79,8 @@ export default {
   name: "txt2img-hypic",
   aliases: [],
   description: "Txt2img Hypic (sumber: hypic.app)",
-  category: "ai",
-  example: "/api/ai/txt2img/hypic?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/hypic",
   async execute({ req, res, ...params }) {
     const hypic = new HypicAPI();
     if (!params.prompt) {

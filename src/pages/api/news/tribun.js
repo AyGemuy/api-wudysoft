@@ -75,11 +75,8 @@ export default {
   name: "tribun",
   aliases: [],
   description: "Tribun (sumber: m.tribunnews.com)",
-  category: "news",
-  example: "/api/news/tribun",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/tribun",
   async execute({ req, res, ...params }) {
     try {
       const scraper = new Tribun();

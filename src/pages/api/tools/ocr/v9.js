@@ -111,12 +111,9 @@ export default {
   name: "ocr-v9",
   aliases: [],
   description: "Ocr V9 (sumber: api.openl.io)",
-  category: "tools",
-  example: "/api/tools/ocr/v9",
   required: [],
   optional: ["image", "contentType", "filename"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v9",
   async execute({ image, contentType, filename, req, res }) {
     !image &&
       res.status(400).json({

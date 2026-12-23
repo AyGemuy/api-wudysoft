@@ -88,11 +88,8 @@ export default {
   name: "youtube-meta-v2",
   aliases: [],
   description: "Youtube Meta V2 (sumber: test.toolsmart.ai)",
-  category: "download",
-  example: "/api/download/youtube/meta/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/meta/v2",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

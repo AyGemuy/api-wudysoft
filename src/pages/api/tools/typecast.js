@@ -134,8 +134,6 @@ export default {
   name: "typecast",
   aliases: [],
   description: "Typecast (sumber: typecast.ai)",
-  category: "tools",
-  example: "/api/tools/typecast",
   required: [],
   optional: [
     "text",
@@ -151,7 +149,6 @@ export default {
     "limit",
   ],
   methods: ["GET", "POST"],
-  path: "/api/tools/typecast",
   async execute({
     text,
     actor_id,

@@ -192,11 +192,8 @@ export default {
   name: "all-v20",
   aliases: [],
   description: "All V20 (sumber: ig-new-api.vercel.app)",
-  category: "download",
-  example: "/api/download/all/v20",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v20",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

@@ -37,14 +37,11 @@ class AIChatService {
   }
 }
 export default {
-  name: "txt2prompt-ai-song",
+  name: "txt-2-prompt-ai-song",
   aliases: ["/api/ai/txt2prompt/ai-song"],
-  description: "Txt2prompt Ai Song (sumber: ai-song.ai)",
-  category: "ai",
-  example: "/api/ai/txt-2-prompt/ai-song?prompt=halo",
+  description: "Txt 2 Prompt Ai Song (sumber: ai-song.ai)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt-2-prompt/ai-song",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

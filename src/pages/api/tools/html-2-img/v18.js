@@ -64,14 +64,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v18",
+  name: "html-2-img-v18",
   aliases: ["/api/tools/html2img/v18"],
-  description: "Html2img V18 (sumber: img-gen.uibun.dev)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v18",
+  description: "Html 2 Img V18 (sumber: img-gen.uibun.dev)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v18",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

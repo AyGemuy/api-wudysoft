@@ -176,13 +176,10 @@ export default {
   name: "stable-horde",
   aliases: [],
   description: "Stable Horde (sumber: stablehorde.net)",
-  category: "ai",
-  example: "/api/ai/stable-horde?action=image",
   required: ["action"],
   optional: ["prompt", "id"],
   options: { action: ["image", "chat", "models", "styles", "image_models", "text_models", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/stable-horde",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

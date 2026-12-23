@@ -332,13 +332,10 @@ export default {
   name: "v35",
   aliases: [],
   description: "V35 (sumber: emailtick.com)",
-  category: "mails",
-  example: "/api/mails/v35?action=create",
   required: ["action"],
   optional: ["mailbox", "salt"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v35",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

@@ -355,13 +355,10 @@ export default {
   name: "wiseoel",
   aliases: [],
   description: "Wiseoel (sumber: cpi.wiseoel.com)",
-  category: "ai",
-  example: "/api/ai/wiseoel?action=template",
   required: ["action"],
   optional: ["image"],
   options: { action: ["template", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/wiseoel",
   async execute({ action, req, res, ...params }) {
     const validActions = ["template", "generate"];
     if (!action) {

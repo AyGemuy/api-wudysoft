@@ -65,13 +65,10 @@ export default {
   name: "gemini-v5",
   aliases: [],
   description: "Gemini V5 (sumber: yenus.created.app)",
-  category: "ai",
-  example: "/api/ai/gemini/v5?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/gemini/v5",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

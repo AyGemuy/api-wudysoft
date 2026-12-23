@@ -35,14 +35,11 @@ async function streamBokepindo(url) {
   }
 }
 export default {
-  name: "search-bokepindo",
+  name: "search-bokep-indo",
   aliases: ["/api/nsfw/search/bokepindo"],
-  description: "Search Bokepindo (sumber: bokepindo13.pro)",
-  category: "nsfw",
-  example: "/api/nsfw/search/bokep-indo",
+  description: "Search Bokep Indo (sumber: bokepindo13.pro)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/nsfw/search/bokep-indo",
   async execute({ req, res }) {
     const { method } = req;
     if (method === "GET") {

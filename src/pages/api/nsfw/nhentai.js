@@ -307,8 +307,6 @@ export default {
   name: "nhentai",
   aliases: [],
   description: "Nhentai (sumber: nhentai.net)",
-  category: "nsfw",
-  example: "/api/nsfw/nhentai?action=cdn",
   required: ["action"],
   optional: ["tag_id", "query", "id"],
   options: {
@@ -328,7 +326,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/nhentai",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "cdn",

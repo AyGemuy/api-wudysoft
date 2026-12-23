@@ -92,11 +92,8 @@ export default {
   name: "power-brain",
   aliases: ["/api/ai/powerbrain"],
   description: "Powerbrain (sumber: powerbrainai.com)",
-  category: "ai",
-  example: "/api/ai/power-brain?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/power-brain",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -5,12 +5,9 @@ export default {
   name: "online-chatbot",
   aliases: ["/api/ai/onlinechatbot"],
   description: "Onlinechatbot (sumber: onlinechatbot.ai)",
-  category: "ai",
-  example: "/api/ai/online-chatbot?action=getCharacters",
   required: ["action"],
   options: { action: ["getCharacters", "chat", "create"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/online-chatbot",
   async execute({ req, res }) {
     const chatbot = {
       async getCharacters() {

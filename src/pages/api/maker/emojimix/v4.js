@@ -151,11 +151,9 @@ export default {
   name: "emojimix-v4",
   aliases: ["/api/misc/emojimix/v4"],
   description: "Emojimix V4 (sumber: gstatic.com)",
-  category: "maker",
-  example: "/api/maker/emojimix/v4?emoji=test",
+  example: "?emoji=test",
   required: ["emoji"],
   methods: ["GET", "POST"],
-  path: "/api/maker/emojimix/v4",
   async execute({ req, res, ...params }) {
     if (!params.emoji) {
       return res.status(400).json({

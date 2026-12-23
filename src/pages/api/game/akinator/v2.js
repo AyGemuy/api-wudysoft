@@ -174,13 +174,10 @@ export default {
   name: "akinator-v2",
   aliases: [],
   description: "Endpoint Akinator V2",
-  category: "game",
-  example: "/api/game/akinator/v2",
   required: [],
   optional: ["action", "id", "lang", "mode", "answer"],
   options: { action: ["start", "step", "back", "detail", "delete"] },
   methods: ["GET", "POST"],
-  path: "/api/game/akinator/v2",
   async execute({ action, id, lang = "id", mode = "true", answer, req, res }) {
     await $db.open();
 

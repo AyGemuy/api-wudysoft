@@ -447,13 +447,10 @@ export default {
   name: "ai-photo-trend",
   aliases: ["/api/ai/aiphototrend"],
   description: "Aiphototrend (sumber: aiphototrend.yurtybs.com)",
-  category: "ai",
-  example: "/api/ai/ai-photo-trend?action=themes",
   required: ["action"],
   optional: ["image"],
   options: { action: ["themes", "profile", "gallery", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-photo-trend",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

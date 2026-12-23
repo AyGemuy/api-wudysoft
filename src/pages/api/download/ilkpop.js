@@ -54,11 +54,8 @@ export default {
   name: "ilkpop",
   aliases: [],
   description: "Ilkpop (sumber: ilkpop.cc)",
-  category: "download",
-  example: "/api/download/ilkpop?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/ilkpop",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

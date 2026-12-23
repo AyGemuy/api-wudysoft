@@ -3,12 +3,9 @@ export default {
   name: "tenor-v1",
   aliases: [],
   description: "Endpoint Tenor V1",
-  category: "sticker",
-  example: "/api/sticker/tenor/v1?query=halo",
   required: ["query"],
   optional: ["sticker", "all", "type"],
   methods: ["GET", "POST"],
-  path: "/api/sticker/tenor/v1",
   async execute({ query, sticker, all, type = "g", req, res }) {
     if (!query) {
       return res.status(400).json({

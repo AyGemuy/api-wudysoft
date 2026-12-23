@@ -62,13 +62,10 @@ export default {
   name: "lyrics-v2",
   aliases: [],
   description: "Lyrics V2 (sumber: lyrics.com)",
-  category: "search",
-  example: "/api/search/lyrics/v2",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v2",
   async execute({ action, query, url, req, res }) {
     const lirik = new Lirik();
     try {

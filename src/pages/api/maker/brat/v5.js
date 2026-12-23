@@ -47,11 +47,8 @@ export default {
   name: "brat-v5",
   aliases: [],
   description: "Brat V5 (sumber: bratify.vercel.app)",
-  category: "maker",
-  example: "/api/maker/brat/v5?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/brat/v5",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

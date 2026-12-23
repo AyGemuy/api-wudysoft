@@ -33,11 +33,8 @@ export default {
   name: "brat-v2",
   aliases: [],
   description: "Brat V2 (sumber: bestcalculators.org)",
-  category: "maker",
-  example: "/api/maker/brat/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/brat/v2",
   async execute({ req, res }) {
     try {
       const { text = "Brat", fontSize = "100", blur = "5" } = req.method === "GET" ? req.query : req.body;

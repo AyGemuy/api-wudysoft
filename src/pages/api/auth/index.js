@@ -15,12 +15,10 @@ export default {
   aliases: [],
   description: "Endpoint Auth",
   category: "general",
-  example: "/api/auth",
   required: [],
   methods: ["GET", "POST"],
   auth: true,
   limit: { limit: 15, windowMs: 60_000 },
-  path: "/api/auth",
   async execute({ req, res }) {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");

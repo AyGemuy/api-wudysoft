@@ -205,13 +205,10 @@ export default {
   name: "imagex-lab",
   aliases: ["/api/ai/imagexlab"],
   description: "Imagexlab (sumber: app.imagexlab.com)",
-  category: "ai",
-  example: "/api/ai/imagex-lab?action=templates",
   required: ["action"],
   optional: ["image"],
   options: { action: ["templates", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/imagex-lab",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

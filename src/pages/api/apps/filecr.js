@@ -489,12 +489,9 @@ export default {
   name: "filecr",
   aliases: [],
   description: "Filecr (sumber: filecr.com)",
-  category: "apps",
-  example: "/api/apps/filecr?action=home",
   required: ["action"],
   options: { action: ["home", "search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/apps/filecr",
   async execute({ req, res, ...rawParams }) {
     const { action, ...params } = rawParams;
     const validActions = ["home", "search", "detail", "download"];

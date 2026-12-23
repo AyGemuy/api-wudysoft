@@ -131,11 +131,9 @@ export default {
   name: "quote-image",
   aliases: [],
   description: "Quote Image (sumber: socialbu.com)",
-  category: "maker",
-  example: "/api/maker/quote-image?quote=test",
+  example: "?quote=test",
   required: ["quote"],
   methods: ["GET", "POST"],
-  path: "/api/maker/quote-image",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.quote) {

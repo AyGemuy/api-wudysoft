@@ -75,14 +75,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v4",
+  name: "html-2-img-v4",
   aliases: ["/api/tools/html2img/v4"],
-  description: "Html2img V4 (sumber: web2pdfconvert.com)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v4",
+  description: "Html 2 Img V4 (sumber: web2pdfconvert.com)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v4",
   async execute({ req, res }) {
     try {
       const { html, ...params } = req.method === "GET" ? req.query : req.body;

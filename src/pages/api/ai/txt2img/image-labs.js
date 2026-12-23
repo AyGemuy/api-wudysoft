@@ -139,16 +139,13 @@ class ImageLabs {
   }
 }
 export default {
-  name: "txt2img-imagelabs",
+  name: "txt2img-image-labs",
   aliases: ["/api/ai/txt2img/imagelabs"],
-  description: "Txt2img Imagelabs (sumber: editor.imagelabs.net)",
-  category: "ai",
-  example: "/api/ai/txt2img/image-labs?action=reprompt",
+  description: "Txt2img Image Labs (sumber: editor.imagelabs.net)",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["reprompt", "txt2img"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/image-labs",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

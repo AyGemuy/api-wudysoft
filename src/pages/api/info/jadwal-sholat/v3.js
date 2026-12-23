@@ -326,11 +326,9 @@ export default {
   name: "jadwal-sholat-v3",
   aliases: [],
   description: "Jadwal Sholat V3 (sumber: islamicfinder.org)",
-  category: "info",
-  example: "/api/info/jadwal-sholat/v3?city=test",
+  example: "?city=test",
   required: ["city"],
   methods: ["GET", "POST"],
-  path: "/api/info/jadwal-sholat/v3",
   async execute({ req, res, ...params }) {
     if (!params.city) {
       return res.status(400).json({

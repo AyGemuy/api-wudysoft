@@ -740,8 +740,6 @@ export default {
   name: "javsub-id",
   aliases: ["/api/nsfw/javsubid"],
   description: "Javsubid (sumber: javsubid.tv)",
-  category: "nsfw",
-  example: "/api/nsfw/javsub-id?action=home",
   required: ["action"],
   optional: ["slug", "keyword", "url"],
   options: {
@@ -760,7 +758,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/javsub-id",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

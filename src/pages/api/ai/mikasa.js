@@ -59,12 +59,9 @@ export default {
   name: "mikasa",
   aliases: [],
   description: "Mikasa (sumber: generativelanguage.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/mikasa?prompt=halo",
   required: ["prompt"],
   optional: ["custom"],
   methods: ["GET", "POST"],
-  path: "/api/ai/mikasa",
   async execute({ prompt, custom, req, res }) {
     if (!prompt)
       return res.status(400).json({

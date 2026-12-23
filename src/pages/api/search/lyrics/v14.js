@@ -485,12 +485,9 @@ export default {
   name: "lyrics-v14",
   aliases: [],
   description: "Lyrics V14 (sumber: apic-appmobile.musixmatch.com)",
-  category: "search",
-  example: "/api/search/lyrics/v14?action=reg_dev",
   required: ["action"],
   options: { action: ["reg_dev", "search", "lyrics", "request"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v14",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

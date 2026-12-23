@@ -31,11 +31,9 @@ export default {
   name: "web-view-site",
   aliases: [],
   description: "Endpoint Web View Site",
-  category: "tools",
-  example: "/api/tools/web/view-site?url=https%3A%2F%2Fexample.com&count=test",
+  example: "?url=https%3A%2F%2Fexample.com&count=test",
   required: ["url", "count"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/view-site",
   async execute({ url, count, req, res }) {
     if (!url || !count) {
       return res.status(400).json({

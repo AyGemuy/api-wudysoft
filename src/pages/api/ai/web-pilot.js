@@ -47,11 +47,8 @@ export default {
   name: "web-pilot",
   aliases: ["/api/ai/webpilot"],
   description: "Webpilot (sumber: api.webpilotai.com)",
-  category: "ai",
-  example: "/api/ai/web-pilot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/web-pilot",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

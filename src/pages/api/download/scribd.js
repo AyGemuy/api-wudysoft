@@ -600,8 +600,6 @@ export default {
   name: "scribd",
   aliases: [],
   description: "Scribd (sumber: api.scribd.com)",
-  category: "download",
-  example: "/api/download/scribd?action=home",
   required: ["action"],
   optional: ["id", "query", "extras", "doc_id", "duration"],
   options: {
@@ -624,7 +622,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/download/scribd",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

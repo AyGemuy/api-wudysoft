@@ -2,11 +2,8 @@ export default {
   name: "alay",
   aliases: [],
   description: "Endpoint Alay",
-  category: "fun",
-  example: "/api/fun/alay?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/fun/alay",
   async execute({ text, req, res }) {
     if (!text) {
       return res.status(400).json({

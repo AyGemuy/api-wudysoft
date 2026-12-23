@@ -49,12 +49,9 @@ export default {
   name: "fe-tool",
   aliases: [],
   description: "Fe Tool (sumber: api.fe-tool.com)",
-  category: "ai",
-  example: "/api/ai/fe-tool",
   required: [],
   optional: ["prompt", "messages", "model", "temperature", "apiKey", "system", "assistant"],
   methods: ["GET", "POST"],
-  path: "/api/ai/fe-tool",
   async execute({
     prompt = "Halo",
     messages,

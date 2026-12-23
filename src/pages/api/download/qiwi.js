@@ -39,11 +39,8 @@ export default {
   name: "qiwi",
   aliases: [],
   description: "Qiwi (sumber: spyderrock.com)",
-  category: "download",
-  example: "/api/download/qiwi?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/qiwi",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

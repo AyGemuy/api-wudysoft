@@ -126,12 +126,9 @@ export default {
   name: "terabox-v2",
   aliases: [],
   description: "Terabox V2 (sumber: teradownloader.online)",
-  category: "download",
-  example: "/api/download/terabox/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["pwd", "num", "alt"],
   methods: ["GET", "POST"],
-  path: "/api/download/terabox/v2",
   async execute({ url, pwd = "", num, alt = false, req, res }) {
     if (!url) {
       return res.status(400).json({

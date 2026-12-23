@@ -3,12 +3,9 @@ export default {
   name: "fusion",
   aliases: [],
   description: "Fusion (sumber: ai-image-fusion-production.up.railway.app)",
-  category: "ai",
-  example: "/api/ai/fusion",
   required: [],
   optional: ["type", "chatText", "command", "userName", "email", "prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/fusion",
   async execute({
     type = "gptSearch",
     chatText = "Yoo",

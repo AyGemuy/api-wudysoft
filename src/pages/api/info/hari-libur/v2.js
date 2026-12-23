@@ -33,12 +33,9 @@ export default {
   name: "hari-libur-v2",
   aliases: [],
   description: "Hari Libur V2 (sumber: tanggalan.com)",
-  category: "info",
-  example: "/api/info/hari-libur/v2",
   required: [],
   optional: ["year"],
   methods: ["GET", "POST"],
-  path: "/api/info/hari-libur/v2",
   async execute({ year, req, res }) {
     if (year && isNaN(year)) {
       return res.status(400).json({

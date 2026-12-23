@@ -466,8 +466,7 @@ export default {
   name: "aimorph",
   aliases: ["/api/ai/ai_morph","/api/ai/aimorph","/api/ai/snapai"],
   description: "AI Morph Photo & Video Editor API (sumber: ai.hardstonepte.ltd)",
-  category: "ai",
-  example: "/api/ai/morph/v2?action=aimorph&url=https://example.com/foto.jpg&style=3d",
+  example: "?action=aimorph&url=https://example.com/foto.jpg&style=3d",
   required: ["action"],
   options: {
     action: [
@@ -487,7 +486,6 @@ export default {
     retake_expressions: RETAKE_STYLES,
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/morph/v2",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "aimorph",

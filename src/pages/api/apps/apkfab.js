@@ -43,12 +43,9 @@ export default {
   name: "apkfab",
   aliases: [],
   description: "Apkfab (sumber: apkfab.com)",
-  category: "apps",
-  example: "/api/apps/apkfab",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apkfab",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

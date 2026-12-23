@@ -105,11 +105,8 @@ export default {
   name: "gram-snap",
   aliases: ["/api/download/gramsnap"],
   description: "Gramsnap (sumber: gramsnap.com)",
-  category: "download",
-  example: "/api/download/gram-snap?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/gram-snap",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

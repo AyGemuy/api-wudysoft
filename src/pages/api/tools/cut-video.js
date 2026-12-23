@@ -18,11 +18,9 @@ export default {
   name: "cut-video",
   aliases: [],
   description: "Cut Video (sumber: api.creatomate.com)",
-  category: "tools",
-  example: "/api/tools/cut-video?link=https%3A%2F%2Fexample.com&start=test&end=test",
+  example: "?link=https%3A%2F%2Fexample.com&start=test&end=test",
   required: ["link", "start", "end"],
   methods: ["GET", "POST"],
-  path: "/api/tools/cut-video",
   async execute({ req, res }) {
     const { link, start, end } = req.method === "POST" ? req.body : req.query;
     if (!link || !start || !end) {

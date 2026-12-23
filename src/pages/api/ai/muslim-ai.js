@@ -43,11 +43,8 @@ export default {
   name: "muslim-ai",
   aliases: ["/api/ai/muslimai"],
   description: "Muslimai (sumber: muslimai.io)",
-  category: "ai",
-  example: "/api/ai/muslim-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/muslim-ai",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

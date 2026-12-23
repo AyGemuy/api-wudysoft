@@ -4,11 +4,8 @@ export default {
   name: "all-v2",
   aliases: [],
   description: "All V2 (sumber: downloader.run)",
-  category: "download",
-  example: "/api/download/all/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v2",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

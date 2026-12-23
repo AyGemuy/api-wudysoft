@@ -405,11 +405,8 @@ export default {
   name: "genigpt",
   aliases: [],
   description: "Genigpt (sumber: googleapis.com)",
-  category: "ai",
-  example: "/api/ai/genigpt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/genigpt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

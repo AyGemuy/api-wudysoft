@@ -287,11 +287,8 @@ export default {
   name: "photo-to-anime",
   aliases: ["/api/ai/phototoanime"],
   description: "Phototoanime (sumber: phototoanime.com)",
-  category: "ai",
-  example: "/api/ai/photo-to-anime?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/photo-to-anime",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

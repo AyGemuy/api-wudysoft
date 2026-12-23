@@ -462,11 +462,8 @@ export default {
   name: "choizzy",
   aliases: [],
   description: "Choizzy (sumber: choizzy.io)",
-  category: "ai",
-  example: "/api/ai/choizzy?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/choizzy",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

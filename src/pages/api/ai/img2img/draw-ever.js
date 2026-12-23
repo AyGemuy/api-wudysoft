@@ -126,14 +126,11 @@ class DraweverAPI {
   }
 }
 export default {
-  name: "img2img-drawever",
+  name: "img2img-draw-ever",
   aliases: ["/api/ai/img2img/drawever"],
-  description: "Img2img Drawever (sumber: drawever.com)",
-  category: "ai",
-  example: "/api/ai/img2img/draw-ever?url=https%3A%2F%2Fexample.com",
+  description: "Img2img Draw Ever (sumber: drawever.com)",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/draw-ever",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

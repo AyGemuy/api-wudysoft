@@ -281,11 +281,8 @@ export default {
   name: "chatgpt",
   aliases: [],
   description: "Chatgpt (sumber: android.chat.openai.com)",
-  category: "ai",
-  example: "/api/ai/chatgpt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatgpt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

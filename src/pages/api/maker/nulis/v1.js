@@ -3,11 +3,8 @@ export default {
   name: "nulis-v1",
   aliases: [],
   description: "Endpoint Nulis V1",
-  category: "maker",
-  example: "/api/maker/nulis/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/nulis/v1",
   async execute({ req, res }) {
     try {
       const {

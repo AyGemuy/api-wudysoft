@@ -99,13 +99,10 @@ export default {
   name: "aigirl",
   aliases: [],
   description: "Aigirl (sumber: aigirl.one)",
-  category: "ai",
-  example: "/api/ai/aigirl?action=chat",
   required: ["action"],
   optional: ["prompt", "query"],
   options: { action: ["chat", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/aigirl",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

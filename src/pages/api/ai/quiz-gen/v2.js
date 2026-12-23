@@ -132,11 +132,8 @@ export default {
   name: "quiz-gen-v2",
   aliases: [],
   description: "Quiz Gen V2 (sumber: aiquizgenerator.ifscswiftcodeapp.in)",
-  category: "ai",
-  example: "/api/ai/quiz-gen/v2?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/quiz-gen/v2",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

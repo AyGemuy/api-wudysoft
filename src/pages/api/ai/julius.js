@@ -59,8 +59,6 @@ export default {
   name: "julius",
   aliases: [],
   description: "Julius (sumber: playground.julius.ai)",
-  category: "ai",
-  example: "/api/ai/julius",
   required: [],
   optional: [
     "message",
@@ -74,7 +72,6 @@ export default {
     "selectedModels",
   ],
   methods: ["GET", "POST"],
-  path: "/api/ai/julius",
   async execute({ req, res }) {
     const { method } = req;
     try {

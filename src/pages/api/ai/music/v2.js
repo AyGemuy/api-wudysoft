@@ -95,13 +95,10 @@ export default {
   name: "music-v2",
   aliases: [],
   description: "Music V2 (sumber: aimakesong.com)",
-  category: "ai",
-  example: "/api/ai/music/v2",
   required: [],
   optional: ["action", "prompt", "taskId"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v2",
   async execute({ action, req, res, ...params }) {
     const musicGenerator = new MusicGenerator();
     switch (action) {

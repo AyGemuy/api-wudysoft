@@ -67,12 +67,9 @@ export default {
   name: "sticker-cloud",
   aliases: ["/api/download/stickercloud"],
   description: "Stickercloud (sumber: api.stickers.cloud)",
-  category: "download",
-  example: "/api/download/sticker-cloud",
   required: [],
   optional: ["url", "type"],
   methods: ["GET", "POST"],
-  path: "/api/download/sticker-cloud",
   async execute({ url, type, req, res }) {
     if (!(url || type))
       return res.status(400).json({

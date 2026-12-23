@@ -34,11 +34,8 @@ export default {
   name: "music-lyrics-v4",
   aliases: [],
   description: "Music Lyrics V4 (sumber: generate-lyrics-f6fwlxnsuq-uc.a.run.app)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v4?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v4",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt) {

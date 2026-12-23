@@ -766,11 +766,8 @@ export default {
   name: "pokecut",
   aliases: [],
   description: "Pokecut (sumber: appinference-distribute.frigidpine.com)",
-  category: "ai",
-  example: "/api/ai/pokecut?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pokecut",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

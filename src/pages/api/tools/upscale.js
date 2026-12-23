@@ -135,12 +135,10 @@ export default {
   name: "upscale",
   aliases: [],
   description: "Upscale (sumber: lexica.qewertyy.dev)",
-  category: "tools",
-  example: "/api/tools/upscale?url=https%3A%2F%2Fexample.com&provider=test",
+  example: "?url=https%3A%2F%2Fexample.com&provider=test",
   required: ["url", "provider"],
   optional: ["scale", "level"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale",
   async execute({ url, provider = 2, scale = 2, level, req, res }) {
     const upscale = new Upscale();
     if (!url || !provider) {

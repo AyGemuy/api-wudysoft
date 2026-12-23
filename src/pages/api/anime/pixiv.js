@@ -844,8 +844,6 @@ export default {
   name: "pixiv",
   aliases: [],
   description: "Pixiv (sumber: pixiv.net)",
-  category: "anime",
-  example: "/api/anime/pixiv?action=recommend_id",
   required: ["action"],
   optional: ["word", "keyword", "tag", "id", "ids", "name"],
   options: {
@@ -872,7 +870,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/pixiv",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "ugoira",

@@ -79,11 +79,8 @@ export default {
   name: "republika",
   aliases: [],
   description: "Republika (sumber: m.republika.co.id)",
-  category: "news",
-  example: "/api/news/republika",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/republika",
   async execute({ req, res, ...params }) {
     const scraper = new RepublikaNews();
     try {

@@ -1255,14 +1255,12 @@ export default {
   name: "spotifyplay",
   aliases: ["/api/downloader/spotify","/api/downloader/spotifyplay","/api/downloader/spotsaver","/api/downloader/spotubedl"],
   description: "Spotify Play, Search, Detail, Lyrics & MP3 320kbps Downloader (spotubedl / spotsaver / lrclib)",
-  category: "download",
-  example: "/api/download/spotify/v9?action=play&q=Die+With+A+Smile",
+  example: "?action=play&q=Die+With+A+Smile",
   required: ["action"],
   options: {
     action: ["play", "search", "detail", "track", "album", "artist", "playlist", "lyrics", "search_lyrics", "download"],
   },
   methods: ["GET", "POST"],
-  path: "/api/download/spotify/v9",
   async execute({ action, req, res, ...params }) {
     const valid = ["play", "search", "detail", "track", "album", "artist", "playlist", "lyrics", "search_lyrics", "download"];
     if (!action) {

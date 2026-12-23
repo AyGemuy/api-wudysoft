@@ -37,12 +37,9 @@ export default {
   name: "anime-v1",
   aliases: [],
   description: "Anime V1 (sumber: api.animechan.io)",
-  category: "quotes",
-  example: "/api/quotes/anime/v1",
   required: [],
   optional: ["host"],
   methods: ["GET", "POST"],
-  path: "/api/quotes/anime/v1",
   async execute({ host, req, res }) {
     const quote = new AnimeQuote();
 

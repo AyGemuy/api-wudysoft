@@ -27,11 +27,8 @@ export default {
   name: "translate-v1",
   aliases: [],
   description: "Translate V1 (sumber: translate.googleapis.com)",
-  category: "tools",
-  example: "/api/tools/translate/v1?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/translate/v1",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

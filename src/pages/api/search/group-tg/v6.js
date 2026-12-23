@@ -111,11 +111,8 @@ export default {
   name: "group-tg-v6",
   aliases: [],
   description: "Group Tg V6 (sumber: tgram.io)",
-  category: "search",
-  example: "/api/search/group-tg/v6?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-tg/v6",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

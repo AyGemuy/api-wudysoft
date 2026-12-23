@@ -1084,14 +1084,11 @@ class HdqwallsScraper {
 }
 export { HdqwallsScraper };
 export default {
-  name: "wallpaper-hdqwalls",
+  name: "wallpaper-hdq-walls",
   aliases: ["/api/search/wallpaper/hdqwalls"],
-  description: "Wallpaper Hdqwalls (sumber: hdqwalls.com)",
-  category: "search",
-  example: "/api/search/wallpaper/hdq-walls",
+  description: "Wallpaper Hdq Walls (sumber: hdqwalls.com)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/hdq-walls",
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body || {};

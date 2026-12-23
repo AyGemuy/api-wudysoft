@@ -366,16 +366,13 @@ class WallpaperFlare {
   }
 }
 export default {
-  name: "wallpaper-wallpaperflare",
+  name: "wallpaper-wallpaper-flare",
   aliases: ["/api/search/wallpaper/wallpaperflare"],
-  description: "Wallpaper Wallpaperflare (sumber: wallpaperflare.com)",
-  category: "search",
-  example: "/api/search/wallpaper/wallpaper-flare?action=search",
+  description: "Wallpaper Wallpaper Flare (sumber: wallpaperflare.com)",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "download", "direct", "all-resolutions"] },
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/wallpaper-flare",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

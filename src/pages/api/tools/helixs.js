@@ -2,12 +2,10 @@ export default {
   name: "helixs",
   aliases: [],
   description: "Helixs (sumber: tools.helixs.id)",
-  category: "tools",
-  example: "/api/tools/helixs?tool=test",
+  example: "?tool=test",
   required: ["tool"],
   optional: ["text", "url", "data", "toolId"],
   methods: ["GET", "POST"],
-  path: "/api/tools/helixs",
   async execute({ text, url, data, toolId, req, res }) {
     const toolsAPI = [
       {

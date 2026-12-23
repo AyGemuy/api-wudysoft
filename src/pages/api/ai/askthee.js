@@ -54,12 +54,9 @@ export default {
   name: "askthee",
   aliases: [],
   description: "Askthee (sumber: askthee.vercel.app)",
-  category: "ai",
-  example: "/api/ai/askthee",
   required: [],
   optional: ["prompt", "type"],
   methods: ["GET", "POST"],
-  path: "/api/ai/askthee",
   async execute({ prompt, type = 3, req, res }) {
     if (!(prompt || type))
       return res.status(400).json({

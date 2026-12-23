@@ -267,11 +267,9 @@ export default {
   name: "img2img-mukeai",
   aliases: [],
   description: "Img2img Mukeai (sumber: api.mukeai.app)",
-  category: "ai",
-  example: "/api/ai/img2img/mukeai?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/mukeai",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

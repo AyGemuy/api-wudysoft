@@ -288,13 +288,10 @@ export default {
   name: "ai-mirror",
   aliases: ["/api/ai/aimirror"],
   description: "Aimirror (sumber: be.aimirror.fun)",
-  category: "ai",
-  example: "/api/ai/ai-mirror?action=generate",
   required: ["action"],
   optional: ["imageUrl", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-mirror",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

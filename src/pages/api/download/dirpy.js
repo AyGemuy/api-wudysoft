@@ -40,11 +40,8 @@ export default {
   name: "dirpy",
   aliases: [],
   description: "Dirpy (sumber: dirpy.com)",
-  category: "download",
-  example: "/api/download/dirpy?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/dirpy",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

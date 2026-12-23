@@ -518,11 +518,8 @@ export default {
   name: "chat-z",
   aliases: [],
   description: "Chat Z (sumber: chat.z.ai)",
-  category: "ai",
-  example: "/api/ai/chat-z?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-z",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

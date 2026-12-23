@@ -302,11 +302,8 @@ export default {
   name: "cartoon-v3",
   aliases: [],
   description: "Cartoon V3 (sumber: imageupscaler.com)",
-  category: "tools",
-  example: "/api/tools/cartoon/v3",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/cartoon/v3",
   async execute({ req, res, ...params }) {
     try {
       const upscaler = new ImageUpscaler();

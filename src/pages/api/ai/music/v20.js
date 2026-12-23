@@ -104,13 +104,10 @@ export default {
   name: "music-v20",
   aliases: [],
   description: "Music V20 (sumber: brev.ai)",
-  category: "ai",
-  example: "/api/ai/music/v20?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v20",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

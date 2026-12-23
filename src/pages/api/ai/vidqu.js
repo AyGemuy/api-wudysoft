@@ -247,13 +247,10 @@ export default {
   name: "vidqu",
   aliases: [],
   description: "Vidqu (sumber: tool-api.vidqu.ai)",
-  category: "ai",
-  example: "/api/ai/vidqu?action=txt2img",
   required: ["action"],
   optional: ["prompt", "imageUrl", "task_id"],
   options: { action: ["txt2img", "img2img", "img2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/vidqu",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

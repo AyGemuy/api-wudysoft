@@ -144,11 +144,8 @@ export default {
   name: "bilibili-v2",
   aliases: [],
   description: "Bilibili V2 (sumber: bilibili.tv)",
-  category: "download",
-  example: "/api/download/bilibili/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/bilibili/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

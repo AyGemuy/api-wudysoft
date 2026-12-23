@@ -508,13 +508,10 @@ export default {
   name: "nano-banana-v35",
   aliases: [],
   description: "Nano Banana V35 (sumber: nanobananai.pro)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v35?action=register",
   required: ["action"],
   optional: ["prompt", "key", "taskId"],
   options: { action: ["register", "models", "generate", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v35",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

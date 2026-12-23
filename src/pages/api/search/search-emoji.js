@@ -225,11 +225,9 @@ export default {
   name: "search-emoji",
   aliases: ["/api/search/searchemoji"],
   description: "Searchemoji (sumber: searchemoji.app)",
-  category: "search",
-  example: "/api/search/search-emoji?emoji=test",
+  example: "?emoji=test",
   required: ["emoji"],
   methods: ["GET", "POST"],
-  path: "/api/search/search-emoji",
   async execute({ req, res, ...params }) {
     if (!params.emoji) {
       return res.status(400).json({

@@ -70,11 +70,8 @@ export default {
   name: "canvafy-security",
   aliases: [],
   description: "Endpoint Canvafy Security",
-  category: "canvas",
-  example: "/api/canvas/canvafy/security",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/security",
   async execute({ req, res }) {
     const securityGenerator = new SecurityImageGenerator();
     try {

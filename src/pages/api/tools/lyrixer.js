@@ -150,11 +150,9 @@ export default {
   name: "lyrixer",
   aliases: [],
   description: "Lyrixer (sumber: lyrixer.com)",
-  category: "tools",
-  example: "/api/tools/lyrixer?audio=test",
+  example: "?audio=test",
   required: ["audio"],
   methods: ["GET", "POST"],
-  path: "/api/tools/lyrixer",
   async execute({ req, res, ...params }) {
     if (!params.audio) {
       return res.status(400).json({

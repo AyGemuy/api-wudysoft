@@ -77,11 +77,8 @@ export default {
   name: "facebook-v7",
   aliases: [],
   description: "Facebook V7 (sumber: download.solutionexist.com)",
-  category: "download",
-  example: "/api/download/facebook/v7?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/facebook/v7",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

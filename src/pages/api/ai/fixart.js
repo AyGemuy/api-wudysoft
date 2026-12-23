@@ -407,11 +407,8 @@ export default {
   name: "fixart",
   aliases: [],
   description: "Fixart (sumber: backend.fixart.ai)",
-  category: "ai",
-  example: "/api/ai/fixart?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/fixart",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

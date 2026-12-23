@@ -295,18 +295,15 @@ class MagicHourAPI {
   }
 }
 export default {
-  name: "txt2img-magichour",
+  name: "txt2img-magic-hour",
   aliases: ["/api/ai/txt2img/magichour"],
-  description: "Txt2img Magichour (sumber: magichour.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/magic-hour?action=txt2img",
+  description: "Txt2img Magic Hour (sumber: magichour.ai)",
   required: ["action"],
   optional: ["prompt", "task_id", "imageUrl", "filename"],
   options: {
     action: ["txt2img", "txt2img_status", "txt2vid", "txt2vid_status", "img2vid", "img2vid_status", "upload"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/magic-hour",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

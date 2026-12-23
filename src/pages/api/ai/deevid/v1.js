@@ -614,8 +614,6 @@ export default {
   name: "deevid-v1",
   aliases: [],
   description: "Deevid V1 (sumber: sp.deevid.ai)",
-  category: "ai",
-  example: "/api/ai/deevid/v1?action=register",
   required: ["action"],
   optional: ["email", "password", "prompt", "imageUrl", "task_id", "key"],
   options: {
@@ -633,7 +631,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/deevid/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

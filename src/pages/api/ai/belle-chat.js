@@ -483,12 +483,9 @@ export default {
   name: "belle-chat",
   aliases: ["/api/ai/bellechat"],
   description: "Bellechat (sumber: b1.bellechati.com)",
-  category: "ai",
-  example: "/api/ai/belle-chat?action=search",
   required: ["action"],
   options: { action: ["search", "detail", "start", "end", "list", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/belle-chat",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -30,14 +30,12 @@ class AnonymousMailSender {
   }
 }
 export default {
-  name: "sendmail-v2",
+  name: "send-mail-v2",
   aliases: ["/api/tools/sendmail/v2"],
-  description: "Sendmail V2 (sumber: send-anonymous-mail.vercel.app)",
-  category: "tools",
-  example: "/api/tools/send-mail/v2?to=test&subject=test&text=halo",
+  description: "Send Mail V2 (sumber: send-anonymous-mail.vercel.app)",
+  example: "?to=test&subject=test&text=halo",
   required: ["to", "subject", "text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/send-mail/v2",
   async execute({ req, res, ...params }) {
     const { to, subject, text } = params;
     if (!to || !subject || !text) {

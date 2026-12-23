@@ -34,12 +34,9 @@ export default {
   name: "youtube-v5",
   aliases: [],
   description: "Endpoint Youtube V5",
-  category: "download",
-  example: "/api/download/youtube/v5",
   required: [],
   optional: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v5",
   async execute({ url, req, res }) {
     const downloader = new YouTubeDownloader(RAPIDAPI_KEY);
     try {

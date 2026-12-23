@@ -3,11 +3,8 @@ export default {
   name: "cstories",
   aliases: [],
   description: "Cstories (sumber: api.cstories.app)",
-  category: "ai",
-  example: "/api/ai/cstories",
   required: [],
   methods: ["GET"],
-  path: "/api/ai/cstories",
   async execute({ req, res }) {
     const API_URL = "https://api.cstories.app/answer";
     try {

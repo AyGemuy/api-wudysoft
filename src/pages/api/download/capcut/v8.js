@@ -277,14 +277,12 @@ export default {
   name: "capcut",
   aliases: ["capcut_template", "cc_dl"],
   description: "CapCut Template Search, Stalk & Downloader API (sumber: feed-api.capcutapi.com)",
-  category: "download",
-  example: "/api/download/capcut/v8?action=search&q=jedag+jedug&count=10",
+  example: "?action=search&q=jedag+jedug&count=10",
   required: ["action"],
   options: {
     action: ["search", "suggest", "trending", "stalk", "template", "download"],
   },
   methods: ["GET", "POST"],
-  path: "/api/download/capcut/v8",
   async execute({ action, req, res, ...params }) {
     const valid = ["search", "suggest", "trending", "stalk", "template", "download"];
     if (!action) {

@@ -150,11 +150,9 @@ export default {
   name: "x-minus",
   aliases: [],
   description: "X Minus (sumber: x-minus.pro)",
-  category: "ai",
-  example: "/api/ai/x-minus?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/ai/x-minus",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

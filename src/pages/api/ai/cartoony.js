@@ -110,13 +110,10 @@ export default {
   name: "cartoony",
   aliases: [],
   description: "Cartoony (sumber: api.cartoony.app)",
-  category: "ai",
-  example: "/api/ai/cartoony?action=generate",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["generate", "styles"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/cartoony",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

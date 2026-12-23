@@ -211,13 +211,10 @@ export default {
   name: "wormgpt",
   aliases: [],
   description: "Wormgpt (sumber: chat.wrmgpt.com)",
-  category: "ai",
-  example: "/api/ai/wormgpt?action=register",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["register", "chat", "models", "usage"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/wormgpt",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

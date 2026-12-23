@@ -65,11 +65,8 @@ export default {
   name: "ssweb-v13",
   aliases: [],
   description: "Ssweb V13 (sumber: pika.style)",
-  category: "tools",
-  example: "/api/tools/ssweb/v13?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v13",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

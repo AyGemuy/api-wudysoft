@@ -59,11 +59,8 @@ export default {
   name: "all-v12",
   aliases: [],
   description: "All V12 (sumber: tubeninja.net)",
-  category: "download",
-  example: "/api/download/all/v12",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v12",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

@@ -76,12 +76,9 @@ export default {
   name: "txt2img-flux-v2",
   aliases: [],
   description: "Txt2img Flux V2 (sumber: kingnish-realtime-flux.hf.space)",
-  category: "ai",
-  example: "/api/ai/txt2img/flux/v2",
   required: [],
   optional: ["type", "prompt", "width", "height"],
   methods: ["GET"],
-  path: "/api/ai/txt2img/flux/v2",
   async execute({ req, res }) {
     try {
       const type = parseInt(req.query.type || "0", 10) - 1;

@@ -81,12 +81,9 @@ export default {
   name: "photo-mania",
   aliases: ["/api/maker/photomania"],
   description: "Photomania (sumber: photomania.net)",
-  category: "maker",
-  example: "/api/maker/photo-mania",
   required: [],
   optional: ["effectIndex", "imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/maker/photo-mania",
   async execute({ req, res }) {
     if (req.method === "GET" || req.method === "POST") {
       try {

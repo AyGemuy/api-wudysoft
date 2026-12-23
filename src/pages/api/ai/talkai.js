@@ -81,12 +81,9 @@ export default {
   name: "talkai",
   aliases: [],
   description: "Talkai (sumber: talkai.info)",
-  category: "ai",
-  example: "/api/ai/talkai?id=1",
   required: ["id"],
   optional: ["type", "message", "model", "temperature", "size"],
   methods: ["GET", "POST"],
-  path: "/api/ai/talkai",
   async execute({
     type = "chat",
     message = "Halo",

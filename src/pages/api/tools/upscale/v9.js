@@ -104,11 +104,8 @@ export default {
   name: "upscale-v9",
   aliases: [],
   description: "Endpoint Upscale V9",
-  category: "tools",
-  example: "/api/tools/upscale/v9?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v9",
   async execute({ url, req, res, ...params }) {
     if (!url) {
       return res.status(400).json({

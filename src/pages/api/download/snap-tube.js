@@ -413,13 +413,10 @@ export default {
   name: "snap-tube",
   aliases: ["/api/download/snaptube"],
   description: "Snaptube (sumber: youtube.com)",
-  category: "download",
-  example: "/api/download/snap-tube?action=search",
   required: ["action"],
   optional: ["query", "items", "id", "url", "format", "lyrics", "subtitle"],
   options: { action: ["search", "batch", "lyrics", "subtitles", "download", "formats"] },
   methods: ["GET", "POST"],
-  path: "/api/download/snap-tube",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "batch", "lyrics", "subtitles", "download", "formats"];
     if (!action) {

@@ -68,13 +68,10 @@ export default {
   name: "lyrics-v1",
   aliases: [],
   description: "Lyrics V1 (sumber: api.genius.com)",
-  category: "search",
-  example: "/api/search/lyrics/v1",
   required: [],
   optional: ["action", "query", "url"],
   options: { action: ["search", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v1",
   async execute({ action, query, url, req, res }) {
     const genius = new Genius();
     try {

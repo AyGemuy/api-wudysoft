@@ -228,11 +228,8 @@ export default {
   name: "imagine-ai",
   aliases: [],
   description: "Imagine Ai (sumber: imagine-ai-dot-calaiproject-471016.uc.r.appspot.com)",
-  category: "ai",
-  example: "/api/ai/imagine-ai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/imagine-ai",
   async execute({ req, res }) {
     try {
       const queryParams =

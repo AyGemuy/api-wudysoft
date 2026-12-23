@@ -55,11 +55,8 @@ export default {
   name: "kbbi",
   aliases: [],
   description: "Kbbi (sumber: kbbi.kemdikbud.go.id)",
-  category: "search",
-  example: "/api/search/kbbi",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/kbbi",
   async execute({ req, res }) {
     const { method } = req;
     if (method === "GET") {

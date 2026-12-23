@@ -283,11 +283,8 @@ export default {
   name: "oms",
   aliases: [],
   description: "Oms (sumber: us-central1-photographer-dv8f47.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/oms",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/oms",
   async execute({ req, res, ...params }) {
     const api = new OneMoreShot();
     try {

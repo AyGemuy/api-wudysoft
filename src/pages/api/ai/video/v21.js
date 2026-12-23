@@ -87,13 +87,10 @@ export default {
   name: "video-v21",
   aliases: [],
   description: "Video V21 (sumber: api.bylo.ai)",
-  category: "ai",
-  example: "/api/ai/video/v21?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v21",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

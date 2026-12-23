@@ -63,11 +63,8 @@ export default {
   name: "all-v29",
   aliases: [],
   description: "All V29 (sumber: api.seekin.ai)",
-  category: "download",
-  example: "/api/download/all/v29?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v29",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

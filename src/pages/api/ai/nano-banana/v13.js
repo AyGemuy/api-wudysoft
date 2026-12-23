@@ -142,11 +142,8 @@ export default {
   name: "nano-banana-v13",
   aliases: [],
   description: "Nano Banana V13 (sumber: nanobanana.cc)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v13?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v13",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

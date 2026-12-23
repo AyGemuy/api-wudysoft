@@ -129,11 +129,8 @@ export default {
   name: "metaso",
   aliases: [],
   description: "Metaso (sumber: metaso.cn)",
-  category: "ai",
-  example: "/api/ai/metaso?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/metaso",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

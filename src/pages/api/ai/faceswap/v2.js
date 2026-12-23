@@ -283,11 +283,9 @@ export default {
   name: "faceswap-v2",
   aliases: [],
   description: "Faceswap V2 (sumber: conf.masyadi.com)",
-  category: "ai",
-  example: "/api/ai/faceswap/v2?source=test&target=test",
+  example: "?source=test&target=test",
   required: ["source", "target"],
   methods: ["GET", "POST"],
-  path: "/api/ai/faceswap/v2",
   async execute({ req, res, ...params }) {
     if (!params.source || !params.target) {
       return res.status(400).json({

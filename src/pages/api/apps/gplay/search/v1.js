@@ -75,11 +75,8 @@ export default {
   name: "gplay-search-v1",
   aliases: [],
   description: "Gplay Search V1 (sumber: play.google.com)",
-  category: "apps",
-  example: "/api/apps/gplay/search/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/gplay/search/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

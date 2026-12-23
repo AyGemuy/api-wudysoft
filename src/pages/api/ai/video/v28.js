@@ -100,13 +100,10 @@ export default {
   name: "video-v28",
   aliases: [],
   description: "Video V28 (sumber: heartsync-veo3-realtime.hf.space)",
-  category: "ai",
-  example: "/api/ai/video/v28?action=txt2vid",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["txt2vid", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v28",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

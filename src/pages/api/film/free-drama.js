@@ -822,8 +822,6 @@ export default {
   name: "free-drama",
   aliases: [],
   description: "Free Drama (sumber: api.kukufm.com)",
-  category: "film",
-  example: "/api/film/free-drama?action=session",
   required: ["action"],
   options: {
     action: [
@@ -847,7 +845,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/free-drama",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "session",

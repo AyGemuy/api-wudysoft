@@ -471,8 +471,6 @@ export default {
   name: "dreemy",
   aliases: [],
   description: "Dreemy (sumber: dreemy.ai)",
-  category: "ai",
-  example: "/api/ai/dreemy?action=generate",
   required: ["action"],
   optional: [
     "state",
@@ -495,7 +493,6 @@ export default {
   ],
   options: { action: ["generate", "status", "search", "videos"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/dreemy",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "status", "search", "videos"];
     if (!action) {

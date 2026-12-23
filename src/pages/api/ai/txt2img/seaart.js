@@ -182,13 +182,10 @@ export default {
   name: "txt2img-seaart",
   aliases: [],
   description: "Txt2img Seaart (sumber: seaart.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/seaart?action=generate",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["generate", "models"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/seaart",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

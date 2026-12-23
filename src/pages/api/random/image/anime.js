@@ -127,12 +127,9 @@ export default {
   name: "image-anime",
   aliases: [],
   description: "Image Anime (sumber: raw.githubusercontent.com)",
-  category: "random",
-  example: "/api/random/image/anime",
   required: [],
   optional: ["text", "random"],
   methods: ["GET", "POST"],
-  path: "/api/random/image/anime",
   async execute({ text, random, req, res }) {
     if (!text || !availableFiles.includes(text)) {
       return res.status(400).json({

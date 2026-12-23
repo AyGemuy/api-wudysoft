@@ -56,14 +56,11 @@ class Downloader {
   }
 }
 export default {
-  name: "snackvideo-v2",
+  name: "snack-video-v2",
   aliases: ["/api/download/snackvideo/v2"],
-  description: "Snackvideo V2 (sumber: getsnackvideo.com)",
-  category: "download",
-  example: "/api/download/snack-video/v2?url=https%3A%2F%2Fexample.com",
+  description: "Snack Video V2 (sumber: getsnackvideo.com)",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/snack-video/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

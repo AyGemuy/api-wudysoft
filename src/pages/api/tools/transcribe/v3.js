@@ -259,11 +259,9 @@ export default {
   name: "transcribe-v3",
   aliases: [],
   description: "Transcribe V3 (sumber: speech-to-text.cloud)",
-  category: "tools",
-  example: "/api/tools/transcribe/v3?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcribe/v3",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

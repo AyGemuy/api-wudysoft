@@ -249,13 +249,10 @@ export default {
   name: "cari-sinyal",
   aliases: ["/api/search/carisinyal"],
   description: "Carisinyal (sumber: carisinyal.com)",
-  category: "search",
-  example: "/api/search/cari-sinyal?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/cari-sinyal",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "detail"];
     if (!action) {

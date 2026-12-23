@@ -80,11 +80,8 @@ export default {
   name: "canvafy-spotify",
   aliases: [],
   description: "Endpoint Canvafy Spotify",
-  category: "canvas",
-  example: "/api/canvas/canvafy/spotify",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/spotify",
   async execute({ req, res }) {
     const spotifyGenerator = new SpotifyImageGenerator();
     try {

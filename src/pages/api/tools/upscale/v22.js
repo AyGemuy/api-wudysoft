@@ -90,11 +90,8 @@ export default {
   name: "upscale-v22",
   aliases: [],
   description: "Upscale V22 (sumber: ai-services.visual-paradigm.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v22?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v22",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.imageUrl) {

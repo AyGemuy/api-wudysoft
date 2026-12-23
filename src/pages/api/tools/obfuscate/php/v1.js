@@ -51,11 +51,9 @@ export default {
   name: "obfuscate-php-v1",
   aliases: [],
   description: "Obfuscate Php V1 (sumber: r57shell.net)",
-  category: "tools",
-  example: "/api/tools/obfuscate/php/v1?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/obfuscate/php/v1",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

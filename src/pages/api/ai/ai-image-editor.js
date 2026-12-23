@@ -285,13 +285,10 @@ export default {
   name: "ai-image-editor",
   aliases: ["/api/ai/aiimageeditor"],
   description: "Aiimageeditor (sumber: aiimageeditor.me)",
-  category: "ai",
-  example: "/api/ai/ai-image-editor?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "styles", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-image-editor",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

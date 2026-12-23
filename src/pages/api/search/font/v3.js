@@ -27,11 +27,8 @@ export default {
   name: "font-v3",
   aliases: [],
   description: "Font V3 (sumber: 1001fonts.com)",
-  category: "search",
-  example: "/api/search/font/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/font/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

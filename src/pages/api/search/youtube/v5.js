@@ -91,11 +91,8 @@ export default {
   name: "youtube-v5",
   aliases: [],
   description: "Youtube V5 (sumber: youtube.com)",
-  category: "search",
-  example: "/api/search/youtube/v5?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/youtube/v5",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

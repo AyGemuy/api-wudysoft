@@ -411,11 +411,8 @@ export default {
   name: "manyai",
   aliases: [],
   description: "Manyai (sumber: as.tohaiall.com)",
-  category: "ai",
-  example: "/api/ai/manyai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/manyai",
   async execute({ req, res, ...params }) {
     const api = new TohAI();
     try {

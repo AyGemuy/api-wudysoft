@@ -342,13 +342,10 @@ export default {
   name: "flipped-chat",
   aliases: [],
   description: "Flipped Chat (sumber: api.flipped.chat)",
-  category: "ai",
-  example: "/api/ai/flipped-chat?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/flipped-chat",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "chat"];
     if (!action) {

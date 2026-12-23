@@ -1,6 +1,7 @@
 /**
  * Menjalankan route berformat objek:
- *   export default { name, aliases, description, category, example, required, path, async execute({ a, b, req, res }) {} }
+ *   export default { name, aliases, description, example: "?q=x", required, async execute({ a, b, req, res }) {} }
+ * `path` & `category` tidak ditulis: otomatis dari lokasi file; `example` cukup berisi query-nya.
  * `execute` menerima parameter request (GET → query, selain itu → body) + `req` & `res`.
  * Nilai yang di-return dikirim sebagai JSON 200; `return res.status(..).json(..)` tetap didukung.
  * Proses dibungkus try/catch + log (mulai/selesai/gagal); error tak tertangani → 500 JSON.

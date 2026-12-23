@@ -33,12 +33,9 @@ export default {
   name: "txt2img-flux-v1",
   aliases: [],
   description: "Txt2img Flux V1 (sumber: 1yjs1yldj7.execute-api.us-east-1.amazonaws.com)",
-  category: "ai",
-  example: "/api/ai/txt2img/flux/v1?prompt=halo",
   required: ["prompt"],
   optional: ["ration"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/flux/v1",
   async execute({ prompt, ration, req, res }) {
     if (!prompt) {
       return res.status(400).json({

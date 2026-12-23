@@ -102,11 +102,9 @@ export default {
   name: "tiktok-v8",
   aliases: [],
   description: "Tiktok V8 (sumber: for.omar-thing.site)",
-  category: "stalker",
-  example: "/api/stalker/tiktok/v8?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/tiktok/v8",
   async execute({ req, res, ...params }) {
     if (!params.username) {
       return res.status(400).json({

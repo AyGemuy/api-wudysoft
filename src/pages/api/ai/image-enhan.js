@@ -261,13 +261,10 @@ export default {
   name: "image-enhan",
   aliases: [],
   description: "Image Enhan (sumber: api.imageenhan.com)",
-  category: "ai",
-  example: "/api/ai/image-enhan?action=txt2img",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["txt2img", "img2img"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/image-enhan",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

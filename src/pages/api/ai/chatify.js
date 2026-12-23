@@ -2,11 +2,8 @@ export default {
   name: "chatify",
   aliases: [],
   description: "Chatify (sumber: chatify-ai.vercel.app)",
-  category: "ai",
-  example: "/api/ai/chatify",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatify",
   async execute({ req, res }) {
     try {
       const { content } = req.method === "GET" ? req.query : req.body;

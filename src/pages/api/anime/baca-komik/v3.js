@@ -242,13 +242,10 @@ export default {
   name: "baca-komik-v3",
   aliases: [],
   description: "Baca Komik V3 (sumber: komiku.org)",
-  category: "anime",
-  example: "/api/anime/baca-komik/v3?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/baca-komik/v3",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "download"];
     if (!action) {

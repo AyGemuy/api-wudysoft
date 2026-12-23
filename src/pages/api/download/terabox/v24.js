@@ -1436,12 +1436,9 @@ export default {
   name: "terabox-v24",
   aliases: [],
   description: "Terabox V24 (sumber: terabox.com)",
-  category: "download",
-  example: "/api/download/terabox/v24?targetAction=login",
   required: ["targetAction"],
   options: { targetAction: ["login", "verify_login", "info", "links", "hls", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/download/terabox/v24",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

@@ -193,11 +193,8 @@ export default {
   name: "image-z-image-v2",
   aliases: [],
   description: "Image Z Image V2 (sumber: tongyi-mai-z-image-turbo.hf.space)",
-  category: "ai",
-  example: "/api/ai/image/z-image/v2?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/z-image/v2",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

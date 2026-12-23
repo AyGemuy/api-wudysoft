@@ -719,13 +719,10 @@ export default {
   name: "kiryuu-v3",
   aliases: [],
   description: "Kiryuu V3 (sumber: v7.kiryuu.to)",
-  category: "anime",
-  example: "/api/anime/kiryuu/v3?action=home",
   required: ["action"],
   optional: ["query", "keyword", "q", "url", "slug"],
   options: { action: ["home", "search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/kiryuu/v3",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "download"];
     if (!action) {

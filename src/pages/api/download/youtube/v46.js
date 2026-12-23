@@ -35,11 +35,8 @@ export default {
   name: "youtube-v46",
   aliases: [],
   description: "Youtube V46 (sumber: youtubnow.co)",
-  category: "download",
-  example: "/api/download/youtube/v46",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v46",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

@@ -426,11 +426,8 @@ export default {
   name: "tts-v32",
   aliases: ["/api/misc/tts/v32"],
   description: "Tts V32 (sumber: google.com)",
-  category: "sound",
-  example: "/api/sound/tts/v32?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v32",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

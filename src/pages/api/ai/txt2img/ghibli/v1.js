@@ -96,11 +96,8 @@ export default {
   name: "txt2img-ghibli-v1",
   aliases: [],
   description: "Txt2img Ghibli V1 (sumber: artificialguybr-studio-ghibli-lora-sdxl.hf.space)",
-  category: "ai",
-  example: "/api/ai/txt2img/ghibli/v1?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/ghibli/v1",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

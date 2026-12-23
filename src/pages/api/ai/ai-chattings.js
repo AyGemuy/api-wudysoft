@@ -207,13 +207,10 @@ export default {
   name: "ai-chattings",
   aliases: ["/api/ai/aichattings"],
   description: "Aichattings (sumber: backend.aichattings.com)",
-  category: "ai",
-  example: "/api/ai/ai-chattings?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-chattings",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

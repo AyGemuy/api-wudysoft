@@ -63,13 +63,10 @@ export default {
   name: "music-v31",
   aliases: [],
   description: "Music V31 (sumber: api.magicmusic.pro)",
-  category: "ai",
-  example: "/api/ai/music/v31?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v31",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

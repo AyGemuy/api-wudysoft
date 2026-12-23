@@ -124,13 +124,10 @@ export default {
   name: "video-v7",
   aliases: [],
   description: "Video V7 (sumber: yeschat.ai)",
-  category: "ai",
-  example: "/api/ai/video/v7?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v7",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

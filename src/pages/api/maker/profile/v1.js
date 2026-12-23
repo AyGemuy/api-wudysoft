@@ -66,11 +66,8 @@ export default {
   name: "profile-v1",
   aliases: [],
   description: "Profile V1 (sumber: toptal.com)",
-  category: "maker",
-  example: "/api/maker/profile/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/profile/v1",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

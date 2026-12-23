@@ -491,13 +491,10 @@ export default {
   name: "lk21-v1",
   aliases: [],
   description: "Lk21 V1 (sumber: tv10.lk21official.cc)",
-  category: "film",
-  example: "/api/film/lk21/v1?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "browse", "genres", "countries", "years", "search", "detail", "stream"] },
   methods: ["GET", "POST"],
-  path: "/api/film/lk21/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "browse", "genres", "countries", "years", "search", "detail", "stream"];
     if (!action) {

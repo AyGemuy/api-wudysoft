@@ -128,11 +128,8 @@ export default {
   name: "image-anh",
   aliases: [],
   description: "Image Anh (sumber: anh.moe)",
-  category: "random",
-  example: "/api/random/image/anh",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/random/image/anh",
   async execute({ req, res, ...params }) {
     try {
       const anh = new Anhmoe();

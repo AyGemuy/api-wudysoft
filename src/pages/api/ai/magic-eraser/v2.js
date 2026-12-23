@@ -160,14 +160,11 @@ class MagicEraser {
   }
 }
 export default {
-  name: "magiceraser-v2",
+  name: "magic-eraser-v2",
   aliases: ["/api/ai/magiceraser/v2"],
-  description: "Magiceraser V2 (sumber: api.magiceraser.org)",
-  category: "ai",
-  example: "/api/ai/magic-eraser/v2?prompt=halo",
+  description: "Magic Eraser V2 (sumber: api.magiceraser.org)",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/magic-eraser/v2",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

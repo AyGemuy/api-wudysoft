@@ -414,11 +414,8 @@ export default {
   name: "chatex",
   aliases: [],
   description: "Chatex (sumber: chat.chatex.ai)",
-  category: "ai",
-  example: "/api/ai/chatex?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatex",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

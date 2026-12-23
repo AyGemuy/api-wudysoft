@@ -4,12 +4,9 @@ export default {
   name: "wallpaper-v7",
   aliases: [],
   description: "Wallpaper V7 (sumber: wallpapers.com)",
-  category: "search",
-  example: "/api/search/wallpaper/v7?query=halo",
   required: ["query"],
   optional: ["page"],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/v7",
   async execute({ query, page = 1, req, res }) {
     if (!query) {
       return res.status(400).json({

@@ -58,11 +58,8 @@ export default {
   name: "brat-v6",
   aliases: [],
   description: "Brat V6 (sumber: bratgenerator.com)",
-  category: "maker",
-  example: "/api/maker/brat/v6?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/brat/v6",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

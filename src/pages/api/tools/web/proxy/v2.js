@@ -75,12 +75,9 @@ export default {
   name: "web-proxy-v2",
   aliases: [],
   description: "Web Proxy V2 (sumber: proxysite.com)",
-  category: "tools",
-  example: "/api/tools/web/proxy/v2?link=https%3A%2F%2Fexample.com",
   required: ["link"],
   optional: ["server"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/proxy/v2",
   async execute({ url: link, server, req, res }) {
     if (!link) {
       return res.status(400).json({

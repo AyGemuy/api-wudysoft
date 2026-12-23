@@ -80,12 +80,9 @@ export default {
   name: "upscale-v5",
   aliases: [],
   description: "Upscale V5 (sumber: overscale.imagewith.ai)",
-  category: "tools",
-  example: "/api/tools/upscale/v5?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["scale"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v5",
   async execute({ url, scale = 2, req, res }) {
     if (!url) {
       return res.status(400).json({

@@ -25,11 +25,8 @@ export default {
   name: "idyllic",
   aliases: [],
   description: "Idyllic (sumber: api.idyllic.app)",
-  category: "search",
-  example: "/api/search/idyllic?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/search/idyllic",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

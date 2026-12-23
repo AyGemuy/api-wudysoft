@@ -429,8 +429,7 @@ export default {
   name: "ezmaker",
   aliases: ["ezmaker_ai", "pixnova_ez"],
   description: "EzMaker AI Image Tools & Catalog API (sumber: api.ezmaker.ai)",
-  category: "ai",
-  example: "/api/ai/ezmaker?action=remove_watermark&url=https://example.com/photo.jpg&type=auto",
+  example: "?action=remove_watermark&url=https://example.com/photo.jpg&type=auto",
   required: ["action"],
   options: {
     action: [
@@ -449,7 +448,6 @@ export default {
     watermark_types: WATERMARK_TYPES,
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/ezmaker",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "remove_watermark",

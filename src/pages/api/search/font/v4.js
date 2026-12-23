@@ -74,11 +74,8 @@ export default {
   name: "font-v4",
   aliases: [],
   description: "Font V4 (sumber: 8font.com)",
-  category: "search",
-  example: "/api/search/font/v4",
   required: [],
   methods: ["GET"],
-  path: "/api/search/font/v4",
   async execute({ req, res }) {
     const { method, query } = req;
     const lapanFont = new LapanFont();

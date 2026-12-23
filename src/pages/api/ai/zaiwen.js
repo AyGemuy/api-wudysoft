@@ -158,12 +158,9 @@ export default {
   name: "zaiwen",
   aliases: [],
   description: "Zaiwen (sumber: zaiwen.xueban.org.cn)",
-  category: "ai",
-  example: "/api/ai/zaiwen",
   required: [],
   optional: ["ratio", "seed"],
   methods: ["GET", "POST"],
-  path: "/api/ai/zaiwen",
   async execute({ req, res }) {
     const zaiwen = new Zaiwen();
     try {

@@ -26,11 +26,9 @@ export default {
   name: "ig-auto-follow",
   aliases: [],
   description: "Ig Auto Follow (sumber: ig.informatikamu.id)",
-  category: "tools",
-  example: "/api/tools/ig/auto-follow?jumlah_followers=test&user_id=1&username=Wudysoft",
+  example: "?jumlah_followers=test&user_id=1&username=Wudysoft",
   required: ["jumlah_followers", "user_id", "username"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ig/auto-follow",
   async execute({ jumlah_followers, user_id, username, req, res }) {
     if (!jumlah_followers || !user_id || !username) {
       return res.status(400).json({

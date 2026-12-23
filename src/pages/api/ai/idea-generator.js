@@ -34,11 +34,8 @@ export default {
   name: "idea-generator",
   aliases: [],
   description: "Idea Generator (sumber: ideagenerator.ai)",
-  category: "ai",
-  example: "/api/ai/idea-generator?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/idea-generator",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

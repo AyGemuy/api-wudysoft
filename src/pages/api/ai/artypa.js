@@ -86,11 +86,8 @@ export default {
   name: "artypa",
   aliases: [],
   description: "Artypa (sumber: artypa.com)",
-  category: "ai",
-  example: "/api/ai/artypa?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/artypa",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

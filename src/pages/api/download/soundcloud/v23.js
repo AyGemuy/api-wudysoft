@@ -190,11 +190,8 @@ export default {
   name: "soundcloud-v23",
   aliases: [],
   description: "Soundcloud V23 (sumber: cdnscld.site)",
-  category: "download",
-  example: "/api/download/soundcloud/v23?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v23",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -205,11 +205,8 @@ export default {
   name: "snap-save",
   aliases: ["/api/download/snapsave"],
   description: "Snapsave (sumber: snapsave.app)",
-  category: "download",
-  example: "/api/download/snap-save?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/snap-save",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

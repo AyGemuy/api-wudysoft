@@ -204,11 +204,9 @@ export default {
   name: "free-fire-v3",
   aliases: [],
   description: "Free Fire V3 (sumber: gameskinbo.com)",
-  category: "stalker",
-  example: "/api/stalker/free-fire/v3?uid=test",
+  example: "?uid=test",
   required: ["uid"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/free-fire/v3",
   async execute({ req, res, ...params }) {
     if (!params.uid) {
       return res.status(400).json({

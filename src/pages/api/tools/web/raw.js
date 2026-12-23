@@ -3,11 +3,8 @@ export default {
   name: "web-raw",
   aliases: [],
   description: "Web Raw (sumber: api.allorigins.win)",
-  category: "tools",
-  example: "/api/tools/web/raw",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/raw",
   async execute({ req, res }) {
     if (req.method === "GET") {
       const { url } = req.method === "GET" ? req.query : req.body;

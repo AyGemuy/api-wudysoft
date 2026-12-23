@@ -169,11 +169,8 @@ export default {
   name: "deepseek-v10",
   aliases: [],
   description: "Deepseek V10 (sumber: askai.free)",
-  category: "ai",
-  example: "/api/ai/deepseek/v10?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepseek/v10",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

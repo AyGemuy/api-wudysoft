@@ -75,12 +75,9 @@ export default {
   name: "apkgk",
   aliases: [],
   description: "Apkgk (sumber: apkgk.com)",
-  category: "apps",
-  example: "/api/apps/apkgk",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apkgk",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

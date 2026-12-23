@@ -101,11 +101,8 @@ export default {
   name: "lyrics-v10",
   aliases: [],
   description: "Lyrics V10 (sumber: lyricsposter.com)",
-  category: "search",
-  example: "/api/search/lyrics/v10?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v10",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

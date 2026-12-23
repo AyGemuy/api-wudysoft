@@ -95,12 +95,9 @@ export default {
   name: "txt2img-briaai",
   aliases: [],
   description: "Txt2img Briaai (sumber: briaai-bria-2-3-fast-lora.hf.space)",
-  category: "ai",
-  example: "/api/ai/txt2img/briaai",
   required: [],
   optional: ["_"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/briaai",
   async execute({ _, req, res, ...params }) {
     const animagine = new Animagine();
     try {

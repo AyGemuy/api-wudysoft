@@ -113,11 +113,8 @@ export default {
   name: "kraken-files",
   aliases: ["/api/download/krakenfiles"],
   description: "Endpoint Krakenfiles",
-  category: "download",
-  example: "/api/download/kraken-files?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/kraken-files",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

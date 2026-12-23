@@ -51,11 +51,8 @@ export default {
   name: "brat-v7",
   aliases: [],
   description: "Endpoint Brat V7",
-  category: "maker",
-  example: "/api/maker/brat/v7",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/brat/v7",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

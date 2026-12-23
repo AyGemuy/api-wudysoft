@@ -407,11 +407,8 @@ export default {
   name: "flatai",
   aliases: [],
   description: "Flatai (sumber: flatai.org)",
-  category: "ai",
-  example: "/api/ai/flatai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/flatai",
   async execute({ req, res, ...params }) {
     const api = new FlatAIClient();
     try {

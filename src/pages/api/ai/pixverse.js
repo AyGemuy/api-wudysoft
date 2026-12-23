@@ -522,13 +522,10 @@ export default {
   name: "pixverse",
   aliases: [],
   description: "Pixverse (sumber: app-api.pixverse.ai)",
-  category: "ai",
-  example: "/api/ai/pixverse?action=register",
   required: ["action"],
   optional: ["prompt", "imageUrl", "token"],
   options: { action: ["register", "img2vid", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pixverse",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

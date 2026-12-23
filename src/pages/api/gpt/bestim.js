@@ -28,12 +28,9 @@ export default {
   name: "bestim",
   aliases: [],
   description: "Bestim (sumber: chatgpt.bestim.org)",
-  category: "gpt",
-  example: "/api/gpt/bestim",
   required: [],
   optional: ["message", "type", "assistant"],
   methods: ["GET", "POST"],
-  path: "/api/gpt/bestim",
   async execute({ prompt: message, type = "chat", assistant, req, res }) {
     try {
       const headers = {

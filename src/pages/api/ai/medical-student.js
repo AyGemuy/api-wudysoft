@@ -112,11 +112,8 @@ export default {
   name: "medical-student",
   aliases: ["/api/ai/medicalstudent"],
   description: "Medicalstudent (sumber: msa-api-tutor.azurewebsites.net)",
-  category: "ai",
-  example: "/api/ai/medical-student?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/medical-student",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

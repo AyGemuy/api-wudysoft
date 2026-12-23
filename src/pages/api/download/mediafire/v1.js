@@ -34,11 +34,8 @@ export default {
   name: "mediafire-v1",
   aliases: [],
   description: "Endpoint Mediafire V1",
-  category: "download",
-  example: "/api/download/mediafire/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/mediafire/v1",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

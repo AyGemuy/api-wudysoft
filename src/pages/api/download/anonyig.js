@@ -108,11 +108,8 @@ export default {
   name: "anonyig",
   aliases: [],
   description: "Anonyig (sumber: anonyig.com)",
-  category: "download",
-  example: "/api/download/anonyig?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/anonyig",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

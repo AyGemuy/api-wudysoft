@@ -139,13 +139,10 @@ export default {
   name: "lyrics-v12",
   aliases: [],
   description: "Lyrics V12 (sumber: lyric-jumper-en.petitlyrics.com)",
-  category: "search",
-  example: "/api/search/lyrics/v12?action=search",
   required: ["action"],
   optional: ["q", "id", "artistId", "topicId"],
   options: { action: ["search", "find", "topics", "songs", "info", "song", "lyrics", "phrases", "youtube", "yt"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lyrics/v12",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

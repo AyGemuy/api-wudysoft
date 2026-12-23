@@ -121,11 +121,9 @@ export default {
   name: "upscale-v14",
   aliases: [],
   description: "Upscale V14 (sumber: get1.imglarger.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v14?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v14",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

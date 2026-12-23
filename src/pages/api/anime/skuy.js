@@ -379,8 +379,6 @@ export default {
   name: "skuy",
   aliases: [],
   description: "Skuy (sumber: api.skuy.co.id)",
-  category: "anime",
-  example: "/api/anime/skuy?action=login",
   required: ["action"],
   optional: ["query", "animeId", "episodeNumber"],
   options: {
@@ -402,7 +400,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/skuy",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "login",

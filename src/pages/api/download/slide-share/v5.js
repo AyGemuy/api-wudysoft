@@ -127,14 +127,11 @@ class RegemSlideShare {
   }
 }
 export default {
-  name: "slideshare-v5",
+  name: "slide-share-v5",
   aliases: ["/api/download/slideshare/v5"],
-  description: "Slideshare V5 (sumber: internal-services.2api.in)",
-  category: "download",
-  example: "/api/download/slide-share/v5?url=https%3A%2F%2Fexample.com",
+  description: "Slide Share V5 (sumber: internal-services.2api.in)",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/slide-share/v5",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

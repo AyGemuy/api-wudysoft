@@ -113,11 +113,8 @@ export default {
   name: "audio-atlas",
   aliases: [],
   description: "Audio Atlas (sumber: api.audioatlas.com)",
-  category: "search",
-  example: "/api/search/audio-atlas?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/search/audio-atlas",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

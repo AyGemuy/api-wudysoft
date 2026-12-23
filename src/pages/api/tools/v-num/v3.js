@@ -116,12 +116,10 @@ export default {
   name: "v-num-v3",
   aliases: [],
   description: "V Num V3 (sumber: veepn.com)",
-  category: "tools",
-  example: "/api/tools/v-num/v3?action=test",
+  example: "?action=test",
   required: ["action"],
   optional: ["country", "number", "page", "count"],
   methods: ["GET", "POST"],
-  path: "/api/tools/v-num/v3",
   async execute({ action, country, number, page = 1, count = 100, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

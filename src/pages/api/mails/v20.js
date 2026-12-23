@@ -99,13 +99,10 @@ export default {
   name: "v20",
   aliases: [],
   description: "V20 (sumber: emailnator.com)",
-  category: "mails",
-  example: "/api/mails/v20",
   required: [],
   optional: ["action", "email"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v20",
   async execute({ action, req, res, ...params }) {
     const client = new EmailnatorClient();
     try {

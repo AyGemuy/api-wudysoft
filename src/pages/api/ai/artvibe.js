@@ -668,12 +668,9 @@ export default {
   name: "artvibe",
   aliases: [],
   description: "Artvibe (sumber: api-ga-bp.artvibe.info)",
-  category: "ai",
-  example: "/api/ai/artvibe?action=cfg",
   required: ["action"],
   options: { action: ["cfg", "config", "rec", "recommend", "tr", "translate", "sug", "suggestion", "gen", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/artvibe",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

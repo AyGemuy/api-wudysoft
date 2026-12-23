@@ -54,12 +54,9 @@ export default {
   name: "skybyte",
   aliases: [],
   description: "Skybyte (sumber: chat1.lnf2.skybyte.me)",
-  category: "ai",
-  example: "/api/ai/skybyte",
   required: [],
   optional: ["prompt", "systemMessage", "temperature", "top_p"],
   methods: ["GET", "POST"],
-  path: "/api/ai/skybyte",
   async execute({ prompt = "Pak", systemMessage, temperature = 0.8, top_p = 1, req, res }) {
     const chatSkyByte = new ChatSkyByte();
     try {

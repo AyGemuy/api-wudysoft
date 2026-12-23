@@ -116,13 +116,10 @@ export default {
   name: "song-v2",
   aliases: [],
   description: "Song V2 (sumber: m.joomods.web.id)",
-  category: "search",
-  example: "/api/search/song/v2?action=search",
   required: ["action"],
   optional: ["q", "url", "title"],
   options: { action: ["search", "download", "lyrics"] },
   methods: ["GET", "POST"],
-  path: "/api/search/song/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "download", "lyrics"];
     if (!action) {

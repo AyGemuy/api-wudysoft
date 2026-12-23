@@ -9,12 +9,10 @@ export default {
   name: "send-the-song",
   aliases: ["/api/search/sendthesong"],
   description: "Sendthesong (sumber: sendthesong.xyz)",
-  category: "search",
-  example: "/api/search/send-the-song?name=Wudysoft",
+  example: "?name=Wudysoft",
   required: ["name"],
   optional: ["page", "limit"],
   methods: ["GET", "POST"],
-  path: "/api/search/send-the-song",
   async execute({ name, page = 1, limit = 15, req, res }) {
     if (!name) {
       return res.status(400).json({

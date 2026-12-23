@@ -178,13 +178,10 @@ export default {
   name: "tts-v31",
   aliases: ["/api/misc/tts/v31"],
   description: "Tts V31 (sumber: speech.platform.bing.com)",
-  category: "sound",
-  example: "/api/sound/tts/v31?action=voice_list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["voice_list", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v31",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

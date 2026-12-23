@@ -46,11 +46,8 @@ export default {
   name: "web-save-v4",
   aliases: [],
   description: "Web Save V4 (sumber: webcloner.aliret.com)",
-  category: "tools",
-  example: "/api/tools/web/save/v4",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/save/v4",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

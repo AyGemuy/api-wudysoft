@@ -551,11 +551,8 @@ export default {
   name: "cuaca-weawow",
   aliases: [],
   description: "Cuaca Weawow (sumber: weawow.com)",
-  category: "info",
-  example: "/api/info/cuaca/weawow?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/info/cuaca/weawow",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

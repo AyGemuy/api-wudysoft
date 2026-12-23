@@ -27,12 +27,9 @@ export default {
   name: "tts-v4",
   aliases: ["/api/misc/tts/v4"],
   description: "Tts V4 (sumber: translate.google.com)",
-  category: "sound",
-  example: "/api/sound/tts/v4?text=halo",
   required: ["text"],
   optional: ["lang"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v4",
   async execute({ text, lang = "id", req, res }) {
     if (!text) {
       return res.status(400).json({

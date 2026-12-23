@@ -2,11 +2,8 @@ export default {
   name: "tebak-surah",
   aliases: [],
   description: "Tebak Surah (sumber: api.alquran.cloud)",
-  category: "game",
-  example: "/api/game/tebak-surah",
   required: [],
   methods: ["GET"],
-  path: "/api/game/tebak-surah",
   async execute({ req, res }) {
     try {
       function getRandomAyah() {

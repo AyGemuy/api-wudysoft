@@ -392,14 +392,12 @@ export default {
   name: "ytmusic",
   aliases: ["ytm", "youtube_music"],
   description: "YouTube Music Search, Song, Lyrics, Charts & Audio Stream API (music.youtube.com)",
-  category: "download",
-  example: "/api/download/ytmusic?action=search&q=hindia+everything+u+are",
+  example: "?action=search&q=hindia+everything+u+are",
   required: ["action"],
   options: {
     action: ["search", "song", "artist", "album", "playlist", "stream", "download", "charts", "home", "status"],
   },
   methods: ["GET", "POST"],
-  path: "/api/download/ytmusic",
   async execute({ action, req, res, ...params }) {
     const valid = ["search", "song", "artist", "album", "playlist", "stream", "download", "charts", "home", "status"];
     if (!action) {

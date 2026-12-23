@@ -356,11 +356,9 @@ export default {
   name: "un-watermark",
   aliases: ["/api/ai/unwatermark"],
   description: "Unwatermark (sumber: api.unwatermark.ai)",
-  category: "ai",
-  example: "/api/ai/un-watermark?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/un-watermark",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

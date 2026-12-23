@@ -350,11 +350,8 @@ export default {
   name: "ai-token",
   aliases: [],
   description: "Ai Token (sumber: metaschool.so)",
-  category: "info",
-  example: "/api/info/ai-token?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/info/ai-token",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

@@ -47,11 +47,8 @@ export default {
   name: "tiktok-v4",
   aliases: [],
   description: "Tiktok V4 (sumber: picuki.com)",
-  category: "stalker",
-  example: "/api/stalker/tiktok/v4?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/tiktok/v4",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

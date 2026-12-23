@@ -350,11 +350,8 @@ export default {
   name: "deepai",
   aliases: [],
   description: "Deepai (sumber: api.deepai.org)",
-  category: "ai",
-  example: "/api/ai/deepai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepai",
   async execute({ req, res, ...params }) {
     const api = new DeepAI();
     try {

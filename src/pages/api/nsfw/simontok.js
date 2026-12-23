@@ -79,13 +79,10 @@ export default {
   name: "simontok",
   aliases: [],
   description: "Simontok (sumber: id.simontokx.org)",
-  category: "nsfw",
-  example: "/api/nsfw/simontok?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/simontok",
   async execute({ action, query, url, req, res }) {
     if (!action)
       return res.status(400).json({

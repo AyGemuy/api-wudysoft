@@ -30,12 +30,9 @@ export default {
   name: "brat-v1",
   aliases: [],
   description: "Brat V1 (sumber: brat.caliphdev.com)",
-  category: "maker",
-  example: "/api/maker/brat/v1?text=halo",
   required: ["text"],
   optional: ["host"],
   methods: ["GET", "POST"],
-  path: "/api/maker/brat/v1",
   async execute({ text, host, req, res }) {
     if (!text) {
       return res.status(400).json({

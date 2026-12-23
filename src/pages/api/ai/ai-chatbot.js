@@ -175,11 +175,8 @@ export default {
   name: "ai-chatbot",
   aliases: ["/api/ai/aichatbot"],
   description: "Aichatbot (sumber: googleapis.com)",
-  category: "ai",
-  example: "/api/ai/ai-chatbot?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-chatbot",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

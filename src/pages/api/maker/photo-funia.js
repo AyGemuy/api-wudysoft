@@ -250,11 +250,8 @@ export default {
   name: "photo-funia",
   aliases: ["/api/maker/photofunia"],
   description: "Photofunia (sumber: photofunia.com)",
-  category: "maker",
-  example: "/api/maker/photo-funia",
   required: [],
   methods: ["GET"],
-  path: "/api/maker/photo-funia",
   async execute({ req, res }) {
     const { method } = req;
     if (method === "GET" || method === "POST") {

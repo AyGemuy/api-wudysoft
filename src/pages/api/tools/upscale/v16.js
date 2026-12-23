@@ -41,11 +41,8 @@ export default {
   name: "upscale-v16",
   aliases: [],
   description: "Upscale V16 (sumber: imgkits.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v16?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v16",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

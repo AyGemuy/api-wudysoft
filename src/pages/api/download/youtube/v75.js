@@ -385,11 +385,8 @@ export default {
   name: "youtube-v75",
   aliases: [],
   description: "Youtube V75 (sumber: api.vidssave.com)",
-  category: "download",
-  example: "/api/download/youtube/v75?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v75",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

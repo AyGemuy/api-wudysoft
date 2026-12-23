@@ -159,11 +159,8 @@ export default {
   name: "image-undress-v7",
   aliases: [],
   description: "Image Undress V7 (sumber: api.deep-nudes.com)",
-  category: "ai",
-  example: "/api/ai/image/undress/v7?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/undress/v7",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

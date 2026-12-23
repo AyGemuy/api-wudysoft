@@ -23,11 +23,8 @@ export default {
   name: "sad",
   aliases: [],
   description: "Sad (sumber: raw.githubusercontent.com)",
-  category: "quotes",
-  example: "/api/quotes/sad",
   required: [],
   methods: ["GET"],
-  path: "/api/quotes/sad",
   async execute({ req, res }) {
     try {
       const randomQuote = await getRndSadQuote();

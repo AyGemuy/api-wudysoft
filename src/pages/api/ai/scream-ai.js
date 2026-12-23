@@ -418,13 +418,10 @@ export default {
   name: "scream-ai",
   aliases: ["/api/ai/screamai"],
   description: "Screamai (sumber: screamai.io)",
-  category: "ai",
-  example: "/api/ai/scream-ai?action=register",
   required: ["action"],
   optional: ["imageUrl", "key", "task_id"],
   options: { action: ["register", "generate", "list_key", "del_key", "status", "user_info"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/scream-ai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

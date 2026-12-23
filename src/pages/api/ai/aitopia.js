@@ -430,13 +430,10 @@ export default {
   name: "aitopia",
   aliases: [],
   description: "Aitopia (sumber: aitopia.ai)",
-  category: "ai",
-  example: "/api/ai/aitopia?action=models",
   required: ["action"],
   optional: ["prompt", "state"],
   options: { action: ["models", "generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/aitopia",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "generate", "status"];
     if (!action) {

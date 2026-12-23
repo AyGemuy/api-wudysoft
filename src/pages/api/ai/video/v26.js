@@ -445,13 +445,10 @@ export default {
   name: "video-v26",
   aliases: [],
   description: "Video V26 (sumber: veo3o1.com)",
-  category: "ai",
-  example: "/api/ai/video/v26?action=register",
   required: ["action"],
   optional: ["prompt", "imageUrl", "key", "task_id"],
   options: { action: ["register", "txt2vid", "img2vid", "list_key", "del_key", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v26",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

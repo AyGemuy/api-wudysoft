@@ -61,11 +61,8 @@ export default {
   name: "twitter-v2",
   aliases: [],
   description: "Twitter V2 (sumber: twmate.com)",
-  category: "download",
-  example: "/api/download/twitter/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/twitter/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

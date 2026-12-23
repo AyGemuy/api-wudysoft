@@ -62,13 +62,10 @@ export default {
   name: "cek-resi-v12",
   aliases: [],
   description: "Cek Resi V12 (sumber: parcelsapp.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v12",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v12",
   async execute({ action, req, res, ...params }) {
     const api = new ParcelTrack();
     try {

@@ -30,11 +30,8 @@ export default {
   name: "tik-porn-tok",
   aliases: ["/api/random/tikporntok"],
   description: "Tikporntok (sumber: tikporntok.com)",
-  category: "random",
-  example: "/api/random/tik-porn-tok",
   required: [],
   methods: ["GET"],
-  path: "/api/random/tik-porn-tok",
   async execute({ req, res }) {
     try {
       const data = await getTikPornData();

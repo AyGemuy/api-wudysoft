@@ -200,11 +200,8 @@ export default {
   name: "visual-gpt",
   aliases: ["/api/ai/visualgpt"],
   description: "Visualgpt (sumber: visualgpt.io)",
-  category: "ai",
-  example: "/api/ai/visual-gpt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/visual-gpt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

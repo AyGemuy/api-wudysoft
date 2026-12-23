@@ -2,11 +2,8 @@ export default {
   name: "image-nsfwhub",
   aliases: [],
   description: "Image Nsfwhub (sumber: nsfwhub.onrender.com)",
-  category: "nsfw",
-  example: "/api/nsfw/image/nsfwhub",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/nsfw/image/nsfwhub",
   async execute({ req, res }) {
     try {
       const { type } = req.method === "GET" ? req.query : req.body;

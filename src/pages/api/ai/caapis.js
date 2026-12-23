@@ -369,11 +369,8 @@ export default {
   name: "caapis",
   aliases: [],
   description: "Caapis (sumber: img.caapis.com)",
-  category: "ai",
-  example: "/api/ai/caapis",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/caapis",
   async execute({ req, res }) {
     try {
       console.log(`[Handler] Menerima request HTTP ${req.method}...`);

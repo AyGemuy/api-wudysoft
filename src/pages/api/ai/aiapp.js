@@ -807,11 +807,8 @@ export default {
   name: "aiapp",
   aliases: [],
   description: "Aiapp (sumber: api.adapty.io)",
-  category: "ai",
-  example: "/api/ai/aiapp",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/aiapp",
   async execute({ req, res }) {
     console.log(`[Handler] Received API Request: ${req.method}`);
     try {

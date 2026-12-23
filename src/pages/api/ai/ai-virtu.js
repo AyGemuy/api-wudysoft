@@ -311,11 +311,8 @@ export default {
   name: "ai-virtu",
   aliases: [],
   description: "Ai Virtu (sumber: api-chatbot-ai.aperogroup.ai)",
-  category: "ai",
-  example: "/api/ai/ai-virtu?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-virtu",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

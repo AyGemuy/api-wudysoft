@@ -425,12 +425,9 @@ export default {
   name: "gochu",
   aliases: [],
   description: "Gochu (sumber: gochu.ai)",
-  category: "ai",
-  example: "/api/ai/gochu?action=character",
   required: ["action"],
   options: { action: ["character", "characters", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/gochu",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = ["character", "chat"];

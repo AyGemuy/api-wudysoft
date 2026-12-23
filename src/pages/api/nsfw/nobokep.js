@@ -55,12 +55,10 @@ export default {
   name: "nobokep",
   aliases: [],
   description: "Nobokep (sumber: nobokep.life)",
-  category: "nsfw",
-  example: "/api/nsfw/nobokep?action=test",
+  example: "?action=test",
   required: ["action"],
   optional: ["query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/nsfw/nobokep",
   async execute({ action, query, url, req, res }) {
     if (!action) {
       return res.status(400).json({

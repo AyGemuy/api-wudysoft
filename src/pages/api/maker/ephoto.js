@@ -303,13 +303,10 @@ export default {
   name: "ephoto",
   aliases: [],
   description: "Ephoto (sumber: en.ephoto360.com)",
-  category: "maker",
-  example: "/api/maker/ephoto?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "check", "create"] },
   methods: ["GET", "POST"],
-  path: "/api/maker/ephoto",
   async execute({ action, req, res, ...params }) {
     const availableActions = ["search", "check", "create"];
     if (!action) {

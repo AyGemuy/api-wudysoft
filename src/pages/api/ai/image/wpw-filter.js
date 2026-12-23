@@ -101,11 +101,8 @@ export default {
   name: "image-wpw-filter",
   aliases: [],
   description: "Image Wpw Filter (sumber: wpw.my.id)",
-  category: "ai",
-  example: "/api/ai/image/wpw-filter?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/wpw-filter",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

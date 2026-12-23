@@ -80,11 +80,8 @@ export default {
   name: "soundcloud-v4",
   aliases: [],
   description: "Soundcloud V4 (sumber: soundcloudme.com)",
-  category: "download",
-  example: "/api/download/soundcloud/v4",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v4",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

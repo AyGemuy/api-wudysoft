@@ -133,11 +133,8 @@ export default {
   name: "cf-token",
   aliases: [],
   description: "Cf Token (sumber: shannz.zone.id)",
-  category: "tools",
-  example: "/api/tools/cf-token",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/cf-token",
   async execute({ req, res, ...params }) {
     const api = new TurnstileSolver();
     try {

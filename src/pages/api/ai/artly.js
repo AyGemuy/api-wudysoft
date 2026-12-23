@@ -272,13 +272,10 @@ export default {
   name: "artly",
   aliases: [],
   description: "Artly (sumber: getimg-x4mrsuupda-uc.a.run.app)",
-  category: "ai",
-  example: "/api/ai/artly?action=img2img",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["img2img", "txt2img"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/artly",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -146,13 +146,10 @@ export default {
   name: "v21",
   aliases: [],
   description: "V21 (sumber: temporary-gmail-account.p.rapidapi.com)",
-  category: "mails",
-  example: "/api/mails/v21",
   required: [],
   optional: ["action", "address", "token", "messageId", "fileName"],
   options: { action: ["create", "inbox", "message", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v21",
   async execute({ action, req, res, ...params }) {
     const api = new TemporaryGmailApi();
     try {

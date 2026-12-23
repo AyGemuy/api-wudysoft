@@ -139,8 +139,6 @@ export default {
   name: "drakor-v1",
   aliases: [],
   description: "Drakor V1 (sumber: dashdrakor.my.id)",
-  category: "film",
-  example: "/api/film/drakor/v1?action=genres",
   required: ["action"],
   optional: ["id", "query", "code", "genre"],
   options: {
@@ -165,7 +163,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/drakor/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       const availableActions = {

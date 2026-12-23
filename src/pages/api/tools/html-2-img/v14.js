@@ -53,14 +53,11 @@ class HtmlToImg {
   }
 }
 export default {
-  name: "html2img-v14",
+  name: "html-2-img-v14",
   aliases: ["/api/tools/html2img/v14"],
-  description: "Html2img V14 (sumber: backup15.terasp.net)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v14",
+  description: "Html 2 Img V14 (sumber: backup15.terasp.net)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/html-2-img/v14",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

@@ -624,13 +624,10 @@ export default {
   name: "ai-art-gen",
   aliases: ["/api/ai/aiartgen"],
   description: "Aiartgen (sumber: config.production.aiartgen.net)",
-  category: "ai",
-  example: "/api/ai/ai-art-gen?action=generate",
   required: ["action"],
   optional: ["prompt", "state"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-art-gen",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "status"];
     if (!action) {

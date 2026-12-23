@@ -145,13 +145,10 @@ export default {
   name: "music-v35",
   aliases: [],
   description: "Music V35 (sumber: api.runpod.ai)",
-  category: "ai",
-  example: "/api/ai/music/v35?action=generate",
   required: ["action"],
   optional: ["prompt", "lyrics", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v35",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -227,11 +227,8 @@ export default {
   name: "aura",
   aliases: [],
   description: "Aura (sumber: aura-companion-api.lingering-snow-32fb.workers.dev)",
-  category: "ai",
-  example: "/api/ai/aura",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/aura",
   async execute({ req, res, ...params }) {
     const api = new AuraCompanion();
     try {

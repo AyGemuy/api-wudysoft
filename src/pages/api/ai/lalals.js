@@ -234,12 +234,9 @@ export default {
   name: "lalals",
   aliases: [],
   description: "Lalals (sumber: devapi.lalals.com)",
-  category: "ai",
-  example: "/api/ai/lalals?action=search",
   required: ["action"],
   options: { action: ["search", "projects", "music", "voice", "tts"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/lalals",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "POST" ? req.body : req.query;
     const allowedActions = ["search", "projects", "music", "voice", "tts"];

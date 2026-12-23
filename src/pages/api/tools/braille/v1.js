@@ -98,11 +98,8 @@ export default {
   name: "braille-v1",
   aliases: [],
   description: "Braille V1 (sumber: lazesoftware.com)",
-  category: "tools",
-  example: "/api/tools/braille/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/braille/v1",
   async execute({ req, res }) {
     try {
       const { action, imageUrl, text, ...options } = req.method === "GET" ? req.query : req.body;

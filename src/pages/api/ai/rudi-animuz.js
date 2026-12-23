@@ -433,11 +433,8 @@ export default {
   name: "rudi-animuz",
   aliases: [],
   description: "Rudi Animuz (sumber: rudi.animuz.ai)",
-  category: "ai",
-  example: "/api/ai/rudi-animuz?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/rudi-animuz",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -93,11 +93,8 @@ export default {
   name: "soundcloud-v7",
   aliases: [],
   description: "Soundcloud V7 (sumber: soundcloudtomp3.biz)",
-  category: "download",
-  example: "/api/download/soundcloud/v7",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v7",
   async execute({ req, res }) {
     try {
       const { url, quality } = req.method === "GET" ? req.query : req.body;

@@ -238,11 +238,9 @@ export default {
   name: "jadwal-sholat-v5",
   aliases: [],
   description: "Jadwal Sholat V5 (sumber: jadwalsholat.arina.id)",
-  category: "info",
-  example: "/api/info/jadwal-sholat/v5?city=test",
+  example: "?city=test",
   required: ["city"],
   methods: ["GET", "POST"],
-  path: "/api/info/jadwal-sholat/v5",
   async execute({ req, res, ...params }) {
     if (!params.city) {
       return res.status(400).json({

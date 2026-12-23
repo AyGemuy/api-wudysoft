@@ -848,11 +848,9 @@ export default {
   name: "snappy-it",
   aliases: ["/api/ai/snappyit"],
   description: "Snappyit (sumber: api.snappyit.ai)",
-  category: "ai",
-  example: "/api/ai/snappy-it?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/snappy-it",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

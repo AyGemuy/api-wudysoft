@@ -53,11 +53,8 @@ export default {
   name: "txt2img-sana",
   aliases: [],
   description: "Txt2img Sana (sumber: api.freesana.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/sana",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/sana",
   async execute({ req, res }) {
     if (req.method === "GET" || req.method === "POST") {
       const { prompt, weight, height, guiscale, paguiscale, nis, step, sid } =

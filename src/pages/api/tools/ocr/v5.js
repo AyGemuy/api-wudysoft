@@ -88,12 +88,9 @@ export default {
   name: "ocr-v5",
   aliases: [],
   description: "Ocr V5 (sumber: vheer.com)",
-  category: "tools",
-  example: "/api/tools/ocr/v5",
   required: [],
   optional: ["image", "lang", "contentType"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v5",
   async execute({ image, lang, contentType, req, res }) {
     !image &&
       res.status(400).json({

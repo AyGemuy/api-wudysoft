@@ -123,11 +123,8 @@ export default {
   name: "itch-v2",
   aliases: [],
   description: "Itch V2 (sumber: itch.io)",
-  category: "search",
-  example: "/api/search/itch/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/itch/v2",
   async execute({ req, res }) {
     const { method } = req;
     const query = method === "GET" ? req.query : req.body;

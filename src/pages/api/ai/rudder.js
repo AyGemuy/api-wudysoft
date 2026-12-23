@@ -388,11 +388,8 @@ export default {
   name: "rudder",
   aliases: [],
   description: "Rudder (sumber: rudder.chat)",
-  category: "ai",
-  example: "/api/ai/rudder?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/rudder",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

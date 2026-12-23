@@ -137,11 +137,8 @@ export default {
   name: "character-finder",
   aliases: [],
   description: "Character Finder (sumber: smilingwolf-wd-tagger.hf.space)",
-  category: "anime",
-  example: "/api/anime/character-finder?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/anime/character-finder",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -81,11 +81,9 @@ export default {
   name: "ocr-v12",
   aliases: [],
   description: "Ocr V12 (sumber: picturetotext.org)",
-  category: "tools",
-  example: "/api/tools/ocr/v12?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v12",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

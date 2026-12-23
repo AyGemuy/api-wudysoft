@@ -135,11 +135,9 @@ export default {
   name: "some",
   aliases: [],
   description: "Some (sumber: some-random-api.com)",
-  category: "random",
-  example: "/api/random/some?type=test&query=halo",
+  example: "?type=test&query=halo",
   required: ["type", "query"],
   methods: ["GET", "POST"],
-  path: "/api/random/some",
   async execute({ req, res, ...params }) {
     if (!params.type || !params.query) {
       return res.status(400).json({

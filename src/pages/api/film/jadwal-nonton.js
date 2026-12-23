@@ -303,12 +303,9 @@ export default {
   name: "jadwal-nonton",
   aliases: ["/api/film/jadwalnonton"],
   description: "Jadwalnonton (sumber: jadwalnonton.com)",
-  category: "film",
-  example: "/api/film/jadwal-nonton",
   required: [],
   optional: ["location", "theater", "detail"],
   methods: ["GET", "POST"],
-  path: "/api/film/jadwal-nonton",
   async execute({ req, res, ...params }) {
     const location = params.location ? (isNaN(params.location) ? params.location : parseInt(params.location)) : null;
     const theater = params.theater ? (isNaN(params.theater) ? params.theater : parseInt(params.theater)) : null;

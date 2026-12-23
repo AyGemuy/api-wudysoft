@@ -298,13 +298,10 @@ export default {
   name: "nekopoi-v2",
   aliases: [],
   description: "Nekopoi V2 (sumber: m.nekopoi.bond)",
-  category: "nsfw",
-  example: "/api/nsfw/nekopoi/v2?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail", "watch"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/nekopoi/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

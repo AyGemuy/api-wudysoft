@@ -120,11 +120,8 @@ export default {
   name: "tebak-hero-ml",
   aliases: [],
   description: "Tebak Hero Ml (sumber: api.mobilelegends.com)",
-  category: "game",
-  example: "/api/game/tebak-hero-ml",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/tebak-hero-ml",
   async execute({ req, res }) {
     const api = new HeroQuiz();
     try {

@@ -312,11 +312,9 @@ export default {
   name: "clothoff",
   aliases: [],
   description: "Clothoff (sumber: app.clothoff.info)",
-  category: "ai",
-  example: "/api/ai/clothoff?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/clothoff",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

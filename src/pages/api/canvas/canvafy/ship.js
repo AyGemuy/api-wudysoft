@@ -53,11 +53,8 @@ export default {
   name: "canvafy-ship",
   aliases: [],
   description: "Endpoint Canvafy Ship",
-  category: "canvas",
-  example: "/api/canvas/canvafy/ship",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/ship",
   async execute({ req, res }) {
     const shipGenerator = new ShipImageGenerator();
     try {

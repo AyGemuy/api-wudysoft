@@ -93,11 +93,8 @@ export default {
   name: "image-cutout",
   aliases: [],
   description: "Image Cutout (sumber: restapi.cutout.pro)",
-  category: "ai",
-  example: "/api/ai/image/cutout",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/cutout",
   async execute({ req, res }) {
     const { prompt, style, quantity, width, height } = req.method === "POST" ? req.body : req.query;
     try {

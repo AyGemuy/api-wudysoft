@@ -31,11 +31,8 @@ export default {
   name: "aoyo",
   aliases: [],
   description: "Aoyo (sumber: aoyo.ai)",
-  category: "ai",
-  example: "/api/ai/aoyo?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/aoyo",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

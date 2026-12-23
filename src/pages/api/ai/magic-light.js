@@ -588,13 +588,10 @@ export default {
   name: "magic-light",
   aliases: ["/api/ai/magiclight"],
   description: "Magiclight (sumber: api.magiclight.ai)",
-  category: "ai",
-  example: "/api/ai/magic-light?action=register",
   required: ["action"],
   optional: ["voiceContent", "prompt", "task_id", "loraGroupId", "musicIds", "key"],
   options: { action: ["register", "video", "image", "audio", "enhance", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/magic-light",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

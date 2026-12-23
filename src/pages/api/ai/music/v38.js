@@ -269,8 +269,6 @@ export default {
   name: "music-v38",
   aliases: [],
   description: "Music V38 (sumber: api.musicmelofy.com)",
-  category: "ai",
-  example: "/api/ai/music/v38?action=status",
   required: ["action"],
   optional: ["token", "request_id", "prompt", "music_id", "youtube_url"],
   options: {
@@ -289,7 +287,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v38",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "generate",

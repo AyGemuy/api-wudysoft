@@ -413,13 +413,10 @@ export default {
   name: "pageon",
   aliases: [],
   description: "Pageon (sumber: app.server.pageon.ai)",
-  category: "ai",
-  example: "/api/ai/pageon?action=models",
   required: ["action"],
   optional: ["prompt", "messages"],
   options: { action: ["models", "chat"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pageon",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "chat"];
     if (!action) {

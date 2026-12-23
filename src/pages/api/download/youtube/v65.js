@@ -191,11 +191,8 @@ export default {
   name: "youtube-v65",
   aliases: [],
   description: "Youtube V65 (sumber: ytmp3.cx)",
-  category: "download",
-  example: "/api/download/youtube/v65?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v65",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -131,11 +131,8 @@ export default {
   name: "anilist",
   aliases: [],
   description: "Anilist (sumber: anilist.co)",
-  category: "anime",
-  example: "/api/anime/anilist",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/anilist",
   async execute({ req, res }) {
     try {
       const { action, query, url } = req.method === "GET" ? req.query : req.body;

@@ -73,11 +73,8 @@ export default {
   name: "lens",
   aliases: [],
   description: "Lens (sumber: lens.google.com)",
-  category: "tools",
-  example: "/api/tools/lens",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/lens",
   async execute({ req, res }) {
     try {
       const { imgUrl } = req.method === "POST" ? req.body : req.query;

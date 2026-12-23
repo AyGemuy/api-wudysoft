@@ -315,11 +315,8 @@ export default {
   name: "tts-v63",
   aliases: ["/api/misc/tts/v63"],
   description: "Tts V63 (sumber: voicecloneai.app)",
-  category: "sound",
-  example: "/api/sound/tts/v63",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v63",
   async execute({ req, res }) {
     try {
       const rawData = req.method === "GET" ? req.query : req.body || {};

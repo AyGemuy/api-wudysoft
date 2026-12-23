@@ -91,11 +91,8 @@ export default {
   name: "canvafy-levelup",
   aliases: [],
   description: "Endpoint Canvafy Levelup",
-  category: "canvas",
-  example: "/api/canvas/canvafy/levelup",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/canvas/canvafy/levelup",
   async execute({ req, res }) {
     const levelUpGenerator = new LevelUpImageGenerator();
     try {

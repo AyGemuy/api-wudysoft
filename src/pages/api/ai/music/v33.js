@@ -215,13 +215,10 @@ export default {
   name: "music-v33",
   aliases: [],
   description: "Music V33 (sumber: identitytoolkit.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/music/v33?action=generate",
   required: ["action"],
   optional: ["prompt", "lyrics", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v33",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

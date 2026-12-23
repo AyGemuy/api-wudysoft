@@ -163,12 +163,9 @@ export default {
   name: "donghua",
   aliases: [],
   description: "Donghua (sumber: donghua.web.id)",
-  category: "anime",
-  example: "/api/anime/donghua",
   required: [],
   optional: ["query", "action", "url"],
   methods: ["GET", "POST"],
-  path: "/api/anime/donghua",
   async execute({ query, action, url, req, res }) {
     const donghua = new Donghua();
     const { method } = req;

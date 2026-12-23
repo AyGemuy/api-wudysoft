@@ -194,11 +194,8 @@ export default {
   name: "ai-portraits",
   aliases: [],
   description: "Ai Portraits (sumber: upload.aiquickdraw.com)",
-  category: "ai",
-  example: "/api/ai/ai-portraits?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-portraits",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

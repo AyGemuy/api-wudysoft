@@ -171,11 +171,8 @@ export default {
   name: "txt2img-jollyai",
   aliases: [],
   description: "Txt2img Jollyai (sumber: jollyai.online)",
-  category: "ai",
-  example: "/api/ai/txt2img/jollyai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/jollyai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

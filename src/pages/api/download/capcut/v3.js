@@ -113,11 +113,8 @@ export default {
   name: "capcut-v3",
   aliases: [],
   description: "Capcut V3 (sumber: capcut.com)",
-  category: "download",
-  example: "/api/download/capcut/v3?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/capcut/v3",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

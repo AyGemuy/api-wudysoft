@@ -114,13 +114,10 @@ export default {
   name: "lahelu",
   aliases: [],
   description: "Lahelu (sumber: lahelu.com)",
-  category: "search",
-  example: "/api/search/lahelu?action=recommendation",
   required: ["action"],
   optional: ["query"],
   options: { action: ["recommendation", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/search/lahelu",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

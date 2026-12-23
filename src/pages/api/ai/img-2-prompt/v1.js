@@ -47,15 +47,12 @@ class ImageDescriber {
   }
 }
 export default {
-  name: "img2prompt-v1",
+  name: "img-2-prompt-v1",
   aliases: ["/api/ai/img2prompt/v1"],
-  description: "Img2prompt V1 (sumber: chat-mentor.com)",
-  category: "ai",
-  example: "/api/ai/img-2-prompt/v1?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Img 2 Prompt V1 (sumber: chat-mentor.com)",
   required: ["imageUrl"],
   optional: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-2-prompt/v1",
   async execute({
     url: imageUrl,
     prompt = "describing the image below for image generation. Focus on essential details for accurate results.",

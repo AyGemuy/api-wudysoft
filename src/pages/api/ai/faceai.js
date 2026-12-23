@@ -677,13 +677,10 @@ export default {
   name: "faceai",
   aliases: [],
   description: "Faceai (sumber: faceai.art)",
-  category: "ai",
-  example: "/api/ai/faceai?action=generate",
   required: ["action"],
   optional: ["state"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/faceai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["generate", "status"];
     if (!action) {

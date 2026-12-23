@@ -149,13 +149,10 @@ export default {
   name: "jkt48",
   aliases: [],
   description: "Jkt48 (sumber: jkt48.com)",
-  category: "search",
-  example: "/api/search/jkt48",
   required: [],
   optional: ["action", "url"],
   options: { action: ["latest-news", "events", "members", "news-list", "calendar", "member-detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/jkt48",
   async execute({ action, url, req, res }) {
     const scraper = new Jkt48Scraper();
 

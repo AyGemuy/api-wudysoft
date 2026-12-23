@@ -138,11 +138,9 @@ export default {
   name: "free-fire-v4",
   aliases: [],
   description: "Free Fire V4 (sumber: gobackend.topupnet.com)",
-  category: "stalker",
-  example: "/api/stalker/free-fire/v4?uid=test",
+  example: "?uid=test",
   required: ["uid"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/free-fire/v4",
   async execute({ req, res, ...params }) {
     if (!params.uid) {
       return res.status(400).json({

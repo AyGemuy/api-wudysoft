@@ -170,11 +170,8 @@ export default {
   name: "gplay-dl-v3",
   aliases: [],
   description: "Gplay Dl V3 (sumber: apkdl.dietdroid.com)",
-  category: "apps",
-  example: "/api/apps/gplay/dl/v3?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/gplay/dl/v3",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

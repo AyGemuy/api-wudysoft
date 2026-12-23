@@ -45,11 +45,9 @@ export default {
   name: "tiktok-v5",
   aliases: [],
   description: "Tiktok V5 (sumber: tiktoklivecount.com)",
-  category: "stalker",
-  example: "/api/stalker/tiktok/v5?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/tiktok/v5",
   async execute({ username, req, res }) {
     if (!username) {
       return res.status(400).json({

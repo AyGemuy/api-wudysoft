@@ -44,12 +44,9 @@ export default {
   name: "askyt",
   aliases: [],
   description: "Askyt (sumber: youtube-gpt.herokuapp.com)",
-  category: "ai",
-  example: "/api/ai/askyt",
   required: [],
   optional: ["query", "videoId", "userId", "planType"],
   methods: ["GET", "POST"],
-  path: "/api/ai/askyt",
   async execute({ query, videoId, userId, planType, req, res }) {
     const ytGPT = new YouTubeGPT();
     try {

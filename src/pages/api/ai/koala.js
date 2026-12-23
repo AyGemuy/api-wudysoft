@@ -253,11 +253,8 @@ export default {
   name: "koala",
   aliases: [],
   description: "Koala (sumber: koala.sh)",
-  category: "ai",
-  example: "/api/ai/koala?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/koala",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

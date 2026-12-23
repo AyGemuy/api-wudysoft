@@ -89,11 +89,8 @@ export default {
   name: "deepseek-v4",
   aliases: [],
   description: "Deepseek V4 (sumber: hub.malson.eu)",
-  category: "ai",
-  example: "/api/ai/deepseek/v4?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepseek/v4",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

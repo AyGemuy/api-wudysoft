@@ -17,8 +17,6 @@ export default {
   name: "kitsu",
   aliases: [],
   description: "Kitsu (sumber: kitsu.io)",
-  category: "anime",
-  example: "/api/anime/kitsu",
   required: [],
   optional: ["action", "query", "offset"],
   options: {
@@ -36,7 +34,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/kitsu",
   async execute({ action, query = "", offset = "0", req, res }) {
     let url = "";
     switch (action) {

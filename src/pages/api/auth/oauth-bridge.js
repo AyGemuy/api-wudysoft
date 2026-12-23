@@ -129,13 +129,10 @@ export default {
   name: "oauth-bridge",
   aliases: [],
   description: "Endpoint Oauth Bridge",
-  category: "auth",
-  example: "/api/auth/oauth-bridge",
   required: [],
   optional: ["action", "provider", "next", "token"],
   methods: ["GET"],
   auth: true,
-  path: "/api/auth/oauth-bridge",
   async execute({ req, res }) {
     res.setHeader("Cache-Control", "no-store, max-age=0");
     if (req.method !== "GET") {

@@ -75,13 +75,10 @@ export default {
   name: "paste-v12",
   aliases: [],
   description: "Paste V12 (sumber: pasteboy.com)",
-  category: "tools",
-  example: "/api/tools/paste/v12?action=create",
   required: ["action"],
   optional: ["content", "id"],
   options: { action: ["create", "raw"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v12",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

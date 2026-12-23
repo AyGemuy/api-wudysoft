@@ -31,11 +31,8 @@ export default {
   name: "arti-kata",
   aliases: ["/api/other/artikata"],
   description: "Artikata (sumber: artikata.com)",
-  category: "info",
-  example: "/api/info/arti-kata",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/info/arti-kata",
   async execute({ req, res }) {
     if (req.method === "GET") {
       const { text } = req.method === "GET" ? req.query : req.body;

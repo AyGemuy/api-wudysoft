@@ -2,12 +2,10 @@ export default {
   name: "image",
   aliases: [],
   description: "Image (sumber: random-d.uk)",
-  category: "random",
-  example: "/api/random/image?source=test&sourceData=test",
+  example: "?source=test&sourceData=test",
   required: ["source", "sourceData"],
   optional: ["height", "width"],
   methods: ["GET", "POST"],
-  path: "/api/random/image",
   async execute({ source, height, width, req, res }) {
     const sources = [
       {

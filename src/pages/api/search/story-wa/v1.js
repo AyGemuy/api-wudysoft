@@ -147,13 +147,10 @@ export default {
   name: "story-wa-v1",
   aliases: [],
   description: "Story Wa V1 (sumber: storywav4.lulaservice.web.id)",
-  category: "search",
-  example: "/api/search/story-wa/v1?action=search",
   required: ["action"],
   optional: ["query", "cat", "id"],
   options: { action: ["search", "by_cats", "cats", "music", "status", "status_cats", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/search/story-wa/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

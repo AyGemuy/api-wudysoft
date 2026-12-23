@@ -42,11 +42,8 @@ export default {
   name: "pizzagpt",
   aliases: [],
   description: "Pizzagpt (sumber: pizzagpt.it)",
-  category: "ai",
-  example: "/api/ai/pizzagpt",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/pizzagpt",
   async execute({ req, res }) {
     const { method } = req;
     const { model, prompt, proxy } = method === "POST" ? req.body : req.query;

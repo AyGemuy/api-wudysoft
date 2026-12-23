@@ -113,11 +113,9 @@ export default {
   name: "carbon-v6",
   aliases: [],
   description: "Carbon V6 (sumber: api.microlink.io)",
-  category: "maker",
-  example: "/api/maker/carbon/v6?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/maker/carbon/v6",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

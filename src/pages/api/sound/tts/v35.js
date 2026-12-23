@@ -1538,13 +1538,10 @@ export default {
   name: "tts-v35",
   aliases: ["/api/misc/tts/v35"],
   description: "Tts V35 (sumber: lovevoice.ai)",
-  category: "sound",
-  example: "/api/sound/tts/v35?action=voice_list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["voice_list", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v35",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

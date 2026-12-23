@@ -203,11 +203,8 @@ export default {
   name: "os",
   aliases: [],
   description: "Endpoint Os",
-  category: "general",
-  example: "/api/general/os",
   required: [],
   methods: ["GET"],
-  path: "/api/general/os",
   async execute({ req, res }) {
     try {
       const systemInfo = getSystemInfo();

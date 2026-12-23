@@ -288,11 +288,8 @@ export default {
   name: "tts-v28",
   aliases: ["/api/misc/tts/v28"],
   description: "Tts V28 (sumber: svara.aculix.net)",
-  category: "sound",
-  example: "/api/sound/tts/v28?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v28",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

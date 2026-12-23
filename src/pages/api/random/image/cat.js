@@ -2,12 +2,9 @@ export default {
   name: "image-cat",
   aliases: [],
   description: "Image Cat (sumber: cataas.com)",
-  category: "random",
-  example: "/api/random/image/cat",
   required: [],
   optional: ["text", "size", "color", "type", "width", "filter"],
   methods: ["GET", "POST"],
-  path: "/api/random/image/cat",
   async execute({ text, size, color, type, width, filter, req, res }) {
     let apiUrl = "";
     let message = "";

@@ -60,11 +60,8 @@ export default {
   name: "mymap",
   aliases: [],
   description: "Mymap (sumber: mymap.ai)",
-  category: "ai",
-  example: "/api/ai/mymap",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/mymap",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

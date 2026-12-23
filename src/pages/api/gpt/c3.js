@@ -3,12 +3,10 @@ export default {
   name: "c3",
   aliases: [],
   description: "C3 (sumber: c3.a0.chat)",
-  category: "gpt",
-  example: "/api/gpt/c3?your_qus=test",
+  example: "?your_qus=test",
   required: ["your_qus"],
   optional: ["system"],
   methods: ["GET", "POST"],
-  path: "/api/gpt/c3",
   async execute({ prompt: your_qus, system, req, res }) {
     if (!your_qus) {
       return res.status(400).json({

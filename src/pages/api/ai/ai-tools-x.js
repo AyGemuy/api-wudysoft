@@ -570,13 +570,10 @@ export default {
   name: "ai-tools-x",
   aliases: ["/api/ai/aitoolsx"],
   description: "Aitoolsx (sumber: aitoolsx.net)",
-  category: "ai",
-  example: "/api/ai/ai-tools-x?action=register",
   required: ["action"],
   optional: ["email", "password", "prompt", "imageUrl", "key", "task_id"],
   options: { action: ["register", "login", "txt2img", "img2img", "list_key", "del_key", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-tools-x",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

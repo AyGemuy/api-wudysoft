@@ -63,11 +63,9 @@ export default {
   name: "remove-bg-v25",
   aliases: [],
   description: "Remove Bg V25 (sumber: newfaceswap.fastdl.video)",
-  category: "tools",
-  example: "/api/tools/remove-bg/v25?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-bg/v25",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

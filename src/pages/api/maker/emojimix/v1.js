@@ -4,11 +4,9 @@ export default {
   name: "emojimix-v1",
   aliases: ["/api/misc/emojimix/v1"],
   description: "Emojimix V1 (sumber: tenor.googleapis.com)",
-  category: "maker",
-  example: "/api/maker/emojimix/v1?emoji=test",
+  example: "?emoji=test",
   required: ["emoji"],
   methods: ["GET", "POST"],
-  path: "/api/maker/emojimix/v1",
   async execute({ emoji, req, res }) {
     if (!emoji) {
       return res.status(400).json({

@@ -26,11 +26,8 @@ export default {
   name: "teach-anything",
   aliases: [],
   description: "Teach Anything (sumber: teach-anything.com)",
-  category: "ai",
-  example: "/api/ai/teach-anything?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/teach-anything",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

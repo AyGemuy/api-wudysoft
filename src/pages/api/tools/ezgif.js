@@ -547,11 +547,8 @@ export default {
   name: "ezgif",
   aliases: [],
   description: "Ezgif (sumber: ezgif.com)",
-  category: "tools",
-  example: "/api/tools/ezgif",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/ezgif",
   async execute({ req, res, ...params }) {
     const api = new EzGifConverter();
     try {

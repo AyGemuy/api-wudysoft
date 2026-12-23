@@ -77,12 +77,10 @@ export default {
   name: "img2pdf-v2",
   aliases: [],
   description: "Endpoint Img2pdf V2",
-  category: "tools",
-  example: "/api/tools/img2pdf/v2?rawImages=test",
+  example: "?rawImages=test",
   required: ["rawImages"],
   optional: ["images"],
   methods: ["GET", "POST"],
-  path: "/api/tools/img2pdf/v2",
   async execute({ req, res, ...params }) {
     if (req.method !== "GET" && req.method !== "POST") {
       return res.status(405).json({

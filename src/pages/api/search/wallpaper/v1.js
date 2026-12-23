@@ -54,11 +54,8 @@ export default {
   name: "wallpaper-v1",
   aliases: [],
   description: "Wallpaper V1 (sumber: minimal.4everwallpaper.in)",
-  category: "search",
-  example: "/api/search/wallpaper/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

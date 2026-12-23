@@ -28,11 +28,8 @@ export default {
   name: "soundcloud-v2",
   aliases: [],
   description: "Soundcloud V2 (sumber: proxy.searchsoundcloud.com)",
-  category: "search",
-  example: "/api/search/soundcloud/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/soundcloud/v2",
   async execute({ req, res }) {
     try {
       const { q, ...params } = req.method === "GET" ? req.query : req.body;

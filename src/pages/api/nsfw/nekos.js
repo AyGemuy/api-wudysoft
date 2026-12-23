@@ -3,11 +3,9 @@ export default {
   name: "nekos",
   aliases: [],
   description: "Nekos (sumber: nekos.life)",
-  category: "nsfw",
-  example: "/api/nsfw/nekos?type=test",
+  example: "?type=test",
   required: ["type"],
   methods: ["GET"],
-  path: "/api/nsfw/nekos",
   async execute({ req, res }) {
     const { method, query, body } = req;
     const params = method === "GET" ? query : body;

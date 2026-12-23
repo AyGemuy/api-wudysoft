@@ -322,13 +322,10 @@ export default {
   name: "gempix",
   aliases: [],
   description: "Gempix (sumber: gempix2img.org)",
-  category: "ai",
-  example: "/api/ai/gempix?action=generate",
   required: ["action"],
   optional: ["prompt", "session", "task_id", "model"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/gempix",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

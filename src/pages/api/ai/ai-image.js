@@ -158,11 +158,8 @@ export default {
   name: "ai-image",
   aliases: [],
   description: "Endpoint Ai Image",
-  category: "ai",
-  example: "/api/ai/ai-image",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-image",
   async execute({ req, res, ...params }) {
     const aiGenerator = new AIImageGenerator();
     try {

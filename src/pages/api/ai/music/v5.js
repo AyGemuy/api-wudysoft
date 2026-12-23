@@ -53,13 +53,10 @@ export default {
   name: "music-v5",
   aliases: [],
   description: "Music V5 (sumber: aisonggenerator.ai)",
-  category: "ai",
-  example: "/api/ai/music/v5",
   required: [],
   optional: ["action", "prompt"],
   options: { action: ["create", "lyrics", "mymusic"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v5",
   async execute({ action, prompt, req, res, ...params }) {
     const songAPI = new AISongGenerator();
     try {

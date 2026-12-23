@@ -201,11 +201,8 @@ export default {
   name: "kbbi-v4",
   aliases: [],
   description: "Kbbi V4 (sumber: kbbi.co.id)",
-  category: "search",
-  example: "/api/search/kbbi/v4?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/kbbi/v4",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

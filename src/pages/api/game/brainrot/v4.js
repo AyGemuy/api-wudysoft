@@ -152,11 +152,8 @@ export default {
   name: "brainrot-v4",
   aliases: [],
   description: "Brainrot V4 (sumber: webquiz.net)",
-  category: "game",
-  example: "/api/game/brainrot/v4",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/brainrot/v4",
   async execute({ req, res, ...params }) {
     const api = new QuizAPI();
     try {

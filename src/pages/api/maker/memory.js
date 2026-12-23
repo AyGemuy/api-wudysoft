@@ -71,11 +71,9 @@ export default {
   name: "memory",
   aliases: [],
   description: "Endpoint Memory",
-  category: "maker",
-  example: "/api/maker/memory?name=Wudysoft",
+  example: "?name=Wudysoft",
   required: ["name"],
   methods: ["GET", "POST"],
-  path: "/api/maker/memory",
   async execute({ req, res, ...params }) {
     if (!params.name) {
       return res.status(400).json({

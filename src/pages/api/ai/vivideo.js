@@ -261,11 +261,8 @@ export default {
   name: "vivideo",
   aliases: [],
   description: "Vivideo (sumber: api.vivideo.ai)",
-  category: "ai",
-  example: "/api/ai/vivideo?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/vivideo",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

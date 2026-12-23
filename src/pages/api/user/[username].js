@@ -10,7 +10,6 @@ export default {
   example: "/api/user/wudy",
   required: [],
   methods: ["GET"],
-  path: "/api/user/[username]",
   limit: { limit: 60, windowMs: 60_000 },
   async execute({ req, res, username }) {
     if (req.method !== "GET") return res.status(405).json({ ok: false, message: "Method not allowed" });

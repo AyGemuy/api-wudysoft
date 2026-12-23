@@ -803,14 +803,12 @@ export default {
   name: "shazam",
   aliases: ["/api/tools/music_id","/api/tools/recognize"],
   description: "Shazam Audio Recognition & Music Lookup API (sumber: shazam.com / itunes.apple.com)",
-  category: "tools",
-  example: "/api/tools/shazam?action=search&q=believer",
+  example: "?action=search&q=believer",
   required: ["action"],
   options: {
     action: ["recognize", "search", "track", "youtube", "lookup", "song", "artist", "album", "geolocate"],
   },
   methods: ["GET", "POST"],
-  path: "/api/tools/shazam",
   async execute({ action, req, res, ...params }) {
     const valid = ["recognize", "search", "track", "youtube", "lookup", "song", "artist", "album", "geolocate"];
     if (!action) {

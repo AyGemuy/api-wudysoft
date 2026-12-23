@@ -30,12 +30,9 @@ export default {
   name: "txt2img-gen-v12",
   aliases: [],
   description: "Txt2img Gen V12 (sumber: ai-art-generator.net)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v12",
   required: [],
   optional: ["prompt", "style", "model"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v12",
   async execute({ prompt, style, model, req, res }) {
     if (!(prompt || style || model))
       return res.status(400).json({

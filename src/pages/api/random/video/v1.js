@@ -56,11 +56,8 @@ export default {
   name: "video-v1",
   aliases: [],
   description: "Video V1 (sumber: 011.video)",
-  category: "random",
-  example: "/api/random/video/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/random/video/v1",
   async execute({ req, res }) {
     try {
       const api = new ApiService();

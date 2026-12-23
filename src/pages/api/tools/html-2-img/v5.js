@@ -79,14 +79,11 @@ class HtmlToImg {
 }
 
 export default {
-  name: "html2img-v5",
+  name: "html-2-img-v5",
   aliases: ["/api/tools/html2img/v5"],
-  description: "Html2img V5 (sumber: api.pictify.io)",
-  category: "tools",
-  example: "/api/tools/html-2-img/v5",
+  description: "Html 2 Img V5 (sumber: api.pictify.io)",
   required: [],
   methods: ["GET"],
-  path: "/api/tools/html-2-img/v5",
   async execute({ req, res }) {
     try {
       const params = parseParams(req);

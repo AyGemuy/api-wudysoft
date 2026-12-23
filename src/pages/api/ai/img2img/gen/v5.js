@@ -199,11 +199,8 @@ export default {
   name: "img2img-gen-v5",
   aliases: [],
   description: "Img2img Gen V5 (sumber: notegpt.io)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v5?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v5",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

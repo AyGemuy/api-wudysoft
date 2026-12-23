@@ -124,12 +124,9 @@ export default {
   name: "gogo-anime",
   aliases: ["/api/anime/gogoanime"],
   description: "Gogoanime (sumber: gogoanime.fi)",
-  category: "anime",
-  example: "/api/anime/gogo-anime",
   required: [],
   optional: ["action", "name", "page", "episode"],
   methods: ["GET"],
-  path: "/api/anime/gogo-anime",
   async execute({ req, res }) {
     const gogoanime = new Gogoanime({});
     try {

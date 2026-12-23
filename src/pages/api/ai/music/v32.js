@@ -222,13 +222,10 @@ export default {
   name: "music-v32",
   aliases: [],
   description: "Music V32 (sumber: account-api.musicful.ai)",
-  category: "ai",
-  example: "/api/ai/music/v32?action=generate",
   required: ["action"],
   optional: ["prompt", "lyrics", "description", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v32",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

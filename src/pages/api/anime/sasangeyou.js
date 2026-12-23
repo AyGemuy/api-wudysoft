@@ -120,11 +120,8 @@ export default {
   name: "sasangeyou",
   aliases: [],
   description: "Sasangeyou (sumber: sasangeyou.fun)",
-  category: "anime",
-  example: "/api/anime/sasangeyou",
   required: [],
   methods: ["GET"],
-  path: "/api/anime/sasangeyou",
   async execute({ req, res }) {
     const { query } = req;
     const scraper = new SasangeyouScraper();

@@ -358,11 +358,8 @@ export default {
   name: "template",
   aliases: [],
   description: "Template (sumber: ai-tool-service.template.net)",
-  category: "ai",
-  example: "/api/ai/template?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/template",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

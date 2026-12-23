@@ -99,11 +99,8 @@ export default {
   name: "public-ai",
   aliases: ["/api/ai/publicai"],
   description: "Publicai (sumber: publicai.co)",
-  category: "ai",
-  example: "/api/ai/public-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/public-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

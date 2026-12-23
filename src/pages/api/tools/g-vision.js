@@ -89,11 +89,9 @@ export default {
   name: "g-vision",
   aliases: [],
   description: "G Vision (sumber: vision.googleapis.com)",
-  category: "tools",
-  example: "/api/tools/g-vision?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/g-vision",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

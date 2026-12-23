@@ -2,11 +2,8 @@ export default {
   name: "asah-otak",
   aliases: ["/api/game/asahotak"],
   description: "Asahotak (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/asah-otak",
   required: [],
   methods: ["GET"],
-  path: "/api/game/asah-otak",
   async execute({ req, res }) {
     try {
       const src = await (

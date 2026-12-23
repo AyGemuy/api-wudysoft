@@ -275,11 +275,8 @@ export default {
   name: "txt2img-gen-v31",
   aliases: [],
   description: "Txt2img Gen V31 (sumber: api.ai-top.co)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v31?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v31",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

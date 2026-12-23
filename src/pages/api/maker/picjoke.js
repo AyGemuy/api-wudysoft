@@ -100,11 +100,8 @@ export default {
   name: "picjoke",
   aliases: [],
   description: "Picjoke (sumber: n12.picjoke.org)",
-  category: "maker",
-  example: "/api/maker/picjoke",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/picjoke",
   async execute({ req, res }) {
     try {
       const { input, index = 1, page = 1 } = req.method === "GET" ? req.query : req.body;

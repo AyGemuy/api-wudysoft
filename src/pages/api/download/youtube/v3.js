@@ -121,11 +121,8 @@ export default {
   name: "youtube-v3",
   aliases: [],
   description: "Youtube V3 (sumber: y2mate.nu)",
-  category: "download",
-  example: "/api/download/youtube/v3",
   required: [],
   methods: ["GET"],
-  path: "/api/download/youtube/v3",
   async execute({ req, res }) {
     try {
       const { method, query } = req;

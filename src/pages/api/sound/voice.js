@@ -115,11 +115,8 @@ export default {
   name: "voice",
   aliases: [],
   description: "Voice (sumber: raw.githubusercontent.com)",
-  category: "sound",
-  example: "/api/sound/voice",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/voice",
   async execute({ req, res, ...params }) {
     try {
       const api = new SoundAPI();

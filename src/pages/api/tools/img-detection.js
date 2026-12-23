@@ -135,11 +135,9 @@ export default {
   name: "img-detection",
   aliases: [],
   description: "Img Detection (sumber: api.sightengine.com)",
-  category: "tools",
-  example: "/api/tools/img-detection?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/img-detection",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

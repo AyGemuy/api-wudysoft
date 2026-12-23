@@ -112,11 +112,8 @@ export default {
   name: "oneai",
   aliases: [],
   description: "Oneai (sumber: api.openai.com)",
-  category: "ai",
-  example: "/api/ai/oneai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/oneai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

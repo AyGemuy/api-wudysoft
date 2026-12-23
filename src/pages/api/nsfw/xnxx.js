@@ -78,13 +78,10 @@ export default {
   name: "xnxx",
   aliases: [],
   description: "Xnxx (sumber: xnxx.com)",
-  category: "nsfw",
-  example: "/api/nsfw/xnxx?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/xnxx",
   async execute({ action, query, url, req, res }) {
     if (!action)
       return res.status(400).json({

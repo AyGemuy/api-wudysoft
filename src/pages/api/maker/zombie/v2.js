@@ -4,11 +4,8 @@ export default {
   name: "zombie-v2",
   aliases: [],
   description: "Zombie V2 (sumber: deepgrave-image-processor-no7pxf7mmq-uc.a.run.app)",
-  category: "maker",
-  example: "/api/maker/zombie/v2?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/maker/zombie/v2",
   async execute({ imageUrl, req, res }) {
     if (!imageUrl)
       return res.status(400).json({

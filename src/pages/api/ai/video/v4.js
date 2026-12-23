@@ -453,13 +453,10 @@ export default {
   name: "video-v4",
   aliases: [],
   description: "Video V4 (sumber: t2v.aritek.app)",
-  category: "ai",
-  example: "/api/ai/video/v4?action=template",
   required: ["action"],
   optional: ["prompt", "code"],
   options: { action: ["template", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v4",
   async execute({ action, req, res, ...params }) {
     const validActions = ["template", "generate"];
     if (!action) {

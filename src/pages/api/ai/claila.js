@@ -247,13 +247,10 @@ export default {
   name: "claila",
   aliases: [],
   description: "Claila (sumber: app.claila.com)",
-  category: "ai",
-  example: "/api/ai/claila?action=txt2img",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["txt2img", "img2img"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/claila",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

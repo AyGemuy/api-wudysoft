@@ -32,12 +32,10 @@ export default {
   name: "instagram-v6",
   aliases: [],
   description: "Endpoint Instagram V6",
-  category: "download",
-  example: "/api/download/instagram/v6?urlInstagram=https%3A%2F%2Fexample.com",
+  example: "?urlInstagram=https%3A%2F%2Fexample.com",
   required: ["urlInstagram"],
   optional: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v6",
   async execute({ type, url: urlInstagram, req, res }) {
     if (!urlInstagram) {
       return res.status(400).json({

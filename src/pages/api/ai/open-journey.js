@@ -28,11 +28,8 @@ export default {
   name: "open-journey",
   aliases: ["/api/ai/openjourney"],
   description: "Openjourney (sumber: api-inference.huggingface.co)",
-  category: "ai",
-  example: "/api/ai/open-journey?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/open-journey",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

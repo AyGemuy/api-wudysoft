@@ -331,13 +331,10 @@ export default {
   name: "squid",
   aliases: [],
   description: "Squid (sumber: eu.qobuz.squid.wtf)",
-  category: "search",
-  example: "/api/search/squid",
   required: [],
   optional: ["action", "q", "input", "quality", "isAlbum"],
   options: { action: ["search", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/search/squid",
   async execute({ action, q, input, quality, isAlbum, req, res }) {
     const squid = new Squid();
     try {

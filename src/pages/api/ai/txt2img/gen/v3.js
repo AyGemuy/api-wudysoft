@@ -69,11 +69,8 @@ export default {
   name: "txt2img-gen-v3",
   aliases: [],
   description: "Txt2img Gen V3 (sumber: aiimage.skytiming.site)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v3?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v3",
   async execute({ req, res, ...params }) {
     if (!params.prompt)
       return res.status(400).json({

@@ -151,13 +151,10 @@ export default {
   name: "img2img-ghibli-v6",
   aliases: [],
   description: "Img2img Ghibli V6 (sumber: ghiblichatgpt.org)",
-  category: "ai",
-  example: "/api/ai/img2img/ghibli/v6?action=txt2img",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["txt2img", "img2img"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/ghibli/v6",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

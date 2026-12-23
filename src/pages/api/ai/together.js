@@ -171,11 +171,8 @@ export default {
   name: "together",
   aliases: [],
   description: "Together (sumber: api.together.xyz)",
-  category: "ai",
-  example: "/api/ai/together",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/together",
   async execute({ req, res, ...params }) {
     try {
       const ai = new TogetherAPI();

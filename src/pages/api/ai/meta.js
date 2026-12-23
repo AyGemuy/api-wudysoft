@@ -364,11 +364,8 @@ export default {
   name: "meta",
   aliases: [],
   description: "Meta (sumber: graph.meta.ai)",
-  category: "ai",
-  example: "/api/ai/meta?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/meta",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

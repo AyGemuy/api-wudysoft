@@ -524,13 +524,10 @@ export default {
   name: "anifun",
   aliases: [],
   description: "Anifun (sumber: anifun.ai)",
-  category: "ai",
-  example: "/api/ai/anifun?action=txt2img",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["txt2img", "img2img", "txt2manga", "img2real"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/anifun",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

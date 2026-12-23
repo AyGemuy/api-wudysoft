@@ -5,12 +5,9 @@ export default {
   name: "question",
   aliases: [],
   description: "Question (sumber: opentdb.com)",
-  category: "game",
-  example: "/api/game/question",
   required: [],
   optional: ["difficulty"],
   methods: ["GET", "POST"],
-  path: "/api/game/question",
   async execute({ difficulty = "easy", req, res }) {
     const { method } = req;
 

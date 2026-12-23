@@ -52,11 +52,8 @@ export default {
   name: "txt2img-gen-v54",
   aliases: [],
   description: "Txt2img Gen V54 (sumber: tools.sabrina.dev)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v54?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v54",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

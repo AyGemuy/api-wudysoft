@@ -71,12 +71,9 @@ export default {
   name: "deck",
   aliases: [],
   description: "Deck (sumber: deckofcardsapi.com)",
-  category: "game",
-  example: "/api/game/deck",
   required: [],
   optional: ["action", "gameId", "customId"],
   methods: ["GET", "POST"],
-  path: "/api/game/deck",
   async execute({ action, gameId, customId, req, res }) {
     await $db.open();
 

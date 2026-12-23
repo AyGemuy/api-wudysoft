@@ -27,11 +27,8 @@ export default {
   name: "itunes",
   aliases: [],
   description: "Itunes (sumber: itunes.apple.com)",
-  category: "search",
-  example: "/api/search/itunes?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/itunes",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

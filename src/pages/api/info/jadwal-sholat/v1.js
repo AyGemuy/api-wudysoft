@@ -347,11 +347,9 @@ export default {
   name: "jadwal-sholat-v1",
   aliases: [],
   description: "Jadwal Sholat V1 (sumber: nominatim.openstreetmap.org)",
-  category: "info",
-  example: "/api/info/jadwal-sholat/v1?city=test",
+  example: "?city=test",
   required: ["city"],
   methods: ["GET", "POST"],
-  path: "/api/info/jadwal-sholat/v1",
   async execute({ req, res, ...params }) {
     if (!params.city) {
       return res.status(400).json({

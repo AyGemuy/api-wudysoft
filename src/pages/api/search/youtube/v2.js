@@ -96,11 +96,8 @@ export default {
   name: "youtube-v2",
   aliases: [],
   description: "Youtube V2 (sumber: youtube.com)",
-  category: "search",
-  example: "/api/search/youtube/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/youtube/v2",
   async execute({ query, req, res }) {
     if (!query) {
       return res.status(400).json({

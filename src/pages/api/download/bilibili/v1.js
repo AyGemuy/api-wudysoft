@@ -78,11 +78,8 @@ export default {
   name: "bilibili-v1",
   aliases: [],
   description: "Bilibili V1 (sumber: downloader.bhwa233.com)",
-  category: "download",
-  example: "/api/download/bilibili/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/bilibili/v1",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

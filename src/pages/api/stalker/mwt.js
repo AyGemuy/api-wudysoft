@@ -927,8 +927,7 @@ export default {
   name: "mwt",
   aliases: ["/api/game/mwt","/api/stalker/mwt_tank","/api/stalker/tankbattles"],
   description: "MWT Tank Battles Account & Clan Stalker API (sumber: mwtapi.artstorm.com)",
-  category: "stalker",
-  example: "/api/stalker/mwt?action=rank&statistic=KillsWeekly",
+  example: "?action=rank&statistic=KillsWeekly",
   required: ["action"],
   options: {
     action: [
@@ -951,7 +950,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/stalker/mwt",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "stalk",

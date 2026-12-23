@@ -190,13 +190,10 @@ export default {
   name: "music-v26",
   aliases: [],
   description: "Music V26 (sumber: bach-ai.top)",
-  category: "ai",
-  example: "/api/ai/music/v26?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v26",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

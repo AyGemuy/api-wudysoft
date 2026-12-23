@@ -115,12 +115,9 @@ export default {
   name: "deepseek-v7",
   aliases: [],
   description: "Deepseek V7 (sumber: api.deepseek.com)",
-  category: "ai",
-  example: "/api/ai/deepseek/v7",
   required: [],
   optional: ["prompt", "messages"],
   methods: ["GET", "POST"],
-  path: "/api/ai/deepseek/v7",
   async execute({ req, res, ...params }) {
     const hasPrompt = params.prompt && params.prompt.trim().length > 0;
     const hasMessages = Array.isArray(params.messages) && params.messages.length > 0;

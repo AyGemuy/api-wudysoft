@@ -618,15 +618,12 @@ export default {
   name: "hottask",
   aliases: [],
   description: "Hottask (sumber: usapi.hottask.com)",
-  category: "ai",
-  example: "/api/ai/hottask?action=register",
   required: ["action"],
   optional: ["imageUrl", "filename", "prompt", "projectId", "question", "questionId", "key"],
   options: {
     action: ["register", "upload", "pre_upload", "image", "ratio", "chat", "chat_status", "list_key", "del_key"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/hottask",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -41,12 +41,10 @@ export default {
   aliases: [],
   description: "Endpoint Rooms",
   category: "general",
-  example: "/api/rooms",
   required: [],
   optional: ["q", "page", "limit", "sort"],
   methods: ["GET", "POST"],
   auth: true,
-  path: "/api/rooms",
   async execute({ req, res }) {
     try {
       await db.open();

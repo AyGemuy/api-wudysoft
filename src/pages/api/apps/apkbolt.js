@@ -65,12 +65,9 @@ export default {
   name: "apkbolt",
   aliases: [],
   description: "Apkbolt (sumber: apkbolt.com)",
-  category: "apps",
-  example: "/api/apps/apkbolt",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apkbolt",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

@@ -657,15 +657,12 @@ export default {
   name: "kara-video",
   aliases: ["/api/ai/karavideo"],
   description: "Karavideo (sumber: karavideo.ai)",
-  category: "ai",
-  example: "/api/ai/kara-video?action=register",
   required: ["action"],
   optional: ["email", "password", "prompt", "imageUrl", "template", "key", "task_id"],
   options: {
     action: ["register", "login", "txt2vid", "img2vid", "tmp2vid", "subscription", "list_key", "del_key", "status"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/kara-video",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

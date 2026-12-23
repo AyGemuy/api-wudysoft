@@ -192,13 +192,10 @@ export default {
   name: "music-v41",
   aliases: [],
   description: "Music V41 (sumber: worker-gen-api-dev.huykullkaq.workers.dev)",
-  category: "ai",
-  example: "/api/ai/music/v41?action=create",
   required: ["action"],
   optional: ["prompt", "state", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/music/v41",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "status"];
     if (!action) {

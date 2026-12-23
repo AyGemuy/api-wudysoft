@@ -77,11 +77,8 @@ export default {
   name: "terabox-v6",
   aliases: [],
   description: "Terabox V6 (sumber: theteradownloader.com)",
-  category: "download",
-  example: "/api/download/terabox/v6?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET"],
-  path: "/api/download/terabox/v6",
   async execute({ req, res }) {
     const { url } = req.query;
     if (!url) {

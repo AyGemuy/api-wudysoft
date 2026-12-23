@@ -567,11 +567,8 @@ export default {
   name: "chat-ultra",
   aliases: [],
   description: "Chat Ultra (sumber: identitytoolkit.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/chat-ultra",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-ultra",
   async execute({ req, res, ...params }) {
     const api = new UniversalAI();
     try {

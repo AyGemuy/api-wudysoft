@@ -141,11 +141,8 @@ export default {
   name: "chat-plus",
   aliases: ["/api/ai/chatplus"],
   description: "Chatplus (sumber: chatplus.com)",
-  category: "ai",
-  example: "/api/ai/chat-plus?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-plus",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

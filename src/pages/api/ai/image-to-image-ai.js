@@ -658,11 +658,8 @@ export default {
   name: "image-to-image-ai",
   aliases: ["/api/ai/imagetoimageai"],
   description: "Imagetoimageai (sumber: imagetoimageai.ai)",
-  category: "ai",
-  example: "/api/ai/image-to-image-ai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/image-to-image-ai",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

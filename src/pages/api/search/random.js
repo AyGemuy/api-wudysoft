@@ -895,8 +895,6 @@ export default {
   name: "random",
   aliases: [],
   description: "Random (sumber: tikwm.com)",
-  category: "search",
-  example: "/api/search/random?action=tiktok",
   required: ["action"],
   optional: ["query", "url", "page"],
   options: {
@@ -929,7 +927,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/search/random",
   async execute({ action, query, url, page, req, res }) {
     const search = new Search();
     if (!action) {

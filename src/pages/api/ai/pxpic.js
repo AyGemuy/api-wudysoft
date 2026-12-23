@@ -70,13 +70,10 @@ export default {
   name: "pxpic",
   aliases: [],
   description: "Pxpic (sumber: pxpic.com)",
-  category: "ai",
-  example: "/api/ai/pxpic?action=hdimage&url=https%3A%2F%2Fexample.com",
   required: ["action", "url"],
   optional: ["key"],
   options: { action: ["hdimage", "removebg", "filter"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pxpic",
   async execute({ action, url, key, req, res }) {
     if (!action || !url) {
       return res.status(400).json({

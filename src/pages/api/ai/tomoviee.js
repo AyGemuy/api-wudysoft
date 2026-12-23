@@ -804,13 +804,10 @@ export default {
   name: "tomoviee",
   aliases: [],
   description: "Tomoviee (sumber: api.tomoviee.ai)",
-  category: "ai",
-  example: "/api/ai/tomoviee?action=generate",
   required: ["action"],
   optional: ["prompt", "token"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/tomoviee",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

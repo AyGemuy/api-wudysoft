@@ -64,11 +64,9 @@ export default {
   name: "plat",
   aliases: [],
   description: "Plat (sumber: samsat.info)",
-  category: "info",
-  example: "/api/info/plat?depan=test&nomor=test&belakang=test",
+  example: "?depan=test&nomor=test&belakang=test",
   required: ["depan", "nomor", "belakang"],
   methods: ["GET", "POST"],
-  path: "/api/info/plat",
   async execute({ depan, nomor, belakang, req, res }) {
     if (!depan || !nomor || !belakang) {
       return res.status(400).json({

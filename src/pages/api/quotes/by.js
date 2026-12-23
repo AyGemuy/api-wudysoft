@@ -18,11 +18,8 @@ export default {
   name: "by",
   aliases: [],
   description: "By (sumber: raw.githubusercontent.com)",
-  category: "quotes",
-  example: "/api/quotes/by",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/quotes/by",
   async execute({ req, res }) {
     try {
       const { type } = req.method === "GET" ? req.query : req.body;

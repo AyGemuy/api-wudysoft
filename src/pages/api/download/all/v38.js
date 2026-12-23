@@ -82,11 +82,8 @@ export default {
   name: "all-v38",
   aliases: [],
   description: "All V38 (sumber: fastvidl.com)",
-  category: "download",
-  example: "/api/download/all/v38?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v38",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

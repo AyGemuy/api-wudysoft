@@ -139,11 +139,9 @@ export default {
   name: "upscale-v42",
   aliases: [],
   description: "Upscale V42 (sumber: sparkpix.ai)",
-  category: "tools",
-  example: "/api/tools/upscale/v42?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v42",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

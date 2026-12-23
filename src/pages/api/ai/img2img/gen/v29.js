@@ -234,11 +234,9 @@ export default {
   name: "img2img-gen-v29",
   aliases: [],
   description: "Img2img Gen V29 (sumber: app.rollip.com)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v29?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v29",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

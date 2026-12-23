@@ -26,11 +26,8 @@ export default {
   name: "duckdns",
   aliases: [],
   description: "Duckdns (sumber: chatbot-prototype.duckdns.org)",
-  category: "ai",
-  example: "/api/ai/duckdns",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/duckdns",
   async execute({ req, res }) {
     const inputData = req.method === "POST" ? req.body : req.query;
     const duckDns = new DuckDns();

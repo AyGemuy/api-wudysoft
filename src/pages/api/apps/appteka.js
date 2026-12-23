@@ -352,11 +352,9 @@ export default {
   name: "appteka",
   aliases: [],
   description: "Appteka (sumber: appteka.store)",
-  category: "apps",
-  example: "/api/apps/appteka?type=test",
+  example: "?type=test",
   required: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/apps/appteka",
   async execute({ req, res, ...params }) {
     if (!params.type) {
       return res.status(400).json({

@@ -44,11 +44,8 @@ export default {
   name: "acloud",
   aliases: [],
   description: "Acloud (sumber: api.acloudapp.com)",
-  category: "ai",
-  example: "/api/ai/acloud?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/acloud",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

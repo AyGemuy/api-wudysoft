@@ -131,11 +131,8 @@ export default {
   name: "joox-v1",
   aliases: [],
   description: "Joox V1 (sumber: api.apps.web.id)",
-  category: "search",
-  example: "/api/search/joox/v1?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/joox/v1",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

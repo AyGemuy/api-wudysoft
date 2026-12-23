@@ -28,11 +28,8 @@ export default {
   name: "step-2-down",
   aliases: ["/api/download/step2down"],
   description: "Step2down (sumber: steptodown.com)",
-  category: "download",
-  example: "/api/download/step-2-down?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/download/step-2-down",
   async execute({ url: prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

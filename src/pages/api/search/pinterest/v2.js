@@ -420,14 +420,12 @@ export default {
   name: "pinterest",
   aliases: ["/api/downloader/pin","/api/downloader/pindl","/api/downloader/pinterest"],
   description: "Pinterest Search, Download Pin, Stalk & Visual Search (sumber: pinterest.com)",
-  category: "search",
-  example: "/api/search/pinterest/v2?action=search&q=cat&limit=10",
+  example: "?action=search&q=cat&limit=10",
   required: ["action"],
   options: {
     action: ["search", "videos", "gifs", "download", "stalk", "board", "visual"],
   },
   methods: ["GET", "POST"],
-  path: "/api/search/pinterest/v2",
   async execute({ action, req, res, ...params }) {
     const valid = ["search", "videos", "gifs", "download", "stalk", "board", "visual"];
     if (!action) {

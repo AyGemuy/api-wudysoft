@@ -147,11 +147,8 @@ export default {
   name: "romantic",
   aliases: [],
   description: "Romantic (sumber: identitytoolkit.googleapis.com)",
-  category: "ai",
-  example: "/api/ai/romantic?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/romantic",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

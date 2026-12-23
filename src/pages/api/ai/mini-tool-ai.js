@@ -369,11 +369,8 @@ export default {
   name: "mini-tool-ai",
   aliases: ["/api/ai/minitoolai"],
   description: "Minitoolai (sumber: minitoolai.com)",
-  category: "ai",
-  example: "/api/ai/mini-tool-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/mini-tool-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

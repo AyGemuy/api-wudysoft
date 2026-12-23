@@ -300,13 +300,10 @@ export default {
   name: "openai",
   aliases: [],
   description: "Openai (sumber: api.openai.com)",
-  category: "ai",
-  example: "/api/ai/openai?action=models",
   required: ["action"],
   optional: ["prompt", "audio", "image"],
   options: { action: ["models", "generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/openai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["models", "generate", "status"];
     if (!action) {

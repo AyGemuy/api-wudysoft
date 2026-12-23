@@ -294,12 +294,10 @@ export default {
   name: "toonme",
   aliases: [],
   description: "Toonme (sumber: new-maketoon-754894832194.europe-west1.run.app)",
-  category: "ai",
-  example: "/api/ai/toonme?action=test",
+  example: "?action=test",
   required: ["action"],
   optional: ["prompt", "img", "jobId"],
   methods: ["GET", "POST"],
-  path: "/api/ai/toonme",
   async execute({ action, req, res, ...params }) {
     const available_actions = ["models", "styles", "txt2img", "img2img", "txt2vid", "img2vid", "status"];
     if (!action) {

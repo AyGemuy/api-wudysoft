@@ -66,11 +66,8 @@ export default {
   name: "pi",
   aliases: [],
   description: "Pi (sumber: pi.ai)",
-  category: "ai",
-  example: "/api/ai/pi?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pi",
   async execute({ req, res }) {
     const { prompt: text, conversation } = req.method === "POST" ? req.body : req.query;
     const piAI = new PiAI();

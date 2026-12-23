@@ -202,11 +202,8 @@ export default {
   name: "image-loras",
   aliases: [],
   description: "Image Loras (sumber: loras.dev)",
-  category: "ai",
-  example: "/api/ai/image/loras?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/image/loras",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -892,8 +892,6 @@ export default {
   name: "imagetools",
   aliases: ["imgtools", "pngtools"],
   description: "ImageTools.to Catalog, AI Model Info & Local PNG/SVG/Color Engine API (sumber: imagetools.to)",
-  category: "tools",
-  example: "/api/tools/imagetools?action=catalog",
   required: ["action"],
   options: {
     action: [
@@ -932,7 +930,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/tools/imagetools",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "catalog", "tools", "search", "tool_info", "models", "app_info",

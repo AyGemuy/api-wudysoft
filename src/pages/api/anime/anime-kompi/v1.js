@@ -256,16 +256,13 @@ class AnimeScraper {
   }
 }
 export default {
-  name: "animekompi-v1",
+  name: "anime-kompi-v1",
   aliases: ["/api/anime/animekompi/v1"],
-  description: "Animekompi V1 (sumber: v1.animekompi.fun)",
-  category: "anime",
-  example: "/api/anime/anime-kompi/v1?action=search",
+  description: "Anime Kompi V1 (sumber: v1.animekompi.fun)",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/anime-kompi/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

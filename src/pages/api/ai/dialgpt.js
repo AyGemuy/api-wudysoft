@@ -398,11 +398,8 @@ export default {
   name: "dialgpt",
   aliases: [],
   description: "Dialgpt (sumber: api.dialgptapi.com)",
-  category: "ai",
-  example: "/api/ai/dialgpt?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/dialgpt",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

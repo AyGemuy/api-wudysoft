@@ -495,11 +495,8 @@ export default {
   name: "anichin-v3",
   aliases: [],
   description: "Anichin V3 (sumber: anichin.tv)",
-  category: "anime",
-  example: "/api/anime/anichin/v3",
   required: [],
   methods: ["GET"],
-  path: "/api/anime/anichin/v3",
   async execute({ req, res }) {
     const params = req?.method === "GET" ? req?.query : req?.body || {};
     const { action, ...rest } = params;

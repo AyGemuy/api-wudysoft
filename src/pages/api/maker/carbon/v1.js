@@ -64,11 +64,9 @@ export default {
   name: "carbon-v1",
   aliases: [],
   description: "Carbon V1 (sumber: carbonara.solopov.dev)",
-  category: "maker",
-  example: "/api/maker/carbon/v1?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/maker/carbon/v1",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

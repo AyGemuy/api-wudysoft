@@ -467,13 +467,10 @@ export default {
   name: "evening-honey",
   aliases: ["/api/ai/eveninghoney"],
   description: "Eveninghoney (sumber: klyrfpimmchgehtqoozi.supabase.co)",
-  category: "ai",
-  example: "/api/ai/evening-honey?action=register",
   required: ["action"],
   optional: ["slug", "chatId", "message", "key"],
   options: { action: ["register", "characters", "detail", "chats", "send", "message", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/evening-honey",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

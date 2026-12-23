@@ -221,12 +221,9 @@ export default {
   name: "img2img-ghibli-v13",
   aliases: [],
   description: "Img2img Ghibli V13 (sumber: generate-api.ghibli-gpt.net)",
-  category: "ai",
-  example: "/api/ai/img2img/ghibli/v13?action=generate",
   required: ["action"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/ghibli/v13",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "POST" ? req.body : req.query;
     if (!action) {

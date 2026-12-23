@@ -700,11 +700,8 @@ export default {
   name: "img2go",
   aliases: [],
   description: "Img2go (sumber: dragon.img2go.com)",
-  category: "ai",
-  example: "/api/ai/img2go?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2go",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

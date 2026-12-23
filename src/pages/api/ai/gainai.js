@@ -218,11 +218,8 @@ export default {
   name: "gainai",
   aliases: [],
   description: "Gainai (sumber: gainai.ai)",
-  category: "ai",
-  example: "/api/ai/gainai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/gainai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

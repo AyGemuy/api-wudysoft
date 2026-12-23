@@ -163,11 +163,8 @@ export default {
   name: "ai-chat-pro",
   aliases: ["/api/ai/aichatpro"],
   description: "Aichatpro (sumber: aichatproai-backend-268388849316.us-central1.run.app)",
-  category: "ai",
-  example: "/api/ai/ai-chat-pro?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-chat-pro",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

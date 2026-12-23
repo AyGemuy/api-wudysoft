@@ -92,13 +92,10 @@ export default {
   name: "video-v33",
   aliases: [],
   description: "Video V33 (sumber: api.pictory.ai)",
-  category: "ai",
-  example: "/api/ai/video/v33?action=generate",
   required: ["action"],
   optional: ["story", "jobId"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v33",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

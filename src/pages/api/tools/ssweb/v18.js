@@ -55,11 +55,8 @@ export default {
   name: "ssweb-v18",
   aliases: [],
   description: "Ssweb V18 (sumber: screenshot-api-hqlj.onrender.com)",
-  category: "tools",
-  example: "/api/tools/ssweb/v18?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ssweb/v18",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

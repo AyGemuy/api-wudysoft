@@ -1016,12 +1016,9 @@ export default {
   name: "apimeme",
   aliases: [],
   description: "Apimeme (sumber: apimeme.com)",
-  category: "maker",
-  example: "/api/maker/apimeme?id=1",
   required: ["id"],
   optional: ["top", "bottom"],
   methods: ["GET", "POST"],
-  path: "/api/maker/apimeme",
   async execute({ id, top = " ", bottom = " ", req, res }) {
     const { method } = req;
 

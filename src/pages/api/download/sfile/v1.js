@@ -125,11 +125,8 @@ export default {
   name: "sfile-v1",
   aliases: [],
   description: "Endpoint Sfile V1",
-  category: "download",
-  example: "/api/download/sfile/v1?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/sfile/v1",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

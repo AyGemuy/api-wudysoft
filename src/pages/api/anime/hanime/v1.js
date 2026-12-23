@@ -137,13 +137,10 @@ export default {
   name: "hanime-v1",
   aliases: [],
   description: "Hanime V1 (sumber: hanime.tv)",
-  category: "anime",
-  example: "/api/anime/hanime/v1?action=search",
   required: ["action"],
   optional: ["query", "slug"],
   options: { action: ["search", "detail", "franchise", "streams", "trending", "browse"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/hanime/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -52,11 +52,8 @@ export default {
   name: "upscale-v12",
   aliases: [],
   description: "Upscale V12 (sumber: backend.heyi.app)",
-  category: "tools",
-  example: "/api/tools/upscale/v12?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v12",
   async execute({ url, req, res }) {
     if (!url) {
       return res.status(400).json({

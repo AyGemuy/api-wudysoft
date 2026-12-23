@@ -934,11 +934,9 @@ export default {
   name: "recognize-audio-v1",
   aliases: [],
   description: "Recognize Audio V1 (sumber: shazam.com)",
-  category: "tools",
-  example: "/api/tools/recognize-audio/v1?audio=test",
+  example: "?audio=test",
   required: ["audio"],
   methods: ["GET", "POST"],
-  path: "/api/tools/recognize-audio/v1",
   async execute({ req, res, ...params }) {
     if (!params.audio) {
       return res.status(400).json({

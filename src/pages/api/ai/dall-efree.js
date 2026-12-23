@@ -273,11 +273,8 @@ export default {
   name: "dall-efree",
   aliases: [],
   description: "Dall Efree (sumber: dall-efree.com)",
-  category: "ai",
-  example: "/api/ai/dall-efree?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/dall-efree",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -27,11 +27,8 @@ export default {
   name: "routes",
   aliases: [],
   description: "Endpoint Routes",
-  category: "system",
-  example: "/api/system/routes",
   required: [],
   methods: ["GET"],
-  path: "/api/system/routes",
   async execute({ req, res }) {
     if (req.method !== "GET") {
       return res.status(405).json({ status: "error", message: "Method Not Allowed" });

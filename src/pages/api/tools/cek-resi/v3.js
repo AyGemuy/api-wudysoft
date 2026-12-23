@@ -76,13 +76,10 @@ export default {
   name: "cek-resi-v3",
   aliases: [],
   description: "Cek Resi V3 (sumber: trackingpaket.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v3",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v3",
   async execute({ action, req, res, ...params }) {
     const api = new TrackingPaket();
     try {

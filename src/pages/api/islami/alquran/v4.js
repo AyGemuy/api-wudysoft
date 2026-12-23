@@ -75,13 +75,10 @@ export default {
   name: "alquran-v4",
   aliases: [],
   description: "Alquran V4 (sumber: litequran.net)",
-  category: "islami",
-  example: "/api/islami/alquran/v4",
   required: [],
   optional: ["type", "surahName"],
   options: { type: ["listsurah", "surah", "tafsir"] },
   methods: ["GET", "POST"],
-  path: "/api/islami/alquran/v4",
   async execute({ type, surahName, req, res }) {
     try {
       switch (type) {

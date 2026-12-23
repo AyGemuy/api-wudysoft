@@ -129,11 +129,8 @@ export default {
   name: "mossai",
   aliases: [],
   description: "Mossai (sumber: app.hyperagi.network)",
-  category: "ai",
-  example: "/api/ai/mossai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/mossai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

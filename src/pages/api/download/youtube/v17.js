@@ -103,12 +103,9 @@ export default {
   name: "youtube-v17",
   aliases: [],
   description: "Youtube V17 (sumber: apidl.net)",
-  category: "download",
-  example: "/api/download/youtube/v17",
   required: [],
   optional: ["url", "format", "quality"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v17",
   async execute({ url, format = "mp4", quality = "720", req, res }) {
     const downloader = new APIDL();
 

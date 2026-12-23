@@ -714,12 +714,9 @@ export default {
   name: "pix-craft",
   aliases: ["/api/ai/pixcraft"],
   description: "Endpoint Pixcraft",
-  category: "ai",
-  example: "/api/ai/pix-craft?action=models",
   required: ["action"],
   options: { action: ["models", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pix-craft",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = ["models", "generate"];

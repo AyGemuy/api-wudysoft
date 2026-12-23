@@ -216,11 +216,8 @@ export default {
   name: "kompas-v2",
   aliases: [],
   description: "Kompas V2 (sumber: api.kompas.com)",
-  category: "news",
-  example: "/api/news/kompas/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/kompas/v2",
   async execute({ req, res, ...params }) {
     try {
       const api = new KompasScraper();

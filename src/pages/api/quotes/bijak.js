@@ -12,11 +12,8 @@ export default {
   name: "bijak",
   aliases: [],
   description: "Bijak (sumber: raw.githubusercontent.com)",
-  category: "quotes",
-  example: "/api/quotes/bijak",
   required: [],
   methods: ["GET"],
-  path: "/api/quotes/bijak",
   async execute({ req, res }) {
     try {
       const quotes = await katabijak();

@@ -48,13 +48,10 @@ export default {
   name: "free-fire",
   aliases: [],
   description: "Endpoint Free Fire",
-  category: "info",
-  example: "/api/info/free-fire?action=search",
   required: ["action"],
   optional: ["query", "uid"],
   options: { action: ["search", "profile", "stats", "items"] },
   methods: ["GET", "POST"],
-  path: "/api/info/free-fire",
   async execute({ action, req, res, ...params }) {
     const validActions = ["search", "profile", "stats", "items"];
     if (!action) {

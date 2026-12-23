@@ -4,11 +4,8 @@ export default {
   name: "math",
   aliases: [],
   description: "Math (sumber: api.mathjs.org)",
-  category: "tools",
-  example: "/api/tools/math",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/math",
   async execute({ req, res }) {
     if (req.method === "GET") {
       const { expr, precision } = req.query;

@@ -2,11 +2,8 @@ export default {
   name: "video-girl",
   aliases: [],
   description: "Video Girl (sumber: tucdn.wpon.cn)",
-  category: "random",
-  example: "/api/random/video/girl",
   required: [],
   methods: ["GET"],
-  path: "/api/random/video/girl",
   async execute({ req, res }) {
     try {
       const { mp4 } = await fetch("https://tucdn.wpon.cn/api-girl/index.php?wpon=json").then(function (r) {

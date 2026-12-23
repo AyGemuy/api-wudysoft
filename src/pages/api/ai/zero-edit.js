@@ -440,13 +440,10 @@ export default {
   name: "zero-edit",
   aliases: ["/api/ai/zeroedit"],
   description: "Zeroedit (sumber: zeroedit.me)",
-  category: "ai",
-  example: "/api/ai/zero-edit?action=register",
   required: ["action"],
   optional: ["imageUrl", "key"],
   options: { action: ["register", "generate", "credit", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/zero-edit",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

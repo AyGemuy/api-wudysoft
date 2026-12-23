@@ -124,12 +124,9 @@ export default {
   name: "scite",
   aliases: [],
   description: "Scite (sumber: api.scite.ai)",
-  category: "ai",
-  example: "/api/ai/scite",
   required: [],
   optional: ["_"],
   methods: ["GET", "POST"],
-  path: "/api/ai/scite",
   async execute({ _, req, res, ...params }) {
     try {
       const jobId = await poll(params);

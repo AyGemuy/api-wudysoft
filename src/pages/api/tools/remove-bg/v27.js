@@ -141,11 +141,9 @@ export default {
   name: "remove-bg-v27",
   aliases: [],
   description: "Remove Bg V27 (sumber: be-prod-1.snapbg.ai)",
-  category: "tools",
-  example: "/api/tools/remove-bg/v27?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/remove-bg/v27",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

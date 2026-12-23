@@ -43,11 +43,8 @@ export default {
   name: "bing-image-search",
   aliases: [],
   description: "Bing Image Search (sumber: bing.com)",
-  category: "ai",
-  example: "/api/ai/bing/image/search?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/ai/bing/image/search",
   async execute({ query, req, res }) {
     const { method } = req;
 

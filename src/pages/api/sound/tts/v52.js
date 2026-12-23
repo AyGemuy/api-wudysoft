@@ -216,13 +216,10 @@ export default {
   name: "tts-v52",
   aliases: ["/api/misc/tts/v52"],
   description: "Endpoint Tts V52",
-  category: "sound",
-  example: "/api/sound/tts/v52?action=create",
   required: ["action"],
   optional: ["text", "audio"],
   options: { action: ["create", "voice_list"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v52",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "voice_list"];
     if (!action) {

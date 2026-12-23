@@ -198,11 +198,8 @@ export default {
   name: "img2img-gen-v9",
   aliases: [],
   description: "Img2img Gen V9 (sumber: veo3-backend-alpha.vercel.app)",
-  category: "ai",
-  example: "/api/ai/img2img/gen/v9?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/gen/v9",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

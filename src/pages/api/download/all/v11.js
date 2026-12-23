@@ -105,11 +105,8 @@ export default {
   name: "all-v11",
   aliases: [],
   description: "All V11 (sumber: weibomiaopai.com)",
-  category: "download",
-  example: "/api/download/all/v11",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v11",
   async execute({ req, res }) {
     try {
       const { url, host = 15 } = req.method === "GET" ? req.query : req.body;

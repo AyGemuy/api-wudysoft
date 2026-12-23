@@ -186,11 +186,8 @@ export default {
   name: "tebak-dana",
   aliases: [],
   description: "Tebak Dana (sumber: sirup.inaproc.id)",
-  category: "game",
-  example: "/api/game/tebak-dana",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/tebak-dana",
   async execute({ req, res }) {
     const api = new BudgetQuiz();
     try {

@@ -225,13 +225,10 @@ export default {
   name: "seedream-v1",
   aliases: [],
   description: "Seedream V1 (sumber: seedream-4.ai)",
-  category: "ai",
-  example: "/api/ai/seedream/v1?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/seedream/v1",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

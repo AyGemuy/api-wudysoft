@@ -93,12 +93,9 @@ export default {
   name: "apk-folks",
   aliases: ["/api/apps/apkfolks"],
   description: "Apkfolks (sumber: apkfolks.com)",
-  category: "apps",
-  example: "/api/apps/apk-folks",
   required: [],
   optional: ["action", "query", "url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/apk-folks",
   async execute({ action, query, url, req, res }) {
     const { method } = req;
 

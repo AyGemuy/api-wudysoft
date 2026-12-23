@@ -243,13 +243,10 @@ export default {
   name: "aniwatch-v2",
   aliases: [],
   description: "Aniwatch V2 (sumber: ww2.aniwatch.fit)",
-  category: "anime",
-  example: "/api/anime/aniwatch/v2?action=search",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/aniwatch/v2",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -729,13 +729,10 @@ export default {
   name: "pic-2-dance",
   aliases: ["/api/ai/pic2dance"],
   description: "Pic2dance (sumber: seaart.ai)",
-  category: "ai",
-  example: "/api/ai/pic-2-dance?action=generate",
   required: ["action"],
   optional: ["image", "provider", "task_id"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/pic-2-dance",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

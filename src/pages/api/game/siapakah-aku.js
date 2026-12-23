@@ -2,11 +2,8 @@ export default {
   name: "siapakah-aku",
   aliases: ["/api/game/siapakahaku","/api/game/tebak-siapa"],
   description: "Siapakahaku (sumber: raw.githubusercontent.com)",
-  category: "game",
-  example: "/api/game/siapakah-aku",
   required: [],
   methods: ["GET"],
-  path: "/api/game/siapakah-aku",
   async execute({ req, res }) {
     try {
       const src = await (

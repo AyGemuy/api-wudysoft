@@ -3,11 +3,9 @@ export default {
   name: "typegpt",
   aliases: [],
   description: "Typegpt (sumber: chat.typegpt.net)",
-  category: "ai",
-  example: "/api/ai/typegpt?role=test&prompt=halo&model=test&type=test",
+  example: "?role=test&prompt=halo&model=test&type=test",
   required: ["role", "prompt", "model", "type"],
   methods: ["GET", "POST"],
-  path: "/api/ai/typegpt",
   async execute({ role, prompt, model, type, req, res }) {
     if (!role || !prompt || !model || !type) {
       return res.status(400).json({

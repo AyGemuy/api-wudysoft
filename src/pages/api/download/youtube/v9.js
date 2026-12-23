@@ -68,12 +68,9 @@ export default {
   name: "youtube-v9",
   aliases: [],
   description: "Youtube V9 (sumber: v1.ytdownloader.click)",
-  category: "download",
-  example: "/api/download/youtube/v9?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["provider"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v9",
   async execute({ url, provider, req, res }) {
     if (!url) {
       return res.status(400).json({

@@ -290,11 +290,8 @@ export default {
   name: "chatday",
   aliases: [],
   description: "Chatday (sumber: chatday.ai)",
-  category: "ai",
-  example: "/api/ai/chatday?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatday",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

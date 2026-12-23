@@ -549,13 +549,10 @@ export default {
   name: "tts-v60",
   aliases: ["/api/misc/tts/v60"],
   description: "Tts V60 (sumber: theainarrator.com)",
-  category: "sound",
-  example: "/api/sound/tts/v60?action=create",
   required: ["action"],
   optional: ["text", "voice", "lang", "systemPrompt", "gender"],
   options: { action: ["create", "voice_list", "voices", "quota"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v60",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "voice_list", "voices", "quota"];
     if (!action) {

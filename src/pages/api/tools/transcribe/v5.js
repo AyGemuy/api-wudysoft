@@ -49,11 +49,9 @@ export default {
   name: "transcribe-v5",
   aliases: [],
   description: "Transcribe V5 (sumber: srv-koyeb.koyeb.app)",
-  category: "tools",
-  example: "/api/tools/transcribe/v5?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcribe/v5",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

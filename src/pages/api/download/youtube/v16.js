@@ -5,11 +5,8 @@ export default {
   name: "youtube-v16",
   aliases: [],
   description: "Youtube V16 (sumber: yt.tioo.eu.org)",
-  category: "download",
-  example: "/api/download/youtube/v16?id=1",
   required: ["id"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v16",
   async execute({ url: id, req, res }) {
     if (!id) {
       return res.status(400).json({

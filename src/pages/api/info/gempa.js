@@ -65,12 +65,9 @@ export default {
   name: "gempa",
   aliases: [],
   description: "Gempa (sumber: data.bmkg.go.id)",
-  category: "info",
-  example: "/api/info/gempa",
   required: [],
   optional: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/info/gempa",
   async execute({ type, req, res }) {
     const bmkg = new BmkgGempa();
     try {

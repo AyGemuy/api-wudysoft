@@ -144,11 +144,8 @@ export default {
   name: "design",
   aliases: [],
   description: "Design (sumber: design.com)",
-  category: "search",
-  example: "/api/search/design?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/search/design",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

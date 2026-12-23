@@ -107,11 +107,8 @@ export default {
   name: "instagram-v37",
   aliases: [],
   description: "Instagram V37 (sumber: api.instasave.website)",
-  category: "download",
-  example: "/api/download/instagram/v37?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v37",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -84,11 +84,8 @@ export default {
   name: "web-scan-v2",
   aliases: [],
   description: "Web Scan V2 (sumber: hostcry.com)",
-  category: "tools",
-  example: "/api/tools/web/scan/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/scan/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

@@ -123,11 +123,8 @@ export default {
   name: "chatgpt-2022",
   aliases: [],
   description: "Chatgpt 2022 (sumber: chatgpt-2022.vercel.app)",
-  category: "ai",
-  example: "/api/ai/chatgpt-2022?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatgpt-2022",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

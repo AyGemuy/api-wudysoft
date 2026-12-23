@@ -110,13 +110,10 @@ export default {
   name: "cek-resi-v11",
   aliases: [],
   description: "Cek Resi V11 (sumber: cekresipaket.com)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v11",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v11",
   async execute({ action, req, res, ...params }) {
     const api = new CekResiPaket();
     try {

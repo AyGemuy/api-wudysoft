@@ -90,13 +90,10 @@ export default {
   name: "nowtech",
   aliases: [],
   description: "Nowtech (sumber: aichat.nowtechai.com)",
-  category: "ai",
-  example: "/api/ai/nowtech?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "art"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/nowtech",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

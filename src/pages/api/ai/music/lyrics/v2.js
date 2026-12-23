@@ -42,11 +42,8 @@ export default {
   name: "music-lyrics-v2",
   aliases: [],
   description: "Music Lyrics V2 (sumber: snonlyric.com)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v2?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v2",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt) {

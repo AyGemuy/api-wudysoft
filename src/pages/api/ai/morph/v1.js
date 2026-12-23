@@ -940,14 +940,11 @@ export default {
   name: "morph",
   aliases: ["/api/ai/morph"],
   description: "Morph (sumber: ai.hardstonepte.ltd)",
-  category: "ai",
-  example: "/api/ai/morph/v1?action=reg_dev",
   required: ["action"],
   options: {
     action: ["reg_dev", "list_morph", "list_video", "morph", "video", "chk_video", "edit", "retake", "enhance"],
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/morph/v1",
   async execute({ req, res }) {
     const { action, ...params } =
       req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};

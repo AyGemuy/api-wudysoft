@@ -149,11 +149,8 @@ export default {
   name: "versus",
   aliases: [],
   description: "Versus (sumber: rickandmortyapi.com)",
-  category: "game",
-  example: "/api/game/versus",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/versus",
   async execute({ req, res, ...params }) {
     const api = new VersusGame();
     try {

@@ -100,13 +100,10 @@ export default {
   name: "redpill",
   aliases: [],
   description: "Redpill (sumber: api.red-pill.ai)",
-  category: "ai",
-  example: "/api/ai/redpill?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "model"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/redpill",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

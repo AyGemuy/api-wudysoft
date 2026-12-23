@@ -251,13 +251,10 @@ export default {
   name: "rule34-v2",
   aliases: [],
   description: "Rule34 V2 (sumber: rule34.tube)",
-  category: "nsfw",
-  example: "/api/nsfw/rule34/v2?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: { action: ["home", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/rule34/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail"];
     if (!action) {

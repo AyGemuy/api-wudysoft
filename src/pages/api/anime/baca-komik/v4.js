@@ -247,13 +247,10 @@ export default {
   name: "baca-komik-v4",
   aliases: [],
   description: "Baca Komik V4 (sumber: zonakomik.web.id)",
-  category: "anime",
-  example: "/api/anime/baca-komik/v4?action=search",
   required: ["action"],
   optional: ["query", "id"],
   options: { action: ["search", "detail", "chapter", "home"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/baca-komik/v4",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

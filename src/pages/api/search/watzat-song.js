@@ -451,13 +451,10 @@ export default {
   name: "watzat-song",
   aliases: ["/api/search/watzatsong"],
   description: "Watzatsong (sumber: watzatsong.com)",
-  category: "search",
-  example: "/api/search/watzat-song?action=home",
   required: ["action"],
   optional: ["q", "id"],
   options: { action: ["home", "search", "detail", "genres", "sorts"] },
   methods: ["GET", "POST"],
-  path: "/api/search/watzat-song",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "genres", "sorts"];
     if (!action) {

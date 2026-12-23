@@ -491,11 +491,8 @@ export default {
   name: "nano-banana-v71",
   aliases: [],
   description: "Nano Banana V71 (sumber: nano-banana.leansoft-ai.com)",
-  category: "ai",
-  example: "/api/ai/nano-banana/v71",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/nano-banana/v71",
   async execute({ req, res, ...params }) {
     const api = new NanoBananaAI();
     try {

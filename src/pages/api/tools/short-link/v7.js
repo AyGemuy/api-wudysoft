@@ -73,11 +73,8 @@ export default {
   name: "short-link-v7",
   aliases: [],
   description: "Short Link V7 (sumber: tinu.be)",
-  category: "tools",
-  example: "/api/tools/short-link/v7?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/short-link/v7",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

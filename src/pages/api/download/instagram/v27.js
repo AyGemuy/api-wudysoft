@@ -109,11 +109,8 @@ export default {
   name: "instagram-v27",
   aliases: [],
   description: "Instagram V27 (sumber: snapinsta.vin)",
-  category: "download",
-  example: "/api/download/instagram/v27?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v27",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

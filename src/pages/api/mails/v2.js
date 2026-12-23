@@ -69,12 +69,9 @@ export default {
   name: "v2",
   aliases: [],
   description: "V2 (sumber: dropmail.me)",
-  category: "mails",
-  example: "/api/mails/v2?action=create",
   required: ["action"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v2",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "POST" ? req.body : req.query;
     if (!action)

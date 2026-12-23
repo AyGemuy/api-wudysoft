@@ -67,8 +67,6 @@ export default {
   name: "learn-fast",
   aliases: ["/api/ai/learnfast"],
   description: "Learnfast (sumber: autosite.erweima.ai)",
-  category: "ai",
-  example: "/api/ai/learn-fast",
   required: [],
   optional: [
     "prompt",
@@ -83,7 +81,6 @@ export default {
     "fileSuffix",
   ],
   methods: ["GET", "POST"],
-  path: "/api/ai/learn-fast",
   async execute({
     prompt = "hai",
     uniqueId = "57304d90fe3471e561a563f150e61349",

@@ -354,11 +354,8 @@ export default {
   name: "cloud-ai",
   aliases: [],
   description: "Endpoint Cloud Ai",
-  category: "ai",
-  example: "/api/ai/cloud-ai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/cloud-ai",
   async execute({ req, res, ...params }) {
     const api = new ChatWS();
     try {

@@ -61,11 +61,8 @@ export default {
   name: "controllino",
   aliases: [],
   description: "Controllino (sumber: controllino.ai)",
-  category: "ai",
-  example: "/api/ai/controllino?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/controllino",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

@@ -267,13 +267,10 @@ export default {
   name: "lk21-v3",
   aliases: [],
   description: "Lk21 V3 (sumber: lk21.film)",
-  category: "film",
-  example: "/api/film/lk21/v3",
   required: [],
   optional: ["action", "query", "url", "slug"],
   options: { action: ["search", "details", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/film/lk21/v3",
   async execute({ action, query, url, slug, req, res }) {
     try {
       switch (action) {

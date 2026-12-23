@@ -70,11 +70,8 @@ export default {
   name: "group-tg-v4",
   aliases: [],
   description: "Group Tg V4 (sumber: telegramchannels.me)",
-  category: "search",
-  example: "/api/search/group-tg/v4?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-tg/v4",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

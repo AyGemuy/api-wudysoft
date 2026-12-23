@@ -117,13 +117,10 @@ export default {
   name: "video-v6",
   aliases: [],
   description: "Video V6 (sumber: lunaai.video)",
-  category: "ai",
-  example: "/api/ai/video/v6?action=create",
   required: ["action"],
   optional: ["prompt", "task_id"],
   options: { action: ["create", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v6",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

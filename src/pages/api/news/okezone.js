@@ -75,11 +75,8 @@ export default {
   name: "okezone",
   aliases: [],
   description: "Okezone (sumber: news.okezone.com)",
-  category: "news",
-  example: "/api/news/okezone",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/okezone",
   async execute({ req, res, ...params }) {
     const scraper = new OkezoneNews();
     try {

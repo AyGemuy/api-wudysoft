@@ -209,13 +209,10 @@ export default {
   name: "tts-v48",
   aliases: ["/api/misc/tts/v48"],
   description: "Tts V48 (sumber: app-tts.voiser.ai)",
-  category: "sound",
-  example: "/api/sound/tts/v48?action=create",
   required: ["action"],
   optional: ["text", "code", "id"],
   options: { action: ["create", "voices", "filter", "history", "reg", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v48",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "voices", "filter", "history", "reg", "detail"];
     if (!action) {

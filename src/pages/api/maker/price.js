@@ -165,12 +165,9 @@ export default {
   name: "price",
   aliases: [],
   description: "Price (sumber: cdnjs.cloudflare.com)",
-  category: "maker",
-  example: "/api/maker/price?text=halo",
   required: ["text"],
   optional: ["title", "usd", "button"],
   methods: ["GET", "POST"],
-  path: "/api/maker/price",
   async execute({ title, text, usd, button, req, res }) {
     const { method } = req;
 

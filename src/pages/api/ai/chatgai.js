@@ -259,13 +259,10 @@ export default {
   name: "chatgai",
   aliases: [],
   description: "Chatgai (sumber: api.chatgai.fun)",
-  category: "ai",
-  example: "/api/ai/chatgai?action=chat",
   required: ["action"],
   optional: ["prompt"],
   options: { action: ["chat", "model"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/chatgai",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -236,11 +236,8 @@ export default {
   name: "clever-ai",
   aliases: ["/api/ai/cleverai"],
   description: "Cleverai (sumber: mycleverai.com)",
-  category: "ai",
-  example: "/api/ai/clever-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/clever-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

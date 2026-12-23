@@ -265,13 +265,10 @@ export default {
   name: "v25",
   aliases: [],
   description: "V25 (sumber: api.mail.tm)",
-  category: "mails",
-  example: "/api/mails/v25?action=domain",
   required: ["action"],
   optional: ["token"],
   options: { action: ["domain", "create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v25",
   async execute({ action, req, res, ...params }) {
     const validActions = ["domain", "create", "message"];
     if (!action) {

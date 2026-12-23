@@ -51,11 +51,8 @@ export default {
   name: "lenna",
   aliases: [],
   description: "Lenna (sumber: v3.lenna.ai)",
-  category: "ai",
-  example: "/api/ai/lenna?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/lenna",
   async execute({ prompt, req, res }) {
     if (!prompt)
       return res.status(400).json({

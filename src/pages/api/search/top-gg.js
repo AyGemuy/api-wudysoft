@@ -381,12 +381,9 @@ export default {
   name: "top-gg",
   aliases: [],
   description: "Top Gg (sumber: api.top.gg)",
-  category: "search",
-  example: "/api/search/top-gg?action=search",
   required: ["action"],
   options: { action: ["search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/search/top-gg",
   async execute({ req, res, ...rawParams }) {
     const { action, ...params } = rawParams;
     const validActions = ["search", "detail"];

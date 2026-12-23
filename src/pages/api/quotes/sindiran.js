@@ -11,11 +11,8 @@ export default {
   name: "sindiran",
   aliases: [],
   description: "Sindiran (sumber: raw.githubusercontent.com)",
-  category: "quotes",
-  example: "/api/quotes/sindiran",
   required: [],
   methods: ["GET"],
-  path: "/api/quotes/sindiran",
   async execute({ req, res }) {
     try {
       const sindiranQuotes = await sindiran();

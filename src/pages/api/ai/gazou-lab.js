@@ -121,13 +121,10 @@ export default {
   name: "gazou-lab",
   aliases: ["/api/ai/gazoulab"],
   description: "Gazoulab (sumber: gazoulab.com)",
-  category: "ai",
-  example: "/api/ai/gazou-lab?action=replace_bg",
   required: ["action"],
   optional: ["imageUrl"],
   options: { action: ["replace_bg", "remove_bg", "upscale"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/gazou-lab",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

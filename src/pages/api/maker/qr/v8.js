@@ -35,11 +35,9 @@ export default {
   name: "qr-v8",
   aliases: [],
   description: "Qr V8 (sumber: keremerkan.net)",
-  category: "maker",
-  example: "/api/maker/qr/v8?data=test",
+  example: "?data=test",
   required: ["data"],
   methods: ["GET", "POST"],
-  path: "/api/maker/qr/v8",
   async execute({ req, res, ...params }) {
     if (!params.data) {
       return res.status(400).json({

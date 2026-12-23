@@ -92,12 +92,9 @@ export default {
   name: "saweria-v1",
   aliases: [],
   description: "Endpoint Saweria V1",
-  category: "info",
-  example: "/api/info/saweria/v1",
   required: [],
   optional: ["action"],
   methods: ["GET", "POST"],
-  path: "/api/info/saweria/v1",
   async execute({ req, res, ...params }) {
     const saweria = new SaweriaClient();
     try {

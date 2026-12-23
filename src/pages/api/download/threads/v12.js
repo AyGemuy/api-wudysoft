@@ -139,11 +139,8 @@ export default {
   name: "threads-v12",
   aliases: [],
   description: "Threads V12 (sumber: threadsdownload.net)",
-  category: "download",
-  example: "/api/download/threads/v12?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/threads/v12",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

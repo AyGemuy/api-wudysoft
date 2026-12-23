@@ -129,12 +129,9 @@ export default {
   name: "ocr-v4",
   aliases: [],
   description: "Ocr V4 (sumber: ocr.convertserver.com)",
-  category: "tools",
-  example: "/api/tools/ocr/v4",
   required: [],
   optional: ["image", "format", "lang", "contentType", "filename"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v4",
   async execute({ image, format, lang, contentType, filename, req, res }) {
     !image &&
       res.status(400).json({

@@ -737,12 +737,9 @@ export default {
   name: "senzia",
   aliases: [],
   description: "Endpoint Senzia",
-  category: "ai",
-  example: "/api/ai/senzia?action=models",
   required: ["action"],
   options: { action: ["models", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/senzia",
   async execute({ req, res }) {
     const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
     const validActions = ["models", "generate"];

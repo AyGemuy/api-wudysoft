@@ -95,11 +95,8 @@ export default {
   name: "music-lyrics-v12",
   aliases: [],
   description: "Music Lyrics V12 (sumber: typli.ai)",
-  category: "ai",
-  example: "/api/ai/music/lyrics/v12?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/music/lyrics/v12",
   async execute({ req, res }) {
     const params = req.method === "POST" ? req.body : req.query;
     if (!params.prompt) {

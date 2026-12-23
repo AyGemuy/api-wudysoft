@@ -269,11 +269,8 @@ export default {
   name: "live-sport-v1",
   aliases: [],
   description: "Live Sport V1 (sumber: idn259.livesports055.com)",
-  category: "info",
-  example: "/api/info/live-sport/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/info/live-sport/v1",
   async execute({ req, res, ...params }) {
     const api = new SportsApi();
     try {

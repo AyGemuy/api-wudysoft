@@ -94,11 +94,9 @@ export default {
   name: "compiler-v1",
   aliases: [],
   description: "Compiler V1 (sumber: rextester.com)",
-  category: "tools",
-  example: "/api/tools/compiler/v1?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/compiler/v1",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

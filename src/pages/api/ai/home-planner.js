@@ -320,11 +320,8 @@ export default {
   name: "home-planner",
   aliases: [],
   description: "Home Planner (sumber: api.aihomeplanner.app)",
-  category: "ai",
-  example: "/api/ai/home-planner",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/home-planner",
   async execute({ req, res, ...params }) {
     const api = new HomePlanner();
     try {

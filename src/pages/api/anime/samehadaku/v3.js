@@ -476,13 +476,10 @@ export default {
   name: "samehadaku-v3",
   aliases: [],
   description: "Samehadaku V3 (sumber: v1.samehadaku.how)",
-  category: "anime",
-  example: "/api/anime/samehadaku/v3?action=home",
   required: ["action"],
   optional: ["query", "url", "id"],
   options: { action: ["home", "schedule", "search", "detail", "download", "stream"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/samehadaku/v3",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

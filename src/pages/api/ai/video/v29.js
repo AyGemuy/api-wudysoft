@@ -109,11 +109,8 @@ export default {
   name: "video-v29",
   aliases: [],
   description: "Video V29 (sumber: seedanceai.online)",
-  category: "ai",
-  example: "/api/ai/video/v29?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v29",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

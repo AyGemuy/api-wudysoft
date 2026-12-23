@@ -121,11 +121,8 @@ export default {
   name: "youtube-v33",
   aliases: [],
   description: "Youtube V33 (sumber: ytmp3.mobi)",
-  category: "download",
-  example: "/api/download/youtube/v33",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v33",
   async execute({ req, res }) {
     try {
       const { url, format } = req.method === "GET" ? req.query : req.body;

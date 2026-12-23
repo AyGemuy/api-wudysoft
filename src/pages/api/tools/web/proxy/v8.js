@@ -189,12 +189,9 @@ export default {
   name: "web-proxy-v8",
   aliases: [],
   description: "Web Proxy V8 (sumber: vpnbook.com)",
-  category: "tools",
-  example: "/api/tools/web/proxy/v8?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["location"],
   methods: ["GET", "POST"],
-  path: "/api/tools/web/proxy/v8",
   async execute({ url, location, req, res }) {
     if (!url) {
       return res.status(400).json({

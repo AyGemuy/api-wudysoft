@@ -310,11 +310,8 @@ export default {
   name: "myimg",
   aliases: [],
   description: "Myimg (sumber: myimg.ai)",
-  category: "ai",
-  example: "/api/ai/myimg",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/myimg",
   async execute({ req, res, ...params }) {
     const api = new MyImgAI();
     try {

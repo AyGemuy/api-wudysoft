@@ -81,11 +81,8 @@ export default {
   name: "indo-zone",
   aliases: ["/api/news/indozone"],
   description: "Indozone (sumber: news.indozone.id)",
-  category: "news",
-  example: "/api/news/indo-zone",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/indo-zone",
   async execute({ req, res, ...params }) {
     const scraper = new IndozoneNews();
     try {

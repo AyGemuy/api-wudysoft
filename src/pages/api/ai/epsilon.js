@@ -349,11 +349,8 @@ export default {
   name: "epsilon",
   aliases: [],
   description: "Epsilon (sumber: epsilon-ai.com)",
-  category: "ai",
-  example: "/api/ai/epsilon?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/ai/epsilon",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

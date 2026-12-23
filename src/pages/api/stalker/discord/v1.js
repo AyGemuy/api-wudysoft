@@ -61,11 +61,8 @@ export default {
   name: "discord-v1",
   aliases: [],
   description: "Discord V1 (sumber: id.rappytv.com)",
-  category: "stalker",
-  example: "/api/stalker/discord/v1?id=1",
   required: ["id"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/discord/v1",
   async execute({ req, res, ...params }) {
     if (!params.id) {
       return res.status(400).json({

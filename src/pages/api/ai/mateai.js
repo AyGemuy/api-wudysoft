@@ -585,8 +585,6 @@ export default {
   name: "mateai",
   aliases: [],
   description: "Mateai (sumber: wenan.saetatech.com)",
-  category: "ai",
-  example: "/api/ai/mateai?action=chat",
   required: ["action"],
   optional: [
     "token",
@@ -604,7 +602,6 @@ export default {
   ],
   options: { action: ["chat", "image", "video", "status", "search", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/mateai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["chat", "image", "video", "status", "search", "list"];
     if (!action) {

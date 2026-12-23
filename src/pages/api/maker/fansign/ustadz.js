@@ -335,11 +335,8 @@ export default {
   name: "fansign-ustadz",
   aliases: [],
   description: "Fansign Ustadz (sumber: iili.io)",
-  category: "maker",
-  example: "/api/maker/fansign/ustadz?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/maker/fansign/ustadz",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

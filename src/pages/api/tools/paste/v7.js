@@ -83,13 +83,10 @@ export default {
   name: "paste-v7",
   aliases: [],
   description: "Paste V7 (sumber: smalldev.tools)",
-  category: "tools",
-  example: "/api/tools/paste/v7?action=create",
   required: ["action"],
   optional: ["content", "id"],
   options: { action: ["create", "raw"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v7",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

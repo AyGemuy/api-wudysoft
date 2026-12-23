@@ -67,11 +67,8 @@ export default {
   name: "txt2img-gen-v24",
   aliases: [],
   description: "Txt2img Gen V24 (sumber: internal.users.n8n.cloud)",
-  category: "ai",
-  example: "/api/ai/txt2img/gen/v24?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/gen/v24",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

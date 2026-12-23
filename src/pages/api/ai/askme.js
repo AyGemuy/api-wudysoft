@@ -148,11 +148,8 @@ export default {
   name: "askme",
   aliases: [],
   description: "Askme (sumber: askme.matlubapps.com)",
-  category: "ai",
-  example: "/api/ai/askme?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/askme",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

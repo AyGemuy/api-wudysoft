@@ -41,11 +41,8 @@ export default {
   name: "quiz-gen-v6",
   aliases: [],
   description: "Quiz Gen V6 (sumber: ai-test-maker-server.onrender.com)",
-  category: "ai",
-  example: "/api/ai/quiz-gen/v6?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/quiz-gen/v6",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

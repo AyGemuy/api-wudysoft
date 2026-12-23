@@ -177,11 +177,9 @@ export default {
   name: "upscale-v45",
   aliases: [],
   description: "Upscale V45 (sumber: swiftspeed.app)",
-  category: "tools",
-  example: "/api/tools/upscale/v45?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v45",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

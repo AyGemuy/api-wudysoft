@@ -146,13 +146,10 @@ export default {
   name: "gas-lpg",
   aliases: [],
   description: "Gas Lpg (sumber: subsiditepatlpg.mypertamina.id)",
-  category: "info",
-  example: "/api/info/gas-lpg",
   required: [],
   optional: ["action"],
   options: { action: ["search"] },
   methods: ["GET", "POST"],
-  path: "/api/info/gas-lpg",
   async execute({ action, req, res, ...params }) {
     const gasStation = new GasStation();
     try {

@@ -109,13 +109,10 @@ export default {
   name: "talkie",
   aliases: [],
   description: "Talkie (sumber: talkie-ai.com)",
-  category: "ai",
-  example: "/api/ai/talkie",
   required: [],
   optional: ["action", "prompt", "query"],
   options: { action: ["chat", "search"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/talkie",
   async execute({ action, req, res, ...params }) {
     const talkie = new Talkie();
     try {

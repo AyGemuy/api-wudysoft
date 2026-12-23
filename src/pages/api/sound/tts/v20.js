@@ -27,11 +27,8 @@ export default {
   name: "tts-v20",
   aliases: ["/api/misc/tts/v20"],
   description: "Tts V20 (sumber: entiretools.com)",
-  category: "sound",
-  example: "/api/sound/tts/v20?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v20",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

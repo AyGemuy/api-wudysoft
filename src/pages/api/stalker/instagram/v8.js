@@ -33,12 +33,9 @@ export default {
   name: "instagram-v8",
   aliases: [],
   description: "Instagram V8 (sumber: fkwdo6tceerhxqtv5fhokkoxmi0lgpva.lambda-url.eu-central-1.on.aws)",
-  category: "stalker",
-  example: "/api/stalker/instagram/v8?query=halo",
   required: ["query"],
   optional: ["channel"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/instagram/v8",
   async execute({ query, channel, req, res }) {
     if (!query) {
       return res.status(400).json({

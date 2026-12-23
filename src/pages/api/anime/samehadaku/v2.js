@@ -200,11 +200,8 @@ export default {
   name: "samehadaku-v2",
   aliases: [],
   description: "Samehadaku V2 (sumber: samehadaku.mba)",
-  category: "anime",
-  example: "/api/anime/samehadaku/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/anime/samehadaku/v2",
   async execute({ req, res }) {
     try {
       const { method } = req;

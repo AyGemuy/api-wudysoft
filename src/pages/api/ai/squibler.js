@@ -484,11 +484,8 @@ export default {
   name: "squibler",
   aliases: [],
   description: "Squibler (sumber: squibler.io)",
-  category: "ai",
-  example: "/api/ai/squibler",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/squibler",
   async execute({ req, res, ...params }) {
     const api = new Squibler();
     try {

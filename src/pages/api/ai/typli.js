@@ -49,11 +49,8 @@ export default {
   name: "typli",
   aliases: [],
   description: "Typli (sumber: typli.ai)",
-  category: "ai",
-  example: "/api/ai/typli",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/typli",
   async execute({ req, res }) {
     try {
       const { prompt, temperature } = req.method === "GET" ? req.query : req.body;

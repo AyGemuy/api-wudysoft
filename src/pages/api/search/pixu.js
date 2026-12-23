@@ -320,13 +320,10 @@ export default {
   name: "pixu",
   aliases: [],
   description: "Pixu (sumber: pixu.ai)",
-  category: "search",
-  example: "/api/search/pixu?action=search",
   required: ["action"],
   optional: ["query", "imageUrl"],
   options: { action: ["search", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/search/pixu",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

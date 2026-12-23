@@ -640,11 +640,8 @@ export default {
   name: "ai-enhancer",
   aliases: ["/api/ai/aienhancer"],
   description: "Aienhancer (sumber: aienhancer.ai)",
-  category: "ai",
-  example: "/api/ai/ai-enhancer?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-enhancer",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

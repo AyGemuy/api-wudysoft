@@ -666,15 +666,12 @@ export default {
   name: "doronime-v1",
   aliases: [],
   description: "Doronime V1 (sumber: doronime.id)",
-  category: "anime",
-  example: "/api/anime/doronime/v1?action=home",
   required: ["action"],
   optional: ["query", "url"],
   options: {
     action: ["home", "anime_list", "search", "detail", "batch", "movie", "ost", "genre", "season", "schedule"],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/doronime/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

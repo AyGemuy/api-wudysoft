@@ -573,11 +573,8 @@ export default {
   name: "picify",
   aliases: [],
   description: "Picify (sumber: api.picify.net)",
-  category: "ai",
-  example: "/api/ai/picify",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/picify",
   async execute({ req, res, ...params }) {
     const api = new Picify();
     try {

@@ -231,11 +231,8 @@ export default {
   name: "youtube-v44",
   aliases: [],
   description: "Youtube V44 (sumber: tuberipper.com)",
-  category: "download",
-  example: "/api/download/youtube/v44",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v44",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

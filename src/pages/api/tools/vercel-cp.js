@@ -195,11 +195,8 @@ export default {
   name: "vercel-cp",
   aliases: [],
   description: "Endpoint Vercel Cp",
-  category: "tools",
-  example: "/api/tools/vercel-cp?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/tools/vercel-cp",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

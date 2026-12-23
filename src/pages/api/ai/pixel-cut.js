@@ -173,11 +173,9 @@ export default {
   name: "pixel-cut",
   aliases: ["/api/ai/pixelcut"],
   description: "Pixelcut (sumber: api2.pixelcut.app)",
-  category: "ai",
-  example: "/api/ai/pixel-cut?mode=test",
+  example: "?mode=test",
   required: ["mode"],
   methods: ["GET", "POST"],
-  path: "/api/ai/pixel-cut",
   async execute({ mode, req, res, ...params }) {
     if (!mode) {
       return res.status(400).json({

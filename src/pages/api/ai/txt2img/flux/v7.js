@@ -31,11 +31,8 @@ export default {
   name: "txt2img-flux-v7",
   aliases: [],
   description: "Txt2img Flux V7 (sumber: fast-flux-demo.replicate.workers.dev)",
-  category: "ai",
-  example: "/api/ai/txt2img/flux/v7?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/flux/v7",
   async execute({ prompt, req, res }) {
     if (!prompt) {
       return res.status(400).json({

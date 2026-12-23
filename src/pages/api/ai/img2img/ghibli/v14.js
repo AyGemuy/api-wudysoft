@@ -291,11 +291,8 @@ export default {
   name: "img2img-ghibli-v14",
   aliases: [],
   description: "Img2img Ghibli V14 (sumber: api.code12.cloud)",
-  category: "ai",
-  example: "/api/ai/img2img/ghibli/v14?imageUrl=https%3A%2F%2Fexample.com",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img2img/ghibli/v14",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

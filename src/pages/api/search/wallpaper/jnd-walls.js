@@ -150,14 +150,11 @@ class WallArtClient {
   }
 }
 export default {
-  name: "wallpaper-jndwalls",
+  name: "wallpaper-jnd-walls",
   aliases: ["/api/search/wallpaper/jndwalls"],
-  description: "Wallpaper Jndwalls (sumber: jndwalls.in)",
-  category: "search",
-  example: "/api/search/wallpaper/jnd-walls",
+  description: "Wallpaper Jnd Walls (sumber: jndwalls.in)",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/search/wallpaper/jnd-walls",
   async execute({ req, res, ...params }) {
     const api = new WallArtClient();
     try {

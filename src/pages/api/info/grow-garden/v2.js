@@ -140,11 +140,8 @@ export default {
   name: "grow-garden-v2",
   aliases: [],
   description: "Grow Garden V2 (sumber: gamersberg.com)",
-  category: "info",
-  example: "/api/info/grow-garden/v2",
   required: [],
   methods: ["GET"],
-  path: "/api/info/grow-garden/v2",
   async execute({ req, res }) {
     try {
       const checker = new GardenStockChecker();

@@ -255,14 +255,11 @@ class DescribePicture {
   }
 }
 export default {
-  name: "img2prompt-v11",
+  name: "img-2-prompt-v11",
   aliases: ["/api/ai/img2prompt/v11"],
-  description: "Img2prompt V11 (sumber: us-central1-describepicture.cloudfunctions.net)",
-  category: "ai",
-  example: "/api/ai/img-2-prompt/v11?imageUrl=https%3A%2F%2Fexample.com",
+  description: "Img 2 Prompt V11 (sumber: us-central1-describepicture.cloudfunctions.net)",
   required: ["imageUrl"],
   methods: ["GET", "POST"],
-  path: "/api/ai/img-2-prompt/v11",
   async execute({ req, res, ...params }) {
     if (!params.imageUrl) {
       return res.status(400).json({

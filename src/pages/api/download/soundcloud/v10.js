@@ -251,11 +251,8 @@ export default {
   name: "soundcloud-v10",
   aliases: [],
   description: "Soundcloud V10 (sumber: soundcloudme.com)",
-  category: "download",
-  example: "/api/download/soundcloud/v10",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v10",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

@@ -98,11 +98,8 @@ export default {
   name: "chatfai",
   aliases: [],
   description: "Chatfai (sumber: api.chatfai.com)",
-  category: "ai",
-  example: "/api/ai/chatfai",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/chatfai",
   async execute({ req, res }) {
     try {
       const { action = "chat", prompt, cid: characterId, timeout, query } = req.method === "GET" ? req.query : req.body;

@@ -575,11 +575,8 @@ export default {
   name: "chat-box",
   aliases: [],
   description: "Chat Box (sumber: chat-box.ai)",
-  category: "ai",
-  example: "/api/ai/chat-box",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/chat-box",
   async execute({ req, res }) {
     try {
       console.log(`[Handler] Menerima request HTTP ${req.method}...`);

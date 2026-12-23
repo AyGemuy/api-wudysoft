@@ -132,11 +132,8 @@ export default {
   name: "youtube-v38",
   aliases: [],
   description: "Youtube V38 (sumber: api5.apiapi.lat)",
-  category: "download",
-  example: "/api/download/youtube/v38",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v38",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

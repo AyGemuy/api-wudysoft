@@ -510,13 +510,10 @@ export default {
   name: "romantic-ai",
   aliases: ["/api/ai/romanticai"],
   description: "Romanticai (sumber: chat.romanticai.com)",
-  category: "ai",
-  example: "/api/ai/romantic-ai?action=chat",
   required: ["action"],
   optional: ["prompt", "messages", "traits", "query"],
   options: { action: ["chat", "image", "traits", "search", "category"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/romantic-ai",
   async execute({ action, req, res, ...params }) {
     const validActions = ["chat", "image", "traits", "search", "category"];
     if (!action) {

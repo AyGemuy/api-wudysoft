@@ -48,11 +48,8 @@ export default {
   name: "random",
   aliases: [],
   description: "Random (sumber: raw.githubusercontent.com)",
-  category: "sound",
-  example: "/api/sound/random",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/sound/random",
   async execute({ req, res, ...params }) {
     try {
       const api = new SoundNumber();

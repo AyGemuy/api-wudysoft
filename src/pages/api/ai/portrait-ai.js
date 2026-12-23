@@ -215,11 +215,9 @@ export default {
   name: "portrait-ai",
   aliases: ["/api/ai/portraitai"],
   description: "Portraitai (sumber: portraitplus.facefun.ai)",
-  category: "ai",
-  example: "/api/ai/portrait-ai?image=test",
+  example: "?image=test",
   required: ["image"],
   methods: ["GET", "POST"],
-  path: "/api/ai/portrait-ai",
   async execute({ req, res, ...params }) {
     if (!params.image) {
       return res.status(400).json({

@@ -124,11 +124,8 @@ export default {
   name: "audio-noise-reducer",
   aliases: [],
   description: "Audio Noise Reducer (sumber: apiv2.noise-reducer.com)",
-  category: "tools",
-  example: "/api/tools/audio/noise-reducer?audioUrl=https%3A%2F%2Fexample.com",
   required: ["audioUrl"],
   methods: ["GET", "POST"],
-  path: "/api/tools/audio/noise-reducer",
   async execute({ req, res, ...params }) {
     if (!params.audioUrl) {
       return res.status(400).json({

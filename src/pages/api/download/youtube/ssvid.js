@@ -163,11 +163,8 @@ export default {
   name: "youtube-ssvid",
   aliases: [],
   description: "Youtube Ssvid (sumber: ssvid.net)",
-  category: "download",
-  example: "/api/download/youtube/ssvid?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/ssvid",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

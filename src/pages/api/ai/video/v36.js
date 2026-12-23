@@ -1235,13 +1235,10 @@ export default {
   name: "video-v36",
   aliases: [],
   description: "Video V36 (sumber: sora2ai.io)",
-  category: "ai",
-  example: "/api/ai/video/v36?action=register",
   required: ["action"],
   optional: ["imageInput", "prompt", "taskId", "key"],
   options: { action: ["register", "credits", "check_session", "upload", "generate", "status", "list_key", "del_key"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v36",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

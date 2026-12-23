@@ -39,14 +39,12 @@ class EmailSender {
   }
 }
 export default {
-  name: "sendmail-v1",
+  name: "send-mail-v1",
   aliases: ["/api/tools/sendmail/v1"],
-  description: "Sendmail V1 (sumber: api.proxynova.com)",
-  category: "tools",
-  example: "/api/tools/send-mail/v1?to=test&subject=test&message=halo",
+  description: "Send Mail V1 (sumber: api.proxynova.com)",
+  example: "?to=test&subject=test&message=halo",
   required: ["to", "subject", "message"],
   methods: ["GET", "POST"],
-  path: "/api/tools/send-mail/v1",
   async execute({ req, res, ...params }) {
     const { to, from, subject, message } = params;
     if (!to || !subject || !message) {

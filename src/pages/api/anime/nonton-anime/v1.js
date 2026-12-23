@@ -954,15 +954,12 @@ export default {
   name: "nonton-anime-v1",
   aliases: [],
   description: "Nonton Anime V1 (sumber: s13.nontonanimeid.boats)",
-  category: "anime",
-  example: "/api/anime/nonton-anime/v1?action=home",
   required: ["action"],
   optional: ["query", "url", "postId", "post_id", "serverName", "server_name", "nume"],
   options: {
     action: ["home", "list", "search", "detail", "ongoing", "popular", "schedule", "genres", "stream", "iframe"],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/nonton-anime/v1",
   async execute({ action, req, res, ...params }) {
     const validActions = [
       "home",

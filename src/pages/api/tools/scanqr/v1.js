@@ -78,11 +78,8 @@ export default {
   name: "scanqr-v1",
   aliases: [],
   description: "Scanqr V1 (sumber: api.products.aspose.app)",
-  category: "tools",
-  example: "/api/tools/scanqr/v1",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/tools/scanqr/v1",
   async execute({ req, res }) {
     try {
       const { url } = req.method === "GET" ? req.query : req.body;

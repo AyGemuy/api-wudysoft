@@ -274,13 +274,10 @@ export default {
   name: "portrait-art",
   aliases: ["/api/ai/portraitart"],
   description: "Portraitart (sumber: api.portraitart.ai)",
-  category: "ai",
-  example: "/api/ai/portrait-art?action=portrait",
   required: ["action"],
   optional: ["prompt", "imageUrl"],
   options: { action: ["portrait", "enhance", "prompter"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/portrait-art",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

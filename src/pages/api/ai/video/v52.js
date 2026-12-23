@@ -455,13 +455,10 @@ export default {
   name: "video-v52",
   aliases: [],
   description: "Video V52 (sumber: flixgen.aritek.app)",
-  category: "ai",
-  example: "/api/ai/video/v52?action=template",
   required: ["action"],
   optional: ["prompt", "code"],
   options: { action: ["template", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v52",
   async execute({ action, req, res, ...params }) {
     const validActions = ["template", "generate"];
     if (!action) {

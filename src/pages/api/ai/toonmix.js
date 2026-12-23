@@ -148,11 +148,8 @@ export default {
   name: "toonmix",
   aliases: [],
   description: "Toonmix (sumber: googleapis.com)",
-  category: "ai",
-  example: "/api/ai/toonmix?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/toonmix",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

@@ -38,11 +38,8 @@ export default {
   name: "translate-v3",
   aliases: [],
   description: "Translate V3 (sumber: sysapi.wordvice.ai)",
-  category: "tools",
-  example: "/api/tools/translate/v3?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/tools/translate/v3",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

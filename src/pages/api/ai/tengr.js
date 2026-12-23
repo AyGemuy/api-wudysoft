@@ -536,11 +536,8 @@ export default {
   name: "tengr",
   aliases: [],
   description: "Tengr (sumber: qrinddnsirkseyzidrlv.supabase.co)",
-  category: "ai",
-  example: "/api/ai/tengr?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/tengr",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

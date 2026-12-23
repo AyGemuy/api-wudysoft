@@ -152,12 +152,9 @@ export default {
   name: "upscale-v6",
   aliases: [],
   description: "Upscale V6 (sumber: ai-api.avaide.com)",
-  category: "tools",
-  example: "/api/tools/upscale/v6?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   optional: ["scale", "provider"],
   methods: ["GET", "POST"],
-  path: "/api/tools/upscale/v6",
   async execute({ url, scale = 2, provider = 2, req, res }) {
     if (!url) {
       return res.status(400).json({

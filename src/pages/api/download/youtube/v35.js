@@ -81,11 +81,8 @@ export default {
   name: "youtube-v35",
   aliases: [],
   description: "Youtube V35 (sumber: ssyoutube.com)",
-  category: "download",
-  example: "/api/download/youtube/v35",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v35",
   async execute({ req, res }) {
     try {
       const { url, host } = req.method === "GET" ? req.query : req.body;

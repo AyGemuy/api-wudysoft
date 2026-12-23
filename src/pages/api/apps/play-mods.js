@@ -53,12 +53,9 @@ export default {
   name: "play-mods",
   aliases: ["/api/apps/playmods"],
   description: "Playmods (sumber: m.playmods.net)",
-  category: "apps",
-  example: "/api/apps/play-mods",
   required: [],
   optional: ["action", "query"],
   methods: ["GET", "POST"],
-  path: "/api/apps/play-mods",
   async execute({ action, query, req, res }) {
     const { method } = req;
 

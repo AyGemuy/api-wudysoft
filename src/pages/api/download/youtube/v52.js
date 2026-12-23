@@ -62,11 +62,8 @@ export default {
   name: "youtube-v52",
   aliases: [],
   description: "Youtube V52 (sumber: bloggerpemula.pythonanywhere.com)",
-  category: "download",
-  example: "/api/download/youtube/v52",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/youtube/v52",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

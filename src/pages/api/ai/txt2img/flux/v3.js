@@ -31,12 +31,9 @@ export default {
   name: "txt2img-flux-v3",
   aliases: [],
   description: "Txt2img Flux V3 (sumber: api.freeflux.ai)",
-  category: "ai",
-  example: "/api/ai/txt2img/flux/v3",
   required: [],
   optional: ["prompt", "model", "size", "style", "color", "lighting"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt2img/flux/v3",
   async execute({ prompt, model = 1, size = 1, style = 1, color = 1, lighting = 1, req, res }) {
     const errors = [];
     if (!prompt?.trim()) errors.push("Prompt tidak boleh kosong.");

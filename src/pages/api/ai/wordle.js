@@ -32,12 +32,9 @@ export default {
   name: "wordle",
   aliases: [],
   description: "Wordle (sumber: wewordle.org)",
-  category: "ai",
-  example: "/api/ai/wordle?prompt=halo",
   required: ["prompt"],
   optional: ["assistant"],
   methods: ["GET", "POST"],
-  path: "/api/ai/wordle",
   async execute({ prompt, assistant = "Kamu adalah asisten AI yang siap membantu segala hal!", req, res }) {
     if (!prompt) {
       return res.status(400).json({

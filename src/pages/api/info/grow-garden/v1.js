@@ -133,11 +133,8 @@ export default {
   name: "grow-garden-v1",
   aliases: [],
   description: "Endpoint Grow Garden V1",
-  category: "info",
-  example: "/api/info/grow-garden/v1",
   required: [],
   methods: ["GET"],
-  path: "/api/info/grow-garden/v1",
   async execute({ req, res }) {
     try {
       const client = new WebSocketClient();

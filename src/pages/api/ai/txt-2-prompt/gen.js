@@ -1,13 +1,10 @@
 export default {
-  name: "txt2prompt-gen",
+  name: "txt-2-prompt-gen",
   aliases: ["/api/ai/txt2prompt/gen"],
-  description: "Txt2prompt Gen (sumber: zaiwen.xueban.org.cn)",
-  category: "ai",
-  example: "/api/ai/txt-2-prompt/gen",
+  description: "Txt 2 Prompt Gen (sumber: zaiwen.xueban.org.cn)",
   required: [],
   optional: ["message", "assistantMessage"],
   methods: ["GET", "POST"],
-  path: "/api/ai/txt-2-prompt/gen",
   async execute({ message = "Hai", assistantMessage = "Hi there!", req, res }) {
     const payload = {
       message: [

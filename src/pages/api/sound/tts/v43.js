@@ -125,13 +125,10 @@ export default {
   name: "tts-v43",
   aliases: ["/api/misc/tts/v43"],
   description: "Tts V43 (sumber: topsuperapps.com)",
-  category: "sound",
-  example: "/api/sound/tts/v43?action=voice_list",
   required: ["action"],
   optional: ["text"],
   options: { action: ["voice_list", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v43",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

@@ -72,11 +72,9 @@ export default {
   name: "obfuscate-php-v2",
   aliases: [],
   description: "Obfuscate Php V2 (sumber: php-minify.com)",
-  category: "tools",
-  example: "/api/tools/obfuscate/php/v2?code=test",
+  example: "?code=test",
   required: ["code"],
   methods: ["GET", "POST"],
-  path: "/api/tools/obfuscate/php/v2",
   async execute({ req, res, ...params }) {
     if (!params.code) {
       return res.status(400).json({

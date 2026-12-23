@@ -27,11 +27,8 @@ export default {
   name: "tts-v18",
   aliases: ["/api/misc/tts/v18"],
   description: "Tts V18 (sumber: seomagnifier.com)",
-  category: "sound",
-  example: "/api/sound/tts/v18?text=halo",
   required: ["text"],
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v18",
   async execute({ req, res, ...params }) {
     if (!params.text) {
       return res.status(400).json({

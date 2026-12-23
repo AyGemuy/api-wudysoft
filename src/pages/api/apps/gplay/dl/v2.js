@@ -134,11 +134,8 @@ export default {
   name: "gplay-dl-v2",
   aliases: [],
   description: "Gplay Dl V2 (sumber: sniff.xhyrom.dev)",
-  category: "apps",
-  example: "/api/apps/gplay/dl/v2?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/apps/gplay/dl/v2",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

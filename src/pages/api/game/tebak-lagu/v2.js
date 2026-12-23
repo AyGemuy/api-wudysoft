@@ -90,11 +90,8 @@ export default {
   name: "tebak-lagu-v2",
   aliases: [],
   description: "Tebak Lagu V2 (sumber: api.teknorum.my.id)",
-  category: "game",
-  example: "/api/game/tebak-lagu/v2",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/tebak-lagu/v2",
   async execute({ req, res, ...params }) {
     const api = new LaguQuiz();
     try {

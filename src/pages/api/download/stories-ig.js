@@ -107,11 +107,8 @@ export default {
   name: "stories-ig",
   aliases: ["/api/download/storiesig"],
   description: "Storiesig (sumber: storiesig.info)",
-  category: "download",
-  example: "/api/download/stories-ig?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/stories-ig",
   async execute({ req, res, ...params }) {
     if (!params.url) {
       return res.status(400).json({

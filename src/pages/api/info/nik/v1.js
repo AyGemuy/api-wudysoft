@@ -222,11 +222,9 @@ export default {
   name: "nik-v1",
   aliases: [],
   description: "Nik V1 (sumber: emsifa.com)",
-  category: "info",
-  example: "/api/info/nik/v1?nik=test",
+  example: "?nik=test",
   required: ["nik"],
   methods: ["GET", "POST"],
-  path: "/api/info/nik/v1",
   async execute({ req, res, ...params }) {
     if (!params.nik) {
       return res.status(400).json({

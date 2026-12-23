@@ -193,13 +193,10 @@ export default {
   name: "paste-v6",
   aliases: [],
   description: "Paste V6 (sumber: klipit.in)",
-  category: "tools",
-  example: "/api/tools/paste/v6?action=create",
   required: ["action"],
   optional: ["content", "id"],
   options: { action: ["create", "raw"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/paste/v6",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

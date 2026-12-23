@@ -53,11 +53,8 @@ export default {
   name: "snippet-v5",
   aliases: [],
   description: "Endpoint Snippet V5",
-  category: "maker",
-  example: "/api/maker/snippet/v5",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/maker/snippet/v5",
   async execute({ req, res, ...params }) {
     const htmlToImg = new HtmlToImg();
     try {

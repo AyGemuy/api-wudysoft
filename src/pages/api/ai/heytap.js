@@ -215,11 +215,8 @@ export default {
   name: "heytap",
   aliases: [],
   description: "Heytap (sumber: browser-ai-id.heytapmobile.com)",
-  category: "ai",
-  example: "/api/ai/heytap?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/heytap",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

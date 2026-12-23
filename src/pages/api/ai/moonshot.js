@@ -7,12 +7,9 @@ export default {
   name: "moonshot",
   aliases: [],
   description: "Moonshot (sumber: api.moonshot.cn)",
-  category: "ai",
-  example: "/api/ai/moonshot?prompt=halo",
   required: ["prompt"],
   optional: ["model", "system"],
   methods: ["GET", "POST"],
-  path: "/api/ai/moonshot",
   async execute({ prompt, model = "moonshot-v1-8k", system, req, res }) {
     const url = "https://api.moonshot.cn/v1/chat/completions";
     if (!prompt) {

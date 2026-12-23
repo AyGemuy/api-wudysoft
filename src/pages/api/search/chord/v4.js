@@ -95,8 +95,6 @@ export default {
   name: "chord-v4",
   aliases: [],
   description: "Chord V4 (sumber: api.chordmaxapp.com)",
-  category: "search",
-  example: "/api/search/chord/v4?action=latest",
   required: ["action"],
   optional: ["query", "id"],
   options: {
@@ -113,7 +111,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/search/chord/v4",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

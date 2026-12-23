@@ -309,13 +309,10 @@ export default {
   name: "video-v42",
   aliases: [],
   description: "Video V42 (sumber: nanobananas.ai)",
-  category: "ai",
-  example: "/api/ai/video/v42?action=generate",
   required: ["action"],
   optional: ["prompt", "task_id", "session"],
   options: { action: ["generate", "status"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/video/v42",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

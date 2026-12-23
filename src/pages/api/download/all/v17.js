@@ -97,11 +97,8 @@ export default {
   name: "all-v17",
   aliases: [],
   description: "All V17 (sumber: allinonedownloader.com)",
-  category: "download",
-  example: "/api/download/all/v17",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/all/v17",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

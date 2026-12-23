@@ -270,15 +270,13 @@ export default {
   name: "animeai",
   aliases: ["/api/ai/adtirex","/api/ai/aianimemaker","/api/ai/anime_maker","/api/ai/animeai"],
   description: "Anime AI Art Generator (sumber: ai-anime-maker-api-production.app-info-d11.workers.dev)",
-  category: "ai",
-  example: "/api/ai/ai-anime-maker?action=generate&url=https://example.com/foto.jpg&style=ghibli",
+  example: "?action=generate&url=https://example.com/foto.jpg&style=ghibli",
   required: ["action"],
   options: {
     action: ["generate", "styles"],
     style: Object.keys(STYLES),
   },
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-anime-maker",
   async execute({ action, req, res, ...params }) {
     const valid = ["generate", "styles"];
     if (!action) {

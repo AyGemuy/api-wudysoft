@@ -165,11 +165,9 @@ export default {
   name: "transcribe-v9",
   aliases: [],
   description: "Transcribe V9 (sumber: pgxqjqkmvprwhsuuolda.supabase.co)",
-  category: "tools",
-  example: "/api/tools/transcribe/v9?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcribe/v9",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

@@ -862,8 +862,6 @@ export default {
   name: "missav",
   aliases: [],
   description: "Missav (sumber: missav.ws)",
-  category: "nsfw",
-  example: "/api/nsfw/missav?action=home",
   required: ["action"],
   optional: ["dvd_id", "dvdId", "recomm_id", "recommId", "user_id", "userId"],
   options: {
@@ -886,7 +884,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/nsfw/missav",
   async execute({ action, req, res, ...params }) {
     const normalizedParams = {
       ...params,

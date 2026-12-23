@@ -92,11 +92,8 @@ export default {
   name: "group-tg-v2",
   aliases: [],
   description: "Group Tg V2 (sumber: teleteg.com)",
-  category: "search",
-  example: "/api/search/group-tg/v2?query=halo",
   required: ["query"],
   methods: ["GET", "POST"],
-  path: "/api/search/group-tg/v2",
   async execute({ req, res, ...params }) {
     if (!params.query) {
       return res.status(400).json({

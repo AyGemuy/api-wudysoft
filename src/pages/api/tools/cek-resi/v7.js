@@ -76,13 +76,10 @@ export default {
   name: "cek-resi-v7",
   aliases: [],
   description: "Cek Resi V7 (sumber: lacakpaket.id)",
-  category: "tools",
-  example: "/api/tools/cek-resi/v7",
   required: [],
   optional: ["action", "resi", "expedisi"],
   options: { action: ["check", "list"] },
   methods: ["GET", "POST"],
-  path: "/api/tools/cek-resi/v7",
   async execute({ action, req, res, ...params }) {
     const api = new LacakPaket();
     try {

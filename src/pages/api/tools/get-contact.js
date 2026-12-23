@@ -401,11 +401,9 @@ export default {
   name: "get-contact",
   aliases: [],
   description: "Get Contact (sumber: shannz.zone.id)",
-  category: "tools",
-  example: "/api/tools/get-contact?number=test",
+  example: "?number=test",
   required: ["number"],
   methods: ["GET", "POST"],
-  path: "/api/tools/get-contact",
   async execute({ req, res, ...params }) {
     if (!params.number) {
       return res.status(400).json({

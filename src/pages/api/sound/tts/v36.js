@@ -229,13 +229,10 @@ export default {
   name: "tts-v36",
   aliases: ["/api/misc/tts/v36"],
   description: "Tts V36 (sumber: voicertool.com)",
-  category: "sound",
-  example: "/api/sound/tts/v36?action=voice_list",
   required: ["action"],
   optional: ["text", "includeMetadata"],
   options: { action: ["voice_list", "generate"] },
   methods: ["GET", "POST"],
-  path: "/api/sound/tts/v36",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

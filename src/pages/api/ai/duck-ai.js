@@ -1437,11 +1437,8 @@ export default {
   name: "duck-ai",
   aliases: [],
   description: "Duck Ai (sumber: duck.ai)",
-  category: "ai",
-  example: "/api/ai/duck-ai?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/duck-ai",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

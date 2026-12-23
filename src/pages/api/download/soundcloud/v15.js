@@ -160,11 +160,8 @@ export default {
   name: "soundcloud-v15",
   aliases: [],
   description: "Soundcloud V15 (sumber: soundloadmate.com)",
-  category: "download",
-  example: "/api/download/soundcloud/v15",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/download/soundcloud/v15",
   async execute({ req, res }) {
     try {
       const params = req.method === "GET" ? req.query : req.body;

@@ -94,11 +94,8 @@ export default {
   name: "anisa",
   aliases: [],
   description: "Anisa (sumber: ai-studio.anisaofc.my.id)",
-  category: "ai",
-  example: "/api/ai/anisa?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/anisa",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

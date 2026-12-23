@@ -178,11 +178,8 @@ export default {
   name: "replicate",
   aliases: [],
   description: "Replicate (sumber: api.replicate.com)",
-  category: "ai",
-  example: "/api/ai/replicate?prompt=halo",
   required: ["prompt"],
   methods: ["GET", "POST"],
-  path: "/api/ai/replicate",
   async execute({ req, res, ...params }) {
     if (!params.prompt) {
       return res.status(400).json({

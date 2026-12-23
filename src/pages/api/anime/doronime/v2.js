@@ -927,12 +927,9 @@ export default {
   name: "doronime-v2",
   aliases: [],
   description: "Doronime V2 (sumber: doroni.me)",
-  category: "anime",
-  example: "/api/anime/doronime/v2?action=home",
   required: ["action"],
   options: { action: ["home", "search", "detail", "download"] },
   methods: ["GET", "POST"],
-  path: "/api/anime/doronime/v2",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "search", "detail", "download"];
     if (!action) {

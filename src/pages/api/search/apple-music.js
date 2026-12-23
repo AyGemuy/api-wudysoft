@@ -63,11 +63,8 @@ export default {
   name: "apple-music",
   aliases: [],
   description: "Apple Music (sumber: music.apple.com)",
-  category: "search",
-  example: "/api/search/apple-music",
   required: [],
   methods: ["GET"],
-  path: "/api/search/apple-music",
   async execute({ req, res }) {
     try {
       const { action, query, url } = req.query;

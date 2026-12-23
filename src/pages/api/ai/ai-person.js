@@ -72,12 +72,9 @@ export default {
   name: "ai-person",
   aliases: ["/api/ai/aiperson"],
   description: "Aiperson (sumber: animepersonalities.com)",
-  category: "ai",
-  example: "/api/ai/ai-person?userMessage=halo",
   required: ["userMessage"],
   optional: ["systemMessage", "assistantMessage", "characterId"],
   methods: ["GET", "POST"],
-  path: "/api/ai/ai-person",
   async execute({
     system: systemMessage,
     assistant: assistantMessage,

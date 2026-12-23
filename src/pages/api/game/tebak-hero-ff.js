@@ -101,11 +101,8 @@ export default {
   name: "tebak-hero-ff",
   aliases: [],
   description: "Tebak Hero Ff (sumber: liquipedia.net)",
-  category: "game",
-  example: "/api/game/tebak-hero-ff",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/game/tebak-hero-ff",
   async execute({ req, res }) {
     const api = new HeroQuiz();
     try {

@@ -85,12 +85,9 @@ export default {
   name: "ttp-v1",
   aliases: [],
   description: "Ttp V1 (sumber: picturetopeople.org)",
-  category: "maker",
-  example: "/api/maker/ttp/v1?text=halo",
   required: ["text"],
   optional: ["type"],
   methods: ["GET", "POST"],
-  path: "/api/maker/ttp/v1",
   async execute({ text, type = "1", req, res }) {
     if (!text) {
       return res.status(400).json({

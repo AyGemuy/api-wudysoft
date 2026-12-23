@@ -46,11 +46,8 @@ export default {
   name: "instagram-v16",
   aliases: [],
   description: "Instagram V16 (sumber: savevideo.me)",
-  category: "download",
-  example: "/api/download/instagram/v16?url=https%3A%2F%2Fexample.com",
   required: ["url"],
   methods: ["GET", "POST"],
-  path: "/api/download/instagram/v16",
   async execute({ url, req, res }) {
     if (!url)
       return res.status(400).json({

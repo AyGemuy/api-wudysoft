@@ -82,11 +82,8 @@ export default {
   name: "bbc",
   aliases: [],
   description: "Bbc (sumber: bbc.com)",
-  category: "news",
-  example: "/api/news/bbc",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/news/bbc",
   async execute({ req, res, ...params }) {
     const scraper = new BBCIndonesia();
     try {

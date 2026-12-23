@@ -339,13 +339,10 @@ export default {
   name: "crush-chat",
   aliases: ["/api/ai/crushchat"],
   description: "Crushchat (sumber: crushchat.app)",
-  category: "ai",
-  example: "/api/ai/crush-chat?action=search",
   required: ["action"],
   optional: ["query", "prompt"],
   options: { action: ["search", "chat", "image"] },
   methods: ["GET", "POST"],
-  path: "/api/ai/crush-chat",
   async execute({ action, req, res, ...params }) {
     if (!action) {
       return res.status(400).json({

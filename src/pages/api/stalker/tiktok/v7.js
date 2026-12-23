@@ -169,11 +169,9 @@ export default {
   name: "tiktok-v7",
   aliases: [],
   description: "Tiktok V7 (sumber: tiktok.com)",
-  category: "stalker",
-  example: "/api/stalker/tiktok/v7?username=Wudysoft",
+  example: "?username=Wudysoft",
   required: ["username"],
   methods: ["GET", "POST"],
-  path: "/api/stalker/tiktok/v7",
   async execute({ req, res, ...params }) {
     if (!params.username) {
       return res.status(400).json({

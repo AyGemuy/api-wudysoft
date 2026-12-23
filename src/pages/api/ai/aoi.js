@@ -183,11 +183,8 @@ export default {
   name: "aoi",
   aliases: [],
   description: "Aoi (sumber: api.aoiapp.jp)",
-  category: "ai",
-  example: "/api/ai/aoi",
   required: [],
   methods: ["GET", "POST"],
-  path: "/api/ai/aoi",
   async execute({ req, res, ...params }) {
     const api = new AoiClient();
     try {

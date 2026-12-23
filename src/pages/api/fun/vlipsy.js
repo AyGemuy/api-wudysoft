@@ -347,13 +347,10 @@ export default {
   name: "vlipsy",
   aliases: [],
   description: "Vlipsy (sumber: vlipsy.com)",
-  category: "fun",
-  example: "/api/fun/vlipsy?action=home",
   required: ["action"],
   optional: ["query", "url", "slug"],
   options: { action: ["home", "categories", "category", "search", "detail"] },
   methods: ["GET", "POST"],
-  path: "/api/fun/vlipsy",
   async execute({ action, req, res, ...params }) {
     const validActions = ["home", "category", "categories", "search", "detail"];
     if (!action) {

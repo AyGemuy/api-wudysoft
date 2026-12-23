@@ -315,8 +315,6 @@ export default {
   name: "drama-shorts",
   aliases: ["/api/film/dramashorts"],
   description: "Dramashorts (sumber: api.dramashorts.io)",
-  category: "film",
-  example: "/api/film/drama-shorts?action=auth",
   required: ["action"],
   optional: ["query", "movie_id", "episode_id"],
   options: {
@@ -339,7 +337,6 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/film/drama-shorts",
   async execute({ action, req, res, ...params }) {
     const availableActions = [
       "auth",

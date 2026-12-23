@@ -49,11 +49,9 @@ export default {
   name: "mahasiswa-v2",
   aliases: [],
   description: "Mahasiswa V2 (sumber: api.twinstation.xyz)",
-  category: "search",
-  example: "/api/search/mahasiswa/v2?nama=test",
+  example: "?nama=test",
   required: ["nama"],
   methods: ["GET", "POST"],
-  path: "/api/search/mahasiswa/v2",
   async execute({ req, res, ...params }) {
     if (!params.nama) {
       return res.status(400).json({

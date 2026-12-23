@@ -260,11 +260,9 @@ export default {
   name: "transcribe-v4",
   aliases: [],
   description: "Transcribe V4 (sumber: bgcrcrsosqswpseimvvx.supabase.co)",
-  category: "tools",
-  example: "/api/tools/transcribe/v4?input=test",
+  example: "?input=test",
   required: ["input"],
   methods: ["GET", "POST"],
-  path: "/api/tools/transcribe/v4",
   async execute({ req, res, ...params }) {
     if (!params.input) {
       return res.status(400).json({

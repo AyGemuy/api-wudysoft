@@ -150,13 +150,10 @@ export default {
   name: "v26",
   aliases: [],
   description: "V26 (sumber: x-box.in)",
-  category: "mails",
-  example: "/api/mails/v26?action=create",
   required: ["action"],
   optional: ["state"],
   options: { action: ["create", "message"] },
   methods: ["GET", "POST"],
-  path: "/api/mails/v26",
   async execute({ action, req, res, ...params }) {
     const validActions = ["create", "message"];
     if (!action) {

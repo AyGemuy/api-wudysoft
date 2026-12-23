@@ -120,12 +120,9 @@ export default {
   name: "ocr-v3",
   aliases: [],
   description: "Ocr V3 (sumber: newocr.com)",
-  category: "tools",
-  example: "/api/tools/ocr/v3",
   required: [],
   optional: ["image", "contentType", "filename"],
   methods: ["GET", "POST"],
-  path: "/api/tools/ocr/v3",
   async execute({ req, res, ...params }) {
     !params.image &&
       res.status(400).json({
