@@ -79,3 +79,20 @@ export default {
 - **Verifikasi matematika**: `GET /api/auth/captcha` → `{ q, token }`. Token HMAC (`JWT_SECRET`), kedaluwarsa 5 menit, sekali pakai. Wajib pada login, daftar, akses tamu (field `captchaToken`, `captchaAnswer`) dan lupa password. `POST /api/auth` (token API) tidak memakainya.
 - **Profil**: username unik (ganti tiap 14 hari), headline, lokasi, website, kata ganti, tanggal lahir, tautan (maks 6), banner, warna aksen, dan privasi. Profil publik: `/user/<username>` dan `GET /api/user/<username>`. Kolom ditambah lewat migrasi DB v2 (`wd_users`).
 - **Halaman wajib login**: daftar `PROTECTED` di `src/middleware.js` (+ guard `requireAuth` di `src/lib/guard.js`). Tulis ke posts/comments/code-share butuh sesi; nama penulis diambil dari sesi, bukan dari body.
+
+## Wink HD & Zawa HD
+
+Klien ada di `src/lib/meitu/` (diambil dari proyek `wink-hd` dan `zawa-hd`, lisensi MIT). Input `url` atau `image`
+(base64 / data URI), GET atau POST. Gunakan POST untuk base64.
+
+| Endpoint | Contoh |
+| --- | --- |
+| Foto/video HD | `/api/tools/wink-hd?url=...&level=2` |
+| Fitur khusus | `/api/tools/wink-hd?url=...&feature=super-res&gear=4k` |
+| Daftar fitur | `/api/tools/wink-hd?action=features` |
+| HD foto | `/api/tools/zawa-hd?url=...&gear=uhd` |
+| Perbesar ukuran | `/api/tools/zawa-hd?url=...&action=resize&scale=4` |
+| Cek status | `/api/tools/{wink,zawa}-hd?action=status&task_id=...` |
+
+Bila belum selesai, respons berisi `status: "processing"` dan `check`. `wait` (0–50 detik) mengatur lama menunggu;
+video di Wink default-nya langsung mengembalikan `task_id`. Batas: foto 15 MB, video 60 MB.
