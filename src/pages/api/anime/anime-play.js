@@ -424,7 +424,7 @@ class AnimePlay {
 
 export default {
   name: "anime-play",
-  aliases: ["/api/anime/animeplay", "anime_play", "animeplay_id"],
+  aliases: ["/api/anime/anime-play", "anime_play", "animeplay_id"],
   description: "AnimePlay Sub Indo Scraper & MP4 Stream API (sumber: anime-play.com)",
   example: "?action=search&q=frieren", // opsional: menimpa contoh otomatis
   required: ["action"],

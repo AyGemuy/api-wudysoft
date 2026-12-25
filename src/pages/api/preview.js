@@ -1,3 +1,4 @@
+import * as themes from "@/lib/themes";
 import * as oa from "@/lib/openapi";
 import * as site from "@/config/site";
 
@@ -64,7 +65,7 @@ function summarize(pathname, data, status) {
   return null;
 }
 
-export default {
+const route = {
   name: "preview",
   aliases: [],
   description: "Pratinjau tautan (metadata halaman)",
@@ -116,7 +117,7 @@ export default {
 
     title = clip(title, 90);
     desc = clip(desc, 200);
-    const img = `${site.SITE_URL}/api/og?${new URLSearchParams({ title, desc, label, meta: pathname, cmd: pathname, seed: pathname, chips: "REST API,JSON,Playground,Docs" })}`;
+    const img = `${site.SITE_URL}/api/og?${new URLSearchParams({ title, desc, label, meta: pathname, cmd: pathname, seed: pathname, chips: "REST API,JSON,Playground,Docs", theme: themes.DEFAULT_CONFIG.theme })}`;
     const full = `${title} · ${site.APP_NAME}`;
     const url = `${site.SITE_URL}${target}`;
 
@@ -135,3 +136,5 @@ export default {
 </head><body><h1>${esc(title)}</h1><p>${esc(desc)}</p></body></html>`);
   },
 };
+
+export { route as default };

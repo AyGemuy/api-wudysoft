@@ -17,19 +17,15 @@ const VERSION_URL = "https://version.common.redflamenco.com/live/ver.php";
 const REGISTER_HOST = "https://loginbp.ggblueshark.com";
 const UNITY_UA = "Dalvik/2.1.0 (Linux; U; Android 13; A063 Build/TKQ1.221220.001)";
 
-// server_url dari pengguna hanya boleh ke domain server game (cegah SSRF).
-const GAME_DOMAINS = [
-  "ggblueshark.com",
-  "ggpolarbear.com",
-  "ggwhitehawk.com",
-  "freefiremobile.com",
-  "freefireind.in",
-  "ppmainecoonghj.com",
+const CLUSTERS = [
+  { cluster: "IND", host: "https://clientbp.freefireind.in" },
+  { cluster: "IND", host: "https://client.ind.freefiremobile.com" },
+  { cluster: "EUROPE", host: "https://clientbp.ppmainecoonghj.com" },
+  { cluster: "US", host: "https://client.us.freefiremobile.com" },
 ];
-const SESSION_TTL = 60 * 60 * 1000;
 
 const OB55_DEVICE_BLOB =
-  "1a13323032352d31312d32362030313a35313a3238220966726565206669726528013a07312e3133322e314232416e64726f6964204f532039202f204150492d3238202850492f72656c2e636a772e32303232303531382e313134313333294a0848616e6468656c64520c4d544e2f537061636574656c5a045749464960800a68d00572033234307a2d7838362d3634205353453320535345342e3120535345342e32204156582041565832207c2032343030207c20348001e61e8a010f416472656e6f2028544d292036343092010d4f70656e474c20455320332e329a012b476f6f676c657c36323566373136662d393161372d343935622d396631362d303866653964336336353333a2010e3137362e32382e3133392e313835aa01026172b201203433303632343537393364653836646134323561353263616164663231656564ba010134c2010848616e6468656c64ca010d4f6e65506c7573204135303130ea014063363961653230386661643732373338623637346232383437623530613361316466613235643161313966616537343566633736616334613065343134633934f00101ca020c4d544e2f537061636574656cd2020457494649ca03203161633462383065636630343738613434323033626638666163363132306635e003b5ee02e8039a8002f003af13f80384078004a78f028804b5ee029004a78f029804b5ee02b00404c80401d2043d2f646174612f6170702f636f6d2e6474732e667265656669726574682d66705843537068495636644b43376a4c2d574f7952413d3d2f6c69622f61726de00401ea045f65363261623933353464386662356662303831646233386163626333343934317c2f646174612f6170702f636f6d2e6474732e667265656669726574682d66705843537068495636644b43376a4c2d574f7952413d3d2f626173652e61706bf00406f804018a050233329a050a32303139313139303236a80503b205094f70656e474c455332b805ff01c00504e005be7eea05093372645f7061727479f205704b717348543857393347646347335a6f7a454e6646775648746d377171316552554e6149444e67526f626f7a4942744c4f695943633459367a767670634943787a514632734f453463627974774c7334785a62526e70524d706d5752514b6d654f35766373386e51594268777148374bf805e7e4068806019006019a060134a2060134b2062213521146500e590349510e460900115843395f005b510f685b560a6107576d0f0366";
+  "1a13323032352d31312d32362030313a35313a3238220966726565206669726528013a07312e3133322e314232416e64726f6964204f532039202f204150492d3238202850492f72656c2e636a772e32303232303531382e313134313333294a0848616e6468656c64520c4d544e2f537061636574656c5a045749464960800a68d00572033234307a2d7838362d3634205353453320535345342e3120535345342e32204156582041565832207c2032343030207c20348001e61e8a010f416472656e6f2028544d292036343092010d4f70656e474c20455320332e329a012b476f6f676c657c36323566373136662d393161372d343935622d396631362d303866653964336336353333a2010e3137362e32382e3133392e313835aa01026172b201203433303632343537393364653836646134323561353263616164663231656564ba010134c2010848616e6468656c64ca010d4f6e65506c7573204135303130ea014063363961653230386661643732373338623637346232383437623530613361316466613235643161313966616537343566633736616334613065343134633934f00101ca020c4d544e2f537061636574656cd2020457494649ca03203161633462383065636630343738613434323033626638666163363132306635e003b5ee02e8039a8002f003af13f80384078004a78f028804b5ee029004a78f029804b5ee02b00404c80401d2043d2f646174612f6170702f636f6d2e6474732e667265656669726574682d66705843537068495636644b43376a4c2d574f7952413d3d2f6c69622f61726de00401ea045f65363261623933353464386662356662303831646233333861636233333439317c2f646174612f6170702f636f6d2e6474732e667265656669726574682d66705843537068495636644b43376a4c2d574f7952413d3d2f626173652e61706bf00406f804018a050233329a050a32303139313139303236a80503b205094f70656e474c455332b805ff01c00504e005be7eea05093372645f7061727479f205704b717348543857393347646347335a6f7a454e6646775648746d377171316552554e6149444e67526f626f7a4942744c4f695943633459367a767670634943787a514632734f453463627974774c7334785a62526e70524d706d5752514b6d654f35766373386e51594268777148374bf805e7e4068806019006019a060134a2060134b2062213521146500e590349510e460900115843395f005b510f685b560a6107576d0f0366";
 
 const sessionCache = new Map();
 
@@ -223,14 +219,6 @@ class FreeFire {
     return buf.toString("hex");
   }
 
-  _pretty(fields) {
-    const out = {};
-    for (const [k, vals] of Object.entries(fields)) {
-      out[k] = vals.map((v) => (Buffer.isBuffer(v) ? this._toTree(v) : v));
-    }
-    return out;
-  }
-
   _sub(fields, key) {
     const val = this._firstBuffer(fields, key);
     return val ? this._decodeAt(val, 0) || {} : {};
@@ -272,6 +260,12 @@ class FreeFire {
     const out = Buffer.alloc(source.length);
     for (let i = 0; i < source.length; i++) out[i] = source[i] ^ stream[i % stream.length];
     return out;
+  }
+
+  _clusterOf(session) {
+    const host = String(session?.serverUrl || "").replace(/\/+$/, "").toLowerCase();
+    const match = CLUSTERS.find((entry) => entry.host === host);
+    return match?.cluster || session?.lockRegion || "UNKNOWN";
   }
 
   async _grantToken(uid, password) {
@@ -465,7 +459,7 @@ class FreeFire {
     return this._encode(entries);
   }
 
-  async _registerGame(guest, nickname, region = "IND", options = {}) {
+  async _registerGameRaw(guest, nickname, region = "IND", options = {}) {
     const token = guest.accessToken ? guest : await this._grantToken(guest.uid, guest.password);
     const regionCode = String(region || "IND").toUpperCase();
     const host = (options.host || REGISTER_HOST).replace(/\/+$/, "");
@@ -497,64 +491,61 @@ class FreeFire {
       message: res.status === 200 ? "" : text,
       nickname: name,
       region: regionCode,
+      ip,
     };
   }
 
-  _checkServerUrl(value) {
-    let url;
+  _parseEnvSessions() {
+    const raw = process.env.FF_SESSIONS;
+    if (!raw) return [];
     try {
-      url = new URL(String(value));
-    } catch {
-      throw new Error("Parameter 'server_url' tidak valid.");
-    }
-    const ok =
-      url.protocol === "https:" &&
-      !url.port &&
-      GAME_DOMAINS.some((d) => url.hostname === d || url.hostname.endsWith(`.${d}`));
-    if (!ok) throw new Error("Parameter 'server_url' harus https ke domain server Free Fire.");
-    return url.origin;
-  }
-
-  _cacheGet(key) {
-    const hit = sessionCache.get(key);
-    if (hit && Date.now() - hit.at < SESSION_TTL) return hit.session;
-    sessionCache.delete(key);
-    return null;
-  }
-
-  _cacheSet(key, session) {
-    sessionCache.set(key, { session, at: Date.now() });
-    return session;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {}
+    return raw
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .map((pair) => {
+        const [uid, password] = pair.split(":");
+        return uid && password ? { uid, password } : null;
+      })
+      .filter(Boolean);
   }
 
   async _ensureSession({ uid = "", password = "", token = "", server_url = "", region = "IND" } = {}) {
     if (token && server_url) {
-      return { token, serverUrl: this._checkServerUrl(server_url) };
+      return { token, serverUrl: server_url };
     }
     if (uid && password) {
-      // password ikut jadi kunci, agar sesi tidak terpakai oleh password yang salah
-      const hash = crypto.createHash("sha256").update(String(password).trim()).digest("hex");
-      const key = `${uid}:${region}:${hash}`;
-      const cached = this._cacheGet(key);
-      if (cached) return cached;
+      const key = `${uid}:${region}`;
+      if (sessionCache.has(key)) return sessionCache.get(key);
       const t = await this._grantToken(String(uid).trim(), String(password).trim());
-      return this._cacheSet(key, await this._majorLogin(t));
+      const sess = await this._majorLogin(t);
+      sessionCache.set(key, sess);
+      return sess;
+    }
+
+    const envCreds = this._parseEnvSessions();
+    if (envCreds.length > 0) {
+      return this._ensureSession({ ...envCreds[0], region });
     }
 
     const regKey = `guest:${String(region || "IND").toUpperCase()}`;
-    const cached = this._cacheGet(regKey);
-    if (cached) return cached;
+    if (sessionCache.has(regKey)) return sessionCache.get(regKey);
 
     console.log(`[FreeFire] Membuat & login akun guest (${regKey})...`);
     const guest = await this._registerGuestRaw();
     const t = await this._grantToken(guest.uid, guest.password);
     const fullGuest = { ...guest, ...t };
     const nickname = `Player${Math.floor(Math.random() * 900000 + 100000)}`;
-    const reg = await this._registerGame(fullGuest, nickname, region);
+    const reg = await this._registerGameRaw(fullGuest, nickname, region);
     if (!reg.success) {
       throw new Error(`game registration rejected: HTTP ${reg.status} ${reg.message}`);
     }
-    return this._cacheSet(regKey, await this._majorLogin(t));
+    const sess = await this._majorLogin(t);
+    sessionCache.set(regKey, sess);
+    return sess;
   }
 
   _gameHeaders(session, releaseVersion) {
@@ -572,7 +563,7 @@ class FreeFire {
 
   async _stalkWithSession(accountId, session, { release_version = "", include_raw = false } = {}) {
     if (!session?.token || !session?.serverUrl) {
-      throw new Error("Session tanpa serverUrl tidak dapat digunakan untuk stalk.");
+      throw new Error("a valid session from login() with serverUrl is required");
     }
     const base = session.serverUrl.replace(/\/+$/, "");
     const id = Number(accountId);
@@ -591,7 +582,9 @@ class FreeFire {
     });
 
     if (res.status !== 200) {
-      throw new Error(`stalk failed: HTTP ${res.status} ${res.body.toString("latin1").replace(/[^\x20-\x7e]/g, "").slice(0, 100)}`);
+      throw new Error(
+        `stalk failed: HTTP ${res.status} ${res.body.toString("latin1").replace(/[^\x20-\x7e]/g, "").slice(0, 100)}`
+      );
     }
 
     const found = this._decodeWithOffset(res.body, (f) => Array.isArray(f[1]) && Buffer.isBuffer(f[1][0]));
@@ -687,6 +680,81 @@ class FreeFire {
     }
   }
 
+  async lookup({ id = "", account_id = "", sessions = null, stop_on_error = false, ...rest } = {}) {
+    console.log("[FreeFire] Menjalankan 'lookup'...");
+    try {
+      const targetId = id || account_id;
+      if (!targetId) throw new Error("Parameter 'id' (atau 'account_id') wajib diisi.");
+
+      let inputSessions = [];
+      if (sessions) {
+        inputSessions = typeof sessions === "string" ? JSON.parse(sessions) : sessions;
+      } else {
+        const envCreds = this._parseEnvSessions();
+        inputSessions = [...envCreds, ...sessionCache.values()];
+      }
+
+      if (!Array.isArray(inputSessions) || inputSessions.length === 0) {
+        inputSessions = [await this._ensureSession(rest)];
+      }
+
+      const resolvedSessions = [];
+      for (const item of inputSessions) {
+        if (!item) continue;
+        if (item.token && item.serverUrl) {
+          resolvedSessions.push(item);
+        } else if (item.uid && item.password) {
+          try {
+            resolvedSessions.push(await this._ensureSession(item));
+          } catch {}
+        }
+      }
+
+      if (resolvedSessions.length === 0) {
+        throw new Error("lookup requires at least one valid session with a serverUrl");
+      }
+
+      const seen = new Set();
+      const attempts = [];
+      const stopOnErr = this._parseBool(stop_on_error, false);
+
+      for (const sess of resolvedSessions) {
+        const base = sess.serverUrl.replace(/\/+$/, "");
+        if (seen.has(base)) continue;
+        seen.add(base);
+        try {
+          const profile = await this._stalkWithSession(targetId, sess, rest);
+          return {
+            status: true,
+            result: this._snake({
+              found: true,
+              accountId: profile.accountId,
+              cluster: this._clusterOf(sess),
+              serverUrl: base,
+              profile,
+              attempts,
+            }),
+          };
+        } catch (error) {
+          attempts.push({ serverUrl: base, cluster: this._clusterOf(sess), message: error.message });
+          if (stopOnErr && !/BR_ACCOUNT_NOT_FOUND/.test(error.message)) break;
+        }
+      }
+
+      return {
+        status: true,
+        result: this._snake({
+          found: false,
+          accountId: Number(targetId),
+          attempts,
+        }),
+      };
+    } catch (e) {
+      console.error("[FreeFire][ERR] lookup:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
   async search({ q = "", keyword = "", name = "", region = "IND", ...rest } = {}) {
     console.log("[FreeFire] Menjalankan 'search'...");
     try {
@@ -742,18 +810,40 @@ class FreeFire {
     }
   }
 
-  async createAccount({ nickname = "", region = "IND" } = {}) {
+  async registerGame({ uid = "", password = "", nickname = "", region = "IND", host = "", ip = "", release_version = "" } = {}) {
+    console.log("[FreeFire] Menjalankan 'register_game'...");
+    try {
+      if (!uid || !password) throw new Error("Parameter 'uid' dan 'password' wajib diisi.");
+      const nick = String(nickname || "").trim() || `Player${Math.floor(Math.random() * 900000 + 100000)}`;
+      const reg = await this._registerGameRaw(
+        { uid: String(uid).trim(), password: String(password).trim() },
+        nick,
+        region,
+        { host, ip, releaseVersion: release_version }
+      );
+      return { status: true, result: this._snake(reg) };
+    } catch (e) {
+      console.error("[FreeFire][ERR] register_game:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async createAccount({ nickname = "", region = "IND", host = "", ip = "", release_version = "" } = {}) {
     console.log("[FreeFire] Menjalankan 'create_account'...");
     try {
       const guest = await this._registerGuestRaw();
       const token = await this._grantToken(guest.uid, guest.password);
       const fullGuest = { ...guest, ...token };
       const nick = String(nickname || "").trim() || `Player${Math.floor(Math.random() * 900000 + 100000)}`;
-      const reg = await this._registerGame(fullGuest, nick, region);
+      const reg = await this._registerGameRaw(fullGuest, nick, region, {
+        host,
+        ip,
+        releaseVersion: release_version,
+      });
       if (!reg.success) {
         throw new Error(`game registration rejected: HTTP ${reg.status} ${reg.message}`);
       }
-      const sess = await this._majorLogin(token);
+      const sess = await this._majorLogin(token, { releaseVersion: release_version });
       return {
         status: true,
         result: this._snake({
@@ -769,12 +859,17 @@ class FreeFire {
     }
   }
 
-  async login({ uid = "", password = "", release_version = "" } = {}) {
+  async login({ uid = "", password = "", release_version = "", login_url = "", server_url = "" } = {}) {
     console.log("[FreeFire] Menjalankan 'login'...");
     try {
       if (!uid || !password) throw new Error("Parameter 'uid' dan 'password' wajib diisi.");
       const token = await this._grantToken(String(uid).trim(), String(password).trim());
-      const sess = await this._majorLogin(token, { releaseVersion: release_version });
+      const sess = await this._majorLogin(token, {
+        releaseVersion: release_version,
+        loginUrl: login_url,
+        serverUrl: server_url,
+      });
+      sessionCache.set(`${uid}:${sess.lockRegion || "IND"}`, sess);
       return { status: true, result: this._snake(sess) };
     } catch (e) {
       console.error("[FreeFire][ERR] login:", e.message);
@@ -804,15 +899,15 @@ class FreeFire {
 export default {
   name: "freefire",
   aliases: ["/api/game/freefire", "/api/stalker/freefire", "/api/stalker/ff"],
-  description: "Free Fire Account Stalker, Search & Version API (sumber: ggblueshark.com / garenanow.com)",
-  example: "?action=stalk&id=123456789&region=IND",
+  description: "Free Fire Account Stalker, Multi-Cluster Lookup, Search & Version API (ggblueshark.com / garenanow.com)",
+  example: "?action=stalk&id=6197446967",
   required: ["action"],
   options: {
-    action: ["stalk", "search", "version", "create_account", "create_guest", "login"],
+    action: ["stalk", "lookup", "search", "version", "create_account", "create_guest", "register_game", "login"],
   },
   methods: ["GET", "POST"],
   async execute({ action, req, res, ...params }) {
-    const valid = ["stalk", "search", "version", "create_account", "create_guest", "login"];
+    const valid = ["stalk", "lookup", "search", "version", "create_account", "create_guest", "register_game", "login"];
     if (!action) {
       return res.status(400).json({
         status: false,
@@ -826,8 +921,10 @@ export default {
       let response;
       switch (action) {
         case "stalk":
-        case "lookup":
           response = await api.stalk(params);
+          break;
+        case "lookup":
+          response = await api.lookup(params);
           break;
         case "search":
           response = await api.search(params);
@@ -840,6 +937,9 @@ export default {
           break;
         case "create_guest":
           response = await api.createGuest();
+          break;
+        case "register_game":
+          response = await api.registerGame(params);
           break;
         case "login":
           response = await api.login(params);

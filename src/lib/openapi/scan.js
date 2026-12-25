@@ -38,9 +38,12 @@ function lit(n) {
   }
 }
 
-/** Ambil metadata dari `export default { ...meta, async execute() {} }`. */
+/** Ambil metadata dari `export default { ... }` atau `const x = { ... }; export { x as default }`. */
 function readMeta(src) {
-  const m = /(^|\n)export default \{/.exec(src);
+  const name = /(^|\n)export\s*\{\s*(?:config\s*,\s*)?([A-Za-z_$][\w$]*)\s+as\s+default\b/.exec(src)?.[2];
+  const m =
+    /(^|\n)export default \{/.exec(src) ||
+    (name && new RegExp(`(^|\\n)const ${name.replace(/\$/g, "\\$")} = \\{`).exec(src));
   if (!m) return null;
   const start = m.index + m[0].length - 1;
   const ex = /\n\s*(?:async\s+)?execute\s*\(/.exec(src.slice(start));

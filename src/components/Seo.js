@@ -1,4 +1,5 @@
 import { ogExtra } from "@/lib/ogMeta";
+import * as themes from "@/lib/themes";
 import Head from "next/head";
 import * as site from "@/config/site";
 
@@ -65,7 +66,8 @@ function Seo({
     q.set("cmd", ex.cmd);
     q.set("seed", ex.seed);
     if (meta) q.set("meta", meta);
-    if (theme) q.set("theme", theme);
+    // Selalu dikirim: ganti tema situs = URL gambar baru, jadi cache lama tidak terpakai.
+    q.set("theme", theme || themes.DEFAULT_CONFIG.theme);
     img = `/api/og?${q.toString()}`;
   }
   img = img.startsWith("http") ? img : `${URL_}${img}`;
