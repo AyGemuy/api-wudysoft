@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Copy, Download, Eye, ThumbsUp, ThumbsDown, ArrowLeft, Check, ExternalLink, FileCode } from "lucide-react";
 import Seo from "@/components/Seo";
+import { useTheme } from "@/components/ThemeContext";
+import { themedUrl, themeFromQuery, sizeLabel } from "@/lib/shareTheme";
 import { CardDeco, CardHead, CardBody, CardFoot } from "@/components/Card";
 import * as $db from "@/db";
 import * as cs from "@/db/repos/codeShares";
 import { fmtDateTime, copyText } from "@/lib/timeAgo";
 
 /** Halaman bagikan kode. Meta + preview dibuat dari isi kode (nama file, bahasa, cuplikan). */
-export async function getServerSideProps({ params, res }) {
+export async function getServerSideProps({ params, query, res }) {
   if (!$db.isId(params.id)) return { notFound: true };
   try {
     await $db.open();
@@ -17,6 +19,7 @@ export async function getServerSideProps({ params, res }) {
     res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=120");
     return {
       props: {
+        share: themeFromQuery(query),
         item: {
           id: String(d._id),
           author: d.author,
@@ -35,8 +38,9 @@ export async function getServerSideProps({ params, res }) {
   }
 }
 
-export default function CodeView({ item }) {
+export default function CodeView({ item, share }) {
   const [copied, setCopied] = useState("");
+  const { config } = useTheme();
   const [views, setViews] = useState(item.views);
   const lines = item.code.split("\n").length;
 
@@ -68,12 +72,23 @@ export default function CodeView({ item }) {
     <>
       <Seo
         title={`${item.fileName} — ${item.tag}`}
-        path={`/tools/code-share/${item.id}`}
+        path={`/tools/code-share/${item.id}${share.qs}`}
+        theme={share.theme}
         label={`CODE · ${item.tag}`}
         meta={`oleh ${item.author} · ${lines} baris`}
         description={`${item.author} membagikan ${item.fileName} (${item.tag}, ${lines} baris): ${item.code}`}
         code={item.code}
         file={item.fileName}
+        og={{
+          kind: "code",
+          title: item.fileName.replace(/(?<=.)\.\w{1,5}$/, ""),
+          lang: item.tag,
+          lines,
+          size: sizeLabel(item.code),
+          by: item.author,
+          ref: `code/${item.id.slice(-8)}`,
+          c: share.c,
+        }}
         chips={`${item.tag},${lines} baris,${item.author}`}
         type="article"
         publishedTime={item.createdAt}
@@ -107,7 +122,7 @@ export default function CodeView({ item }) {
           <button className="btn primary" onClick={() => copy("code", item.code)}>
             {copied === "code" ? <Check size={14} /> : <Copy size={14} />} Salin kode
           </button>
-          <button className="btn" onClick={() => copy("link", window.location.href)}>
+          <button className="btn" onClick={() => copy("link", themedUrl(window.location.href, config))}>
             {copied === "link" ? <Check size={14} /> : <ExternalLink size={14} />} Salin tautan
           </button>
           <a

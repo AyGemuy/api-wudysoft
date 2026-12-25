@@ -82,7 +82,8 @@ export default {
 
 ## Wink HD & Zawa HD
 
-Klien ada di `src/lib/meitu/` (diambil dari proyek `wink-hd` dan `zawa-hd`, lisensi MIT). Input `url` atau `image`
+Tiap API berdiri sendiri dalam satu file (`src/pages/api/tools/wink-hd.js` dan `zawa-hd.js`), diadaptasi dari proyek
+`wink-hd` dan `zawa-hd` (lisensi MIT). Input `url` atau `image`
 (base64 / data URI), GET atau POST. Gunakan POST untuk base64.
 
 | Endpoint | Contoh |

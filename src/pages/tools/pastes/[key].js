@@ -2,13 +2,18 @@ import { useState } from "react";
 import Link from "next/link";
 import { Copy, Download, ExternalLink, Pencil, ArrowLeft, Clock, Check, FileText } from "lucide-react";
 import Seo from "@/components/Seo";
+import { useTheme } from "@/components/ThemeContext";
+import { themedUrl, themeFromQuery, sizeLabel } from "@/lib/shareTheme";
 import { CardDeco, CardHead, CardBody, CardFoot } from "@/components/Card";
 import * as $db from "@/db";
 import * as pas from "@/db/repos/pastes";
 import { fmtDateTime, copyText } from "@/lib/timeAgo";
 
+const EXT = { javascript: "js", typescript: "ts", python: "py", markdown: "md", text: "txt", bash: "sh", ruby: "rb" };
+const fileName = (name, syntax) => (/\.\w{1,5}$/.test(name) ? name : `${name}.${EXT[syntax] || syntax}`);
+
 /** Halaman bagikan paste. Meta + gambar preview dibuat dari ISI paste (judul, cuplikan, sintaks). */
-export async function getServerSideProps({ params, res }) {
+export async function getServerSideProps({ params, query, res }) {
   try {
     await $db.open();
     const doc = await pas.byKey(String(params.key));
@@ -16,6 +21,7 @@ export async function getServerSideProps({ params, res }) {
     res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=120");
     return {
       props: {
+        share: themeFromQuery(query),
         paste: {
           key: doc.key,
           title: doc.title,
@@ -32,8 +38,9 @@ export async function getServerSideProps({ params, res }) {
   }
 }
 
-export default function PasteView({ paste: p }) {
+export default function PasteView({ paste: p, share }) {
   const [copied, setCopied] = useState("");
+  const { config } = useTheme();
   const lines = p.content.split("\n").length;
   const raw = `/api/tools/paste/v1?action=get&key=${encodeURIComponent(p.key)}&raw=true`;
 
@@ -48,12 +55,21 @@ export default function PasteView({ paste: p }) {
     <>
       <Seo
         title={p.title}
-        path={`/tools/pastes/${p.key}`}
+        path={`/tools/pastes/${p.key}${share.qs}`}
+        theme={share.theme}
         label={`PASTE · ${p.syntax}`}
         meta={`${lines} baris · ${p.key}`}
         description={p.content}
         code={p.content}
-        file={`${p.title || p.key}.${p.syntax}`}
+        file={fileName(p.title || p.key, p.syntax)}
+        og={{
+          kind: "paste",
+          lang: p.syntax,
+          lines,
+          size: sizeLabel(p.content),
+          ref: `paste/${p.key}`,
+          c: share.c,
+        }}
         chips={`${p.syntax},${lines} baris,${p.key}`}
         type="article"
         publishedTime={p.createdAt}
@@ -83,7 +99,7 @@ export default function PasteView({ paste: p }) {
           <button className="btn primary" onClick={() => copy("content", p.content)}>
             {copied === "content" ? <Check size={14} /> : <Copy size={14} />} Salin isi
           </button>
-          <button className="btn" onClick={() => copy("link", window.location.href)}>
+          <button className="btn" onClick={() => copy("link", themedUrl(window.location.href, config))}>
             {copied === "link" ? <Check size={14} /> : <ExternalLink size={14} />} Salin tautan
           </button>
           <a className="btn" href={raw} target="_blank" rel="noreferrer">

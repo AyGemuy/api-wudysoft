@@ -21,6 +21,8 @@ import {
 import Seo from "@/components/Seo";
 import { CardDeco, CardHead, CardBody, CardFoot } from "@/components/Card";
 import { sound } from "@/lib/interactiveEffects";
+import { useTheme } from "@/components/ThemeContext";
+import { themedUrl } from "@/lib/shareTheme";
 import { timeAgo, fmtDateTime, copyText } from "@/lib/timeAgo";
 import { Reveal, Stagger, Item, TextReveal, Magnetic } from "@/components/motion/index";
 import Pagination from "@/components/Pagination";
@@ -80,6 +82,7 @@ async function call(method, params) {
 export const getServerSideProps = requireAuth("/tools/pastes");
 
 export default function PastesPage() {
+  const { config } = useTheme();
   const [view, setView] = useView("paste");
   const router = useRouter();
   const formRef = useRef(null);
@@ -220,7 +223,8 @@ export default function PastesPage() {
     }
   };
 
-  const link = (key) => `${typeof window !== "undefined" ? window.location.origin : ""}/tools/pastes/${key}`;
+  const link = (key) =>
+    typeof window !== "undefined" ? themedUrl(`${window.location.origin}/tools/pastes/${key}`, config) : `/tools/pastes/${key}`;
   const doCopy = async (text, msg) => flash((await copyText(text)) ? msg : "Tidak bisa menyalin.", "ok");
 
   const shown = list;

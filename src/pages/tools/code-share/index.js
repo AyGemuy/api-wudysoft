@@ -20,6 +20,8 @@ import {
 import Seo from "@/components/Seo";
 import { CardDeco, CardHead, CardBody, CardFoot } from "@/components/Card";
 import { sound } from "@/lib/interactiveEffects";
+import { useTheme } from "@/components/ThemeContext";
+import { themedUrl } from "@/lib/shareTheme";
 import { timeAgo, copyText } from "@/lib/timeAgo";
 import { Reveal, Stagger, Item, TextReveal, Magnetic } from "@/components/motion/index";
 import Pagination from "@/components/Pagination";
@@ -80,6 +82,7 @@ async function req(method, body, qs) {
 export const getServerSideProps = requireAuth("/tools/code-share");
 
 export default function CodeSharePage() {
+  const { config } = useTheme();
   const [view, setView] = useView("code");
   const { data: session } = useSession();
   const me = session?.user && !session.user.isGuest ? session.user.name : session?.user?.name || "";
@@ -208,7 +211,7 @@ export default function CodeSharePage() {
     }
   };
 
-  const link = (id) => `${window.location.origin}/tools/code-share/${id}`;
+  const link = (id) => themedUrl(`${window.location.origin}/tools/code-share/${id}`, config);
   const doCopy = async (text, msg) => flash((await copyText(text)) ? msg : "Tidak bisa menyalin.");
   const canDelete = (it) => Boolean(mine[it._id]) || (me && it.author === me);
 

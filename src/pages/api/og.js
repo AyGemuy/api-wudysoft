@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import OgCodeCard from "@/components/OgCodeCard";
+import { APP_NAME } from "@/config/site";
 import { DEFAULT_CONFIG, PRESETS, THEME_ALIASES, resolveColors, mix } from "@/lib/themes";
 
 /**
@@ -116,27 +118,21 @@ function loadFonts() {
   return fontP;
 }
 
-const TOK =
-  /(\/\/.*|#.*|\/\*.*?\*\/)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|\b(const|let|var|function|return|if|else|elif|for|while|import|from|export|default|class|def|async|await|new|try|catch|true|false|null|None|self|this|print|echo|fn|pub|use|func|package|public|static|void|int)\b|(\b\d+(?:\.\d+)?\b)/g;
-
-/** Satu baris kode → potongan berwarna [{ t, c }]. */
-function tokens(line, P) {
-  const out = [];
-  let last = 0;
-  line.replace(TOK, function (m, com, str, kw, num, idx) {
-    if (idx > last) out.push({ t: line.slice(last, idx), c: "#cbd5e1" });
-    out.push({ t: m, c: com ? "#64748b" : str ? "#86efac" : kw ? "#c4b5fd" : "#fdba74" });
-    last = idx + m.length;
-    return m;
-  });
-  if (last < line.length) out.push({ t: line.slice(last), c: "#cbd5e1" });
-  return out.length ? out : [{ t: " ", c: "#cbd5e1" }];
-}
-
 export default async function handler(req) {
   const bold = await loadFonts();
   const q = new URL(req.url).searchParams;
   const P = palette(q.get("theme"));
+  const image = {
+    width: 1200,
+    height: 630,
+    ...(bold ? { fonts: bold } : {}),
+    headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" },
+  };
+  if (q.get("code")) {
+    const font = bold ? "Inter, sans-serif" : "sans-serif";
+    const mono = bold && bold.length > 2 ? "Mono, monospace" : "monospace";
+    return new ImageResponse(<OgCodeCard q={q} brand={APP_NAME} font={font} mono={mono} />, image);
+  }
   const hx = (v) => (/^#?[0-9a-f]{6}$/i.test(v || "") ? `#${String(v).replace("#", "")}` : null);
   const c1 = hx(q.get("c1")),
     c2 = hx(q.get("c2")) || c1;
@@ -151,16 +147,6 @@ export default async function handler(req) {
     .filter(Boolean)
     .slice(0, 4);
   const cmd = clip(q.get("cmd") || "/api/health", 30);
-  const codeRaw = q.get("code");
-  const codeLines = codeRaw
-    ? codeRaw
-        .replace(/\t/g, "  ")
-        .split(/\r?\n/)
-        .slice(0, 12)
-        .map((l) => (l.length > 38 ? `${l.slice(0, 37)}…` : l))
-    : null;
-  const file = clip(q.get("file") || q.get("meta") || "snippet", 28);
-  const mono = bold && bold.length > 2 ? "Mono, monospace" : "monospace";
   const ms = 18 + Math.floor(r() * 60);
   const reqs = r() < 0.5 ? `${(0.4 + r() * 2.2).toFixed(1)}k` : `${Math.floor(80 + r() * 880)}`;
   const bars = Array.from({ length: 7 }, () => 28 + Math.floor(r() * 72));
@@ -324,47 +310,6 @@ export default async function handler(req) {
         </div>
       </div>
 
-      {/* kanan: kartu kode (halaman paste / code share) */}
-      {codeLines ? (
-        <div
-          style={{
-            ...card,
-            left: 640,
-            top: 52,
-            width: 520,
-            height: 526,
-            padding: "22px 26px",
-            transform: "rotate(2deg)",
-            background: "#0f172a",
-            border: "2px solid rgba(148,163,184,0.25)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
-              <div key={c} style={{ display: "flex", width: 15, height: 15, borderRadius: 9999, background: c }} />
-            ))}
-            <div style={{ display: "flex", marginLeft: 14, fontSize: 20, color: "#94a3b8" }}>{file}</div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 20 }}>
-            {codeLines.map((l, i) => (
-              <div
-                key={i}
-                style={{ display: "flex", fontFamily: mono, fontSize: 21, lineHeight: 1.55, whiteSpace: "pre" }}
-              >
-                <div style={{ display: "flex", flexShrink: 0, width: 44, color: "#475569" }}>{i + 1}</div>
-                <div style={{ display: "flex" }}>
-                  {tokens(l, P).map((k, j) => (
-                    <span key={j} style={{ color: k.c, whiteSpace: "pre" }}>
-                      {k.t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <>
           <div
             style={{
               ...card,
@@ -466,14 +411,7 @@ export default async function handler(req) {
               {reply}
             </div>
           </div>
-        </>
-      )}
     </div>,
-    {
-      width: 1200,
-      height: 630,
-      ...(bold ? { fonts: bold } : {}),
-      headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" },
-    }
+    image
   );
 }
